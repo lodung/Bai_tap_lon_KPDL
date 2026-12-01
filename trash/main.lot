@@ -24,6 +24,8 @@
 \contentsline {table}{\numberline {5.7}{\ignorespaces Vị trí của PubMed Reasoner trên Tam giác đánh đổi, thang 1--5, điểm cao là tốt (đánh giá của nhóm).}}{69}{table.caption.56}%
 \contentsline {table}{\numberline {5.8}{\ignorespaces Đối chiếu hai triết lý thế hệ RAG y sinh mới trong Chương 5.}}{70}{table.caption.57}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {6.1}{\ignorespaces Bảng tổng hợp 12 tiêu chí của MedGraphRAG (Wu và cộng sự, ACL 2025) phục vụ ghép ma trận Mục 6.1.}}{73}{table.caption.59}%
-\contentsline {table}{\numberline {6.2}{\ignorespaces Bảng chấm điểm định tính bốn phương pháp trên ba trục của Tam giác Trilemma (thang 1--5, hướng dương là tốt hơn).}}{75}{table.caption.61}%
+\contentsline {table}{\numberline {6.1}{\ignorespaces Ma trận đối sánh bốn phương pháp RAG y sinh theo 8 tiêu chí cơ bản.}}{73}{table.caption.59}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Ma trận đối sánh bốn phương pháp RAG y sinh theo 4 tiêu chí mở rộng.}}{74}{table.caption.60}%
+\contentsline {table}{\numberline {6.3}{\ignorespaces Bảng chấm điểm định tính bốn phương pháp trên ba trục của Tam giác Trilemma (thang 1--5, hướng dương là tốt hơn).}}{78}{table.caption.62}%
+\contentsline {table}{\numberline {6.4}{\ignorespaces Tổng hợp phê bình độ tin cậy bằng chứng của bốn phương pháp RAG y sinh.}}{84}{table.caption.64}%
 \contentsfinish 

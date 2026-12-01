@@ -28,6 +28,6 @@
 \contentsline {figure}{\numberline {5.6}{\ignorespaces Ba giai đoạn của PubMed Reasoner: (1) tìm kiếm với tự phê bình truy vấn, (2) truy xuất bài báo phản tư có dừng sớm, (3) sinh câu trả lời có căn cứ bằng chứng. (Nguồn: Zhang và cộng sự, 2026~\cite {Zhang2026}, Hình 2).}}{61}{figure.caption.51}%
 \contentsline {figure}{\numberline {5.7}{\ignorespaces Phân bố số bài báo cần đọc trước khi bằng chứng được đánh giá là đủ (ESD) trên PubMedQA và MMLU-CK. (Nguồn: Zhang và cộng sự, 2026~\cite {Zhang2026}, Hình 3).}}{66}{figure.caption.54}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {6.1}{\ignorespaces Dòng chảy tiến hóa tư tưởng kiến trúc qua bốn phương pháp RAG y sinh được khảo sát.}}{74}{figure.caption.60}%
-\contentsline {figure}{\numberline {6.2}{\ignorespaces Biểu đồ Radar định vị bốn phương pháp trên Tam giác đánh đổi RAG Y sinh (Trilemma). Mỗi đa giác cho thấy sự đánh đổi bắt buộc giữa chiều sâu suy luận, tốc độ và quyền riêng tư.}}{76}{figure.caption.62}%
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Dòng chảy tiến hóa tư tưởng kiến trúc qua bốn phương pháp RAG y sinh được khảo sát.}}{76}{figure.caption.61}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Biểu đồ Radar định vị bốn phương pháp trên Tam giác đánh đổi RAG Y sinh (Trilemma). Mỗi đa giác cho thấy sự đánh đổi bắt buộc giữa chiều sâu suy luận, tốc độ và quyền riêng tư.}}{79}{figure.caption.63}%
 \contentsfinish 

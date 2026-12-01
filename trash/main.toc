@@ -95,9 +95,15 @@
 \contentsline {subsection}{\numberline {5.2.7}Hạn chế và định vị trên Tam giác đánh đổi (Trilemma)}{68}{subsection.5.2.7}%
 \contentsline {section}{\numberline {5.3}Tiểu kết: Kiểm soát tri thức trước khi chạy và kiểm soát quy trình lúc đang chạy}{69}{section.5.3}%
 \contentsline {chapter}{\numberline {6}ĐỐI SÁNH, PHÂN TÍCH ĐÁNH ĐỔI VÀ PHÊ BÌNH CÁC PHƯƠNG PHÁP}{72}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Dữ liệu 12 tiêu chí của MedGraphRAG (gửi Người 3 ghép ma trận)}{72}{section.6.1}%
-\contentsline {section}{\numberline {6.2}Tiến hóa tư tưởng và phân tích theo Tam giác Trilemma}{73}{section.6.2}%
-\contentsline {subsection}{\numberline {6.2.1}Dòng chảy tiến hóa kiến trúc qua bốn phương pháp}{73}{subsection.6.2.1}%
-\contentsline {subsection}{\numberline {6.2.2}Phân tích đánh đổi theo Tam giác Trilemma}{74}{subsection.6.2.2}%
-\contentsline {chapter}{{TÀI LIỆU THAM KHẢO}}{77}{section*.63}%
+\contentsline {section}{\numberline {6.1}Ma trận đối sánh bốn phương pháp}{72}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Tiến hóa tư tưởng và phân tích theo Tam giác Trilemma}{75}{section.6.2}%
+\contentsline {subsection}{\numberline {6.2.1}Dòng chảy tiến hóa kiến trúc qua bốn phương pháp}{75}{subsection.6.2.1}%
+\contentsline {subsection}{\numberline {6.2.2}Phân tích đánh đổi theo Tam giác Trilemma}{77}{subsection.6.2.2}%
+\contentsline {section}{\numberline {6.3}Phê bình độ tin cậy của bằng chứng}{80}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}Không thể so sánh trực tiếp con số giữa các nghiên cứu}{80}{subsection.6.3.1}%
+\contentsline {subsection}{\numberline {6.3.2}Phê bình luận điểm ``vượt mức con người'' và giới hạn của benchmark đóng}{81}{subsection.6.3.2}%
+\contentsline {subsection}{\numberline {6.3.3}Giới hạn của cơ chế đánh giá chất lượng (LLM-judge và cỡ mẫu chuyên gia)}{82}{subsection.6.3.3}%
+\contentsline {subsection}{\numberline {6.3.4}Các điểm chưa nhất quán về số liệu và thiếu minh bạch thực nghiệm}{82}{subsection.6.3.4}%
+\contentsline {section}{\numberline {6.4}Tiểu kết Chương 6}{84}{section.6.4}%
+\contentsline {chapter}{{TÀI LIỆU THAM KHẢO}}{85}{section*.65}%
 \contentsfinish 

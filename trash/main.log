@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.20)  1 DEC 2026 13:08
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.20)  1 DEC 2026 13:25
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1767,7 +1767,7 @@ Package hyperref Info: Link coloring OFF on input line 116.
 
 
 (cover/bia-ngoai.tex
-<figures/UET_logo.jpg, id=266, 411.5375pt x 411.5375pt>
+<figures/UET_logo.jpg, id=290, 411.5375pt x 411.5375pt>
 File: figures/UET_logo.jpg Graphic file (type jpg)
 <use figures/UET_logo.jpg>
 Package pdftex.def Info: figures/UET_logo.jpg  used on input line 19.
@@ -1940,7 +1940,7 @@ Package natbib Warning: Citation `4' on page 2 undefined on input line 10.
 
 Package natbib Warning: Citation `5' on page 2 undefined on input line 10.
 
-<figures/ULMS.png, id=553, 257.16075pt x 197.538pt>
+<figures/ULMS.png, id=591, 257.16075pt x 197.538pt>
 File: figures/ULMS.png Graphic file (type png)
 <use figures/ULMS.png>
 Package pdftex.def Info: figures/ULMS.png  used on input line 19.
@@ -2013,7 +2013,7 @@ Underfull \hbox (badness 1997) in paragraph at lines 92--92
 \T5/ptm/m/n/12 trñ quy¸t ^^_ành l¥m
  []
 
-<figures/biomedframework.png, id=601, 471.56175pt x 284.86424pt>
+<figures/biomedframework.png, id=639, 471.56175pt x 284.86424pt>
 File: figures/biomedframework.png Graphic file (type png)
 <use figures/biomedframework.png>
 Package pdftex.def Info: figures/biomedframework.png  used on input line 102.
@@ -2032,7 +2032,7 @@ Package natbib Warning: Citation `13' on page 12 undefined on input line 120.
 
 Package natbib Warning: Citation `15' on page 12 undefined on input line 120.
 
-<figures/retriever-evolution.png, id=613, 459.51675pt x 199.34476pt>
+<figures/retriever-evolution.png, id=651, 459.51675pt x 199.34476pt>
 File: figures/retriever-evolution.png Graphic file (type png)
 <use figures/retriever-evolution.png>
 Package pdftex.def Info: figures/retriever-evolution.png  used on input line 13
@@ -2282,7 +2282,7 @@ Overfull \hbox (4.47969pt too wide) in alignment at lines 324--380
 
 [27]) [28] (chapter/Chap4_Chapter4.tex
 Ch\uhorn \ohorn ng 4.
-<figures/Kiáº¿n trÃºc.png, id=692, 847.165pt x 488.82625pt>
+<figures/Kiáº¿n trÃºc.png, id=730, 847.165pt x 488.82625pt>
 File: figures/Kiáº¿n trÃºc.png Graphic file (type png)
 <use figures/Kiáº¿n trÃºc.png>
 Package pdftex.def Info: figures/Kiáº¿n trÃºc.png  used on input line 20.
@@ -2340,7 +2340,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 55--56
  []
 
 [32]
-<figures/Ketqau.png, id=720, 402.50375pt x 589.20125pt>
+<figures/Ketqau.png, id=758, 402.50375pt x 589.20125pt>
 File: figures/Ketqau.png Graphic file (type png)
 <use figures/Ketqau.png>
 Package pdftex.def Info: figures/Ketqau.png  used on input line 87.
@@ -2350,7 +2350,7 @@ Underfull \vbox (badness 5388) has occurred while \output is active []
 
  [33]
 [34 <./figures/Ketqau.png>]
-<figures/result.png, id=731, 774.895pt x 564.1075pt>
+<figures/result.png, id=769, 774.895pt x 564.1075pt>
 File: figures/result.png Graphic file (type png)
 <use figures/result.png>
 Package pdftex.def Info: figures/result.png  used on input line 98.
@@ -2361,7 +2361,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 106--107
  []
 
 [35 <./figures/result.png>] [36]
-<figures/biomed.png, id=745, 1452.42625pt x 377.41pt>
+<figures/biomed.png, id=783, 1452.42625pt x 377.41pt>
 File: figures/biomed.png Graphic file (type png)
 <use figures/biomed.png>
 Package pdftex.def Info: figures/biomed.png  used on input line 140.
@@ -2401,7 +2401,7 @@ Overfull \hbox (43.93732pt too wide) detected at line 235
 [] \OT1/cmr/m/n/12 = [] = []
  []
 
-<figures/result1.png, id=772, 1188.44pt x 396.48125pt>
+<figures/result1.png, id=810, 1188.44pt x 396.48125pt>
 File: figures/result1.png Graphic file (type png)
 <use figures/result1.png>
 Package pdftex.def Info: figures/result1.png  used on input line 243.
@@ -2411,7 +2411,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 240--246
 
  []
 
-<figures/result2.png, id=773, 1316.92pt x 440.64626pt>
+<figures/result2.png, id=811, 1316.92pt x 440.64626pt>
 File: figures/result2.png Graphic file (type png)
 <use figures/result2.png>
 Package pdftex.def Info: figures/result2.png  used on input line 250.
@@ -2420,13 +2420,13 @@ Package pdftex.def Info: figures/result2.png  used on input line 250.
 Underfull \vbox (badness 1038) has occurred while \output is active []
 
  [41 <./figures/result1.png>]
-<figures/knn_n_compa.png, id=785, 1231.60126pt x 719.68875pt>
+<figures/knn_n_compa.png, id=823, 1231.60126pt x 719.68875pt>
 File: figures/knn_n_compa.png Graphic file (type png)
 <use figures/knn_n_compa.png>
 Package pdftex.def Info: figures/knn_n_compa.png  used on input line 268.
 (pdftex.def)             Requested size: 455.24411pt x 266.0171pt.
  [42 <./figures/result2.png>]
-<figures/top_n.png, id=791, 1331.97626pt x 838.13126pt>
+<figures/top_n.png, id=829, 1331.97626pt x 838.13126pt>
 File: figures/top_n.png Graphic file (type png)
 <use figures/top_n.png>
 Package pdftex.def Info: figures/top_n.png  used on input line 275.
@@ -2439,7 +2439,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 281--282
 
  []
 
-<figures/chunk_size.png, id=798, 962.59625pt x 278.03876pt>
+<figures/chunk_size.png, id=836, 962.59625pt x 278.03876pt>
 File: figures/chunk_size.png Graphic file (type png)
 <use figures/chunk_size.png>
 Package pdftex.def Info: figures/chunk_size.png  used on input line 286.
@@ -2448,7 +2448,7 @@ Package pdftex.def Info: figures/chunk_size.png  used on input line 286.
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [44 <./figures/top_n.png>]
-<figures/TAILOR.png, id=805, 791.95876pt x 270.00874pt>
+<figures/TAILOR.png, id=843, 791.95876pt x 270.00874pt>
 File: figures/TAILOR.png Graphic file (type png)
 <use figures/TAILOR.png>
 Package pdftex.def Info: figures/TAILOR.png  used on input line 294.
@@ -2476,7 +2476,7 @@ LaTeX Font Info:    Trying to load font information for T5+pcr on input line 37
 (C:\Users\lotri\AppData\Local\Programs\MiKTeX\tex/latex/vntex\t5pcr.fd
 File: t5ucr.fd 2005/08/24 Fontinst v1.929 font definitions for T5/pcr.
 )
-<figures/fig5_1_workflow.png, id=833, 451.79074pt x 266.16008pt>
+<figures/fig5_1_workflow.png, id=871, 451.79074pt x 266.16008pt>
 File: figures/fig5_1_workflow.png Graphic file (type png)
 <use figures/fig5_1_workflow.png>
 Package pdftex.def Info: figures/fig5_1_workflow.png  used on input line 44.
@@ -2539,7 +2539,7 @@ Underfull \hbox (badness 10000) in alignment at lines 123--123
 [][][][][][][][] 
  []
 
-<figures/fig5_4_sota_comparison.png, id=870, 461.90854pt x 231.05751pt>
+<figures/fig5_4_sota_comparison.png, id=908, 461.90854pt x 231.05751pt>
 File: figures/fig5_4_sota_comparison.png Graphic file (type png)
 <use figures/fig5_4_sota_comparison.png>
 Package pdftex.def Info: figures/fig5_4_sota_comparison.png  used on input line
@@ -2574,7 +2574,7 @@ Package natbib Warning: Citation `Wu2025' on page 56 undefined on input line 16
 Package natbib Warning: Citation `Wu2025' on page 56 undefined on input line 16
 9.
 
-<figures/fig5_2_repo_ablation.png, id=884, 176.75177pt x 138.7584pt>
+<figures/fig5_2_repo_ablation.png, id=922, 176.75177pt x 138.7584pt>
 File: figures/fig5_2_repo_ablation.png Graphic file (type png)
 <use figures/fig5_2_repo_ablation.png>
 Package pdftex.def Info: figures/fig5_2_repo_ablation.png  used on input line 1
@@ -2589,7 +2589,7 @@ Package natbib Warning: Citation `Wu2025' on page 56 undefined on input line 18
 9.
 
 [56]
-<figures/fig5_3a_entity_hop.png, id=889, 212.06082pt x 106.54663pt>
+<figures/fig5_3a_entity_hop.png, id=927, 212.06082pt x 106.54663pt>
 File: figures/fig5_3a_entity_hop.png Graphic file (type png)
 <use figures/fig5_3a_entity_hop.png>
 Package pdftex.def Info: figures/fig5_3a_entity_hop.png  used on input line 199
@@ -2597,7 +2597,7 @@ Package pdftex.def Info: figures/fig5_3a_entity_hop.png  used on input line 199
 (pdftex.def)             Requested size: 213.96529pt x 107.50882pt.
 LaTeX Font Info:    External font `cmex7' loaded for size
 (Font)              <5> on input line 199.
-<figures/fig5_3b_uretrieval_latency.png, id=890, 212.06082pt x 108.61148pt>
+<figures/fig5_3b_uretrieval_latency.png, id=928, 212.06082pt x 108.61148pt>
 File: figures/fig5_3b_uretrieval_latency.png Graphic file (type png)
 <use figures/fig5_3b_uretrieval_latency.png>
 Package pdftex.def Info: figures/fig5_3b_uretrieval_latency.png  used on input 
@@ -2614,7 +2614,7 @@ Package natbib Warning: Citation `Wu2025' on page 57 undefined on input line 20
 
 [57 <./figures/fig5_2_repo_ablation.png (PNG copy)> <./figures/fig5_3a_entity_h
 op.png (PNG copy)> <./figures/fig5_3b_uretrieval_latency.png (PNG copy)>]
-<figures/fig5_5a_copd_hf_response.png, id=902, 227.96024pt x 223.00458pt>
+<figures/fig5_5a_copd_hf_response.png, id=940, 227.96024pt x 223.00458pt>
 File: figures/fig5_5a_copd_hf_response.png Graphic file (type png)
 <use figures/fig5_5a_copd_hf_response.png>
 Package pdftex.def Info: figures/fig5_5a_copd_hf_response.png  used on input li
@@ -2625,7 +2625,7 @@ Underfull \hbox (badness 4739) in paragraph at lines 227--227
 []\T5/ptm/m/n/10 (a) C¥u tr£ líi cõa GraphRAG vs Med-
  []
 
-<figures/fig5_5b_copd_hf_graph.png, id=903, 459.01775pt x 188.93443pt>
+<figures/fig5_5b_copd_hf_graph.png, id=941, 459.01775pt x 188.93443pt>
 File: figures/fig5_5b_copd_hf_graph.png Graphic file (type png)
 <use figures/fig5_5b_copd_hf_graph.png>
 Package pdftex.def Info: figures/fig5_5b_copd_hf_graph.png  used on input line 
@@ -2761,64 +2761,94 @@ Package natbib Warning: Citation `Zhang2026' on page 70 undefined on input line
 [70]) [71] (chapter/Chap6_Chapter6.tex
 Ch\uhorn \ohorn ng 6.
 
-Overfull \hbox (0.60341pt too wide) in paragraph at lines 39--39
- \T5/ptm/b/n/10.95 STT| 
- []
+Package natbib Warning: Citation `Li2025' on page 72 undefined on input line 14
+.
+
+
+Package natbib Warning: Citation `Soman2024' on page 72 undefined on input line
+ 14.
+
+
+Package natbib Warning: Citation `Wu2025' on page 72 undefined on input line 14
+.
+
+
+Package natbib Warning: Citation `Zhang2026' on page 72 undefined on input line
+ 14.
 
 [72
 
 
 ]
+Overfull \hbox (1.66817pt too wide) in paragraph at lines 36--36
+ \T5/ptm/b/n/10 STT| 
+ []
 
-Package natbib Warning: Citation `He2025' on page 73 undefined on input line 49
-.
 
-
-Package natbib Warning: Citation `Li2025' on page 73 undefined on input line 52
-.
+LaTeX Warning: Float too large for page by 109.51051pt on input line 37.
 
 [73]
+Overfull \hbox (1.66817pt too wide) in paragraph at lines 55--55
+ \T5/ptm/b/n/10 STT| 
+ []
 
-Package natbib Warning: Citation `Soman2024' on page 74 undefined on input line
- 53.
+[74
 
 
-Package natbib Warning: Citation `Wu2025' on page 74 undefined on input line 54
+]
+
+Package natbib Warning: Citation `He2025' on page 75 undefined on input line 77
 .
 
 
-Overfull \hbox (6.22453pt too wide) in paragraph at lines 54--55
+Package natbib Warning: Citation `Li2025' on page 75 undefined on input line 80
+.
+
+[75
+
+]
+
+Package natbib Warning: Citation `Soman2024' on page 76 undefined on input line
+ 81.
+
+
+Package natbib Warning: Citation `Wu2025' on page 76 undefined on input line 82
+.
+
+
+Overfull \hbox (6.22453pt too wide) in paragraph at lines 82--83
 []\T5/ptm/b/n/13 MedGraphRAG (Wu v  cëng sü, 2025 --- Hi-er-ar-chi-cal Dy-namic
  GraphRAG) [?
  []
 
 
-Package natbib Warning: Citation `Zhang2026' on page 74 undefined on input line
- 55.
+Package natbib Warning: Citation `Zhang2026' on page 76 undefined on input line
+ 83.
 
 
-Package natbib Warning: Citation `He2025' on page 74 undefined on input line 10
-8.
+Package natbib Warning: Citation `He2025' on page 76 undefined on input line 13
+6.
 
-[74]
+[76] [77]
+<figures/fig6_2_trilemma_radar.png, id=1074, 487.3407pt x 490.4724pt>
+File: figures/fig6_2_trilemma_radar.png Graphic file (type png)
+<use figures/fig6_2_trilemma_radar.png>
+Package pdftex.def Info: figures/fig6_2_trilemma_radar.png  used on input line 
+160.
+(pdftex.def)             Requested size: 345.98302pt x 348.22287pt.
+ [78] [79 <./figures/fig6_2_trilemma_radar.png>] [80
 
-LaTeX Warning: File `figures/fig6_2_trilemma_radar.pdf' not found on input line
- 132.
+]
 
+Package natbib Warning: Citation `Jin2019' on page 81 undefined on input line 1
+92.
 
-! Package pdftex.def Error: File `figures/fig6_2_trilemma_radar.pdf' not found:
- using draft setting.
+[81] [82]
+Overfull \hbox (4.77342pt too wide) in paragraph at lines 241--241
+[]|\T5/ptm/b/n/10.95 MedGraphRAG 
+ []
 
-See the pdftex.def package documentation for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.132 ...width]{figures/fig6_2_trilemma_radar.pdf}
-                                                  
-Try typing  <return>  to proceed.
-If that doesn't work, type  X <return>  to quit.
-
-[75]) [76]
+[83]) [84]
 Underfull \hbox (badness 10000) in paragraph at lines 216--217
 []\T5/ptm/m/n/13 A. Singla, A. Sukharevsky, L. Yee, M. Chui, and B. Hall, ``The
 
@@ -2839,7 +2869,7 @@ ack /
 
 Package natbib Warning: There were undefined citations.
 
-[77
+[85
 
 
 ] (D:\Bai_tap_lon_KPDL\trash\main.aux)
@@ -2856,14 +2886,14 @@ LaTeX Font Warning: Size substitutions with differences
 LaTeX Warning: There were multiply-defined labels.
 
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 9623C0C8877AC1C9EF0E28AF337DA693;16688.
+(rerunfilecheck)             Checksum: 3BEA3BB617B76CD142DF6DF214DBE5B7;18826.
  ) 
 Here is how much of TeX's memory you used:
- 61767 strings out of 467871
- 1541591 string characters out of 5418375
- 2402595 words of memory out of 5000000
- 89467 multiletter control sequences out of 15000+600000
- 717851 words of font info for 139 fonts, out of 8000000 for 9000
+ 61777 strings out of 467871
+ 1541097 string characters out of 5418375
+ 2410379 words of memory out of 5000000
+ 89461 multiletter control sequences out of 15000+600000
+ 719050 words of font info for 140 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  84i,13n,110p,1635b,881s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/lotri/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
@@ -2890,10 +2920,10 @@ ocal/Programs/MiKTeX/fonts/type1/vntex/urwvn/utmbi8v.pfb><C:/Users/lotri/AppDat
 a/Local/Programs/MiKTeX/fonts/type1/vntex/urwvn/utmr8v.pfb><C:/Users/lotri/AppD
 ata/Local/Programs/MiKTeX/fonts/type1/vntex/urwvn/utmr8v.pfb><C:/Users/lotri/Ap
 pData/Local/Programs/MiKTeX/fonts/type1/vntex/urwvn/utmri8v.pfb>
-Output written on D:\Bai_tap_lon_KPDL\trash\main.pdf (91 pages, 4118500 bytes).
+Output written on D:\Bai_tap_lon_KPDL\trash\main.pdf (99 pages, 4490681 bytes).
 
 PDF statistics:
- 1200 PDF objects out of 1200 (max. 8388607)
- 298 named destinations out of 1000 (max. 500000)
- 638 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 1279 PDF objects out of 1440 (max. 8388607)
+ 314 named destinations out of 1000 (max. 500000)
+ 691 words of extra memory for PDF output out of 10000 (max. 10000000)
 
