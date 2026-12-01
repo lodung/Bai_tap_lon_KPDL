@@ -1,0 +1,138 @@
+\clearpage
+\phantomsection
+
+\setcounter{chapter}{5}
+\chapter[{ĐỐI SÁNH, PHÂN TÍCH ĐÁNH ĐỔI VÀ PHÊ BÌNH CÁC PHƯƠNG PHÁP}]{Đối sánh, phân tích đánh đổi và phê bình các phương pháp}
+
+Chương này tổng hợp dữ liệu đối sánh của bốn phương pháp RAG y sinh qua ma trận 12 tiêu chí, phân tích dòng chảy tiến hóa tư tưởng kiến trúc và định vị đánh đổi trên Tam giác Trilemma.
+
+\vspace{0.3cm}
+
+\section{Dữ liệu 12 tiêu chí của MedGraphRAG (gửi Người 3 ghép ma trận)}
+\label{sec:ch6_matrix_input}
+
+Bảng~\ref{tab:medgraphrag_12dims} cung cấp đầy đủ 12 chiều thông tin chuẩn hóa của \textbf{MedGraphRAG} (8 chiều cơ bản và 4 chiều mở rộng) theo đúng khung quy định của nhóm để Người 3 tích hợp vào ma trận đối sánh bốn phương pháp ở Mục 6.1.
+
+\begin{table}[!htb]
+	\centering
+	\caption{Bảng tổng hợp 12 tiêu chí của MedGraphRAG (Wu và cộng sự, ACL 2025) phục vụ ghép ma trận Mục 6.1.}
+	\label{tab:medgraphrag_12dims}
+	\small
+	\begin{tabularx}{\textwidth}{C{0.7cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}X}
+		\toprule
+		\textbf{STT} & \textbf{Tiêu chí (12 chiều)} & \textbf{Thông tin chi tiết của MedGraphRAG} \\
+		\midrule
+		1 & Nguồn tri thức & Dữ liệu riêng tư MIMIC-IV + kho y văn MedC-K (4,8 triệu bài báo, 30.000 sách) + từ điển UMLS. \\
+		2 & Cấu trúc tri thức & Đồ thị có hướng 3 tầng (\textit{Meta-MedGraph} + \textit{RepoGraph}) kèm cây thẻ tóm tắt ASTM tối đa 12 tầng. \\
+		3 & Cơ chế cốt lõi & \textit{Triple Graph Construction} (liên kết \textit{reference of} và \textit{definition of}) + \textit{U-Retrieval} (Top-down + Bottom-up). \\
+		4 & Tác vụ chính & Hỏi đáp y khoa (trắc nghiệm MultiMedQA \& trả lời dài DiverseHealth) và kiểm chứng tin y tế (FakeHealth, PubHealth). \\
+		5 & Truy vết nguồn & Có: gắn mã \texttt{UUID} / \texttt{DOI} / \texttt{CUI}, trích dẫn tường minh (CP $92\%$, CR $86\%$) và bảng giải thích thuật ngữ. \\
+		6 & Kết quả nổi bật & GPT-4 + MedGraphRAG: MedQA $91{,}3\%$, MedMCQA $81{,}5\%$, PubMedQA $83{,}3\%$ (Bảng 1, 3) / $83{,}8\%$ (Bảng 4 Phụ lục); vượt Med-PaLM 2 và Med-Gemini. \\
+		7 & Chi phí / Độ trễ & Chi phí tiền xử lý dựng graph rất cao; độ trễ suy luận $\approx 70$ giây/câu (GPT-4, độ sâu 4 tầng). \\
+		8 & Hạn chế chính & Nặng tài nguyên dựng và cập nhật đồ thị; tốc độ chậm; đánh giá con người cỡ mẫu nhỏ (120 + 50 câu). \\
+		\midrule
+		9 & Triển khai tại chỗ \& Quyền riêng tư & Khá/Tốt: tách riêng tầng dữ liệu mật, hỗ trợ mô hình mở nội bộ (Llama3-70B/8B), nhưng cấu hình SOTA dùng GPT-4 và OpenAI Embedding. \\
+		10 & Khả năng cập nhật tri thức & Trung bình: tầng dưới tĩnh, tầng trên nhẹ hơn nhưng vẫn tốn công tái cấu trúc nếu chưa có cập nhật cục bộ. \\
+		11 & Mô hình nền đã kiểm thử & Llama2 (13B, 70B), Llama3 (8B, 70B), Gemini-1.0-pro, GPT-4 (\texttt{gpt-4-0613}). \\
+		12 & Mức sẵn sàng lâm sàng & Nghiên cứu tiền lâm sàng: phù hợp hỗ trợ ca khó hoặc tra cứu bất đồng bộ, chưa phù hợp cấp cứu thời gian thực. \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+\FloatBarrier
+
+\section{Tiến hóa tư tưởng và phân tích theo Tam giác Trilemma}
+\label{sec:ch6_evolution_trilemma}
+
+\subsection{Dòng chảy tiến hóa kiến trúc qua bốn phương pháp}
+\label{subsec:ch6_evolution}
+
+Xét trên trục phát triển tư tưởng kiến trúc theo khung phân loại của He và cộng sự (2025)~\cite{He2025}, bốn phương pháp được khảo sát trong báo cáo phản ánh một chuỗi nâng cấp logic rõ rệt --- không hẳn theo thứ tự năm xuất bản tuyệt đối mà theo \emph{mức độ giải quyết bài toán kiểm soát nhiễu, cấu trúc hóa tri thức và tự chủ suy luận} (Hình~\ref{fig:evolution_flow}):
+
+\begin{enumerate}[1.]
+	\item \textbf{BiomedRAG (Li và cộng sự, 2025 --- Advanced / Retriever-learned RAG)~\cite{Li2025}:} Giải quyết vấn đề ngay ở \emph{mức đoạn văn bản thô (chunk-level)}. Thay vì lấy cả câu dài gây nhiễu, BiomedRAG xây dựng bộ nhớ khóa--giá trị quan hệ (\textit{RKVM}) kết hợp phép hoán vị tạo kho chunk đa dạng (\textit{Diverse Chunk Database}, $\hat{A}_x$) và huấn luyện bộ chấm điểm (\textit{Tailored Chunk Scorer}) theo tín hiệu xác suất từ LLM để chọn đúng 1 chunk đắt giá nhất cho các tác vụ trích xuất thông tin và phân loại.
+	\item \textbf{KG-RAG (Soman và cộng sự, 2024 --- Static KG-RAG)~\cite{Soman2024}:} Bước nhảy từ văn bản phi cấu trúc sang \emph{đồ thị tri thức chuẩn hóa (SPOKE)}. Bằng cách trích thực thể bệnh, chuyển cạnh thành ngôn ngữ tự nhiên và cắt tỉa theo ngữ cảnh câu hỏi (\textit{prompt-aware context}), KG-RAG giảm $53{,}9\%$--$65{,}1\%$ lượng token so với Cypher-RAG/Full-Text mà vẫn hỗ trợ suy luận đa bước. Tuy nhiên, hệ thống vẫn phụ thuộc vào một đồ thị tĩnh dựng sẵn.
+	\item \textbf{MedGraphRAG (Wu và cộng sự, 2025 --- Hierarchical Dynamic GraphRAG)~\cite{Wu2025}:} Giải phóng ràng buộc đồ thị tĩnh bằng cách \emph{tự động xây dựng đồ thị 3 tầng có truy vết nguồn} (kết nối dữ liệu riêng tư với y văn và UMLS) kết hợp tìm kiếm phân cấp hai chiều \textit{U-Retrieval}, nâng cao chiều sâu suy luận lâm sàng và giải thích thuật ngữ.
+	\item \textbf{PubMed Reasoner (Zhang và cộng sự, 2026 --- Modular / Agentic RAG)~\cite{Zhang2026}:} Thực hiện bước chuyển sang \emph{tác tử suy luận động trực tuyến}. Hệ thống bỏ hẳn gánh nặng dựng và bảo trì kho tri thức ngoại tuyến, trao quyền cho LLM tự phê bình truy vấn MeSH (\textit{Coverage, Alignment, Redundancy}) trên PubMed, đọc bài báo theo lô và dừng sớm khi đủ bằng chứng.
+\end{enumerate}
+
+\begin{figure}[!htb]
+	\centering
+	\resizebox{\textwidth}{!}{%
+	\begin{tikzpicture}[
+		node distance=0.45cm,
+		evobox/.style={
+			rectangle, rounded corners=4pt, draw=blue!65!black, line width=0.9pt,
+			fill=gray!6, text width=3.1cm, minimum height=2.6cm,
+			align=center, font=\footnotesize
+		},
+		evoarr/.style={->, >=stealth', thick, draw=blue!65!black}
+	]
+		\node[evobox, fill=blue!5] (b1) {
+			\textbf{1. BiomedRAG}\\[2pt]
+			\textit{(Lọc nhiễu mức Chunk)}\\[4pt]
+			RKVM + Kho chunk đa dạng + Chunk Scorer; chỉ lấy Top-1.\\[3pt]
+			\textbf{Đột phá:} Giảm nhiễu văn bản thô.
+		};
+		\node[evobox, fill=teal!6, right=of b1] (b2) {
+			\textbf{2. KG-RAG}\\[2pt]
+			\textit{(Đồ thị tĩnh tối ưu token)}\\[4pt]
+			Đồ thị SPOKE + cắt tỉa \textit{prompt-aware}.\\[3pt]
+			\textbf{Đột phá:} Giảm $>50\%$ token, suy luận có cấu trúc.
+		};
+		\node[evobox, fill=red!5, right=of b2] (b3) {
+			\textbf{3. MedGraphRAG}\\[2pt]
+			\textit{(Đồ thị 3 tầng có truy vết)}\\[4pt]
+			Triple Graph + U-Retrieval 2 chiều.\\[3pt]
+			\textbf{Đột phá:} Tích hợp EHR mật + nguồn trích dẫn.
+		};
+		\node[evobox, fill=violet!6, right=of b3] (b4) {
+			\textbf{4. PubMed Reasoner}\\[2pt]
+			\textit{(Tác tử suy luận động)}\\[4pt]
+			Self-critic MeSH + đọc lô dừng sớm.\\[3pt]
+			\textbf{Đột phá:} Bỏ kho tĩnh, cập nhật thời gian thực.
+		};
+
+		\draw[evoarr] (b1) -- (b2);
+		\draw[evoarr] (b2) -- (b3);
+		\draw[evoarr] (b3) -- (b4);
+	\end{tikzpicture}%
+	}
+	\caption{Dòng chảy tiến hóa tư tưởng kiến trúc qua bốn phương pháp RAG y sinh được khảo sát.}
+	\label{fig:evolution_flow}
+\end{figure}
+\FloatBarrier
+
+\subsection{Phân tích đánh đổi theo Tam giác Trilemma}
+\label{subsec:ch6_trilemma}
+
+Theo khung lý thuyết của He và cộng sự (2025, Mục 8.1, trang 30)~\cite{He2025}, không một kiến trúc RAG y sinh nào hiện nay có thể tối ưu hóa đồng thời cả ba đỉnh của \textbf{Tam giác đánh đổi (Biomedical RAG Trilemma)}: (1) \textbf{Chiều sâu suy luận} (\textit{Reasoning Depth}), (2) \textbf{Tốc độ \& Hiệu quả chi phí} (\textit{Inference Speed / Low Cost --- nghịch đảo của độ trễ}), và (3) \textbf{Bảo mật \& Quyền riêng tư} (\textit{Data Privacy / On-premise}).
+
+\textbf{Tuyên bố phương pháp chấm điểm:} Điểm số trên thang 1--5 (1: Rất thấp, 2: Thấp, 3: Trung bình, 4: Cao, 5: Rất cao) trong Bảng~\ref{tab:trilemma_scores} là \emph{đánh giá định tính tổng hợp của nhóm dựa trên cấu hình thực nghiệm và kiến trúc công bố của từng bài báo gốc}, không phải phép đo benchmark trực tiếp trên cùng một phần cứng.
+
+\begin{table}[!htb]
+	\centering
+	\caption{Bảng chấm điểm định tính bốn phương pháp trên ba trục của Tam giác Trilemma (thang 1--5, hướng dương là tốt hơn).}
+	\label{tab:trilemma_scores}
+	\small
+	\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm} C{1.45cm} C{1.45cm} C{1.45cm} >{\raggedright\arraybackslash}X}
+		\toprule
+		\textbf{Phương pháp} & \textbf{Chiều sâu suy luận} & \textbf{Tốc độ \& Chi phí thấp} & \textbf{Quyền riêng tư} & \textbf{Căn cứ định tính từ bài báo gốc} \\
+		\midrule
+		\textbf{BiomedRAG} (Li và cs., 2025) & 2,0 & \textbf{4,5} & \textbf{4,5} & Thiên về trích xuất/phân loại 1 bước; chỉ truy xuất Top-1 chunk nên rất nhanh; chạy hoàn toàn nội bộ với MedLLaMA 13B / LLaMA2-13B. \\
+		\textbf{KG-RAG} (Soman và cs., 2024) & 3,5 & 4,0 & 3,0 & Khai thác tốt quan hệ SPOKE; giảm $53{,}9\%$--$65{,}1\%$ token (còn $3.693$ token); bước trích xuất thực thể bệnh dùng API GPT-3.5-Turbo dù bước sinh có thể dùng Llama-2-13b. \\
+		\textbf{MedGraphRAG} (Wu và cs., 2025) & \textbf{5,0} & 1,5 & 3,5 & Đồ thị 3 tầng + U-Retrieval cho suy luận đa bước rất sâu; độ trễ $\approx 70$s/câu và phí dựng graph lớn; tách tầng EHR mật và chạy được Llama3-70B, nhưng bản SOTA dùng GPT-4 và OpenAI Embedding. \\
+		\textbf{PubMed Reasoner} (Zhang và cs., 2026) & 4,5 & 2,5 & 1,5 & Tự phê bình MeSH + tổng hợp bằng chứng nhiều bước; giảm $55{,}34\%$ input token và $41{,}82\%$ lượt gọi LLM trên PubMedQA so với Self-reflection nhưng vẫn tốn 7,61--10,72 lượt gọi LLM và 2,49--3,59 lượt tìm PubMed; dùng API GPT-4o/Gemini-2.5 Pro và gửi truy vấn ra PubMed ngoài. \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+\FloatBarrier
+
+\begin{figure}[!htb]
+	\centering
+	\includegraphics[width=0.76\linewidth]{figures/fig6_2_trilemma_radar.pdf}
+	\caption{Biểu đồ Radar định vị bốn phương pháp trên Tam giác đánh đổi RAG Y sinh (Trilemma). Mỗi đa giác cho thấy sự đánh đổi bắt buộc giữa chiều sâu suy luận, tốc độ và quyền riêng tư.}
+	\label{fig:trilemma_radar}
+\end{figure}
+\FloatBarrier
+
+Quan sát Hình~\ref{fig:trilemma_radar} cho thấy sự phân cực rõ rệt: \textbf{BiomedRAG} kéo lệch về phía \textit{Tốc độ} và \textit{Quyền riêng tư} (lý tưởng cho hệ thống trích xuất thông tin nội bộ bệnh viện với ngân sách GPU khiêm tốn), nhưng thiếu chiều sâu suy luận lâm sàng. \textbf{KG-RAG} nằm ở vùng cân bằng thực dụng nhất nếu bài toán chỉ xoay quanh thực thể bệnh có sẵn trên SPOKE. Ngược lại, hai phương pháp mới nhất ở Chương 5 (\textbf{MedGraphRAG} và \textbf{PubMed Reasoner}) cùng đẩy đỉnh \textit{Chiều sâu suy luận} lên mức 4,5--5,0 nhưng chấp nhận đánh đổi ở hai hướng khác nhau: MedGraphRAG hy sinh \textit{Tốc độ và chi phí tiền xử lý} để giữ được khả năng bảo vệ dữ liệu bệnh án nội bộ; trong khi PubMed Reasoner hy sinh \textit{Quyền riêng tư tại chỗ} (phụ thuộc API đám mây và truy vấn PubMed công khai) để đổi lấy tính cập nhật tức thời và bỏ qua chi phí dựng kho đồ thị.

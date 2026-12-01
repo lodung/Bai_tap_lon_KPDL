@@ -1,0 +1,327 @@
+\clearpage
+\phantomsection
+
+\setcounter{chapter}{1}
+\chapter[{CƠ SỞ LÝ THUYẾT VÀ KHUNG PHÂN LOẠI}]{Cơ sở lý thuyết và khung phân loại RAG y sinh}
+
+\vspace{0.3cm}
+
+\section{Xây dựng bài toán}
+Bài nghiên cứu chuẩn hóa bài toán RAG trong lĩnh vực y sinh (Biomdical RAG) thành bài toán tối đa hóa xác suất tạo sinh P(y|x) đối với một truy vấn lâm sàng x, với điều kiên tài liệu truy xuất tiềm ẩn Z.
+
+\subsection*{Mô hình toán học}
+Quá trình tạo sinh được xác định qua công thức:
+
+\begin{equation}
+  P(y|x) = \sum_{z \in Z} P_{\theta}(y|x,z) \, P_{\phi}(z|x),
+\end{equation}
+
+\begin{itemize}
+  \item {
+      $P_{\theta}(y|x,z)$ biểu thị xác suất truy xuất \textbf{(retrieval likelihood)}, được tối ưu hóa thông qua quá trình căn chỉnh truy xuất dày \textbf{(dense alignment)} hoặc truy xuất thưa \textbf{(sparse alignment)}.
+  } 
+  \item {
+      $P_{\phi}(z|x)$ biểu thị năng lực suy luận tạo sinh \textbf{(generative reasoning capability)}.
+  } 
+\end{itemize}
+
+\subsection*{Mô hình thực thi tổng quát}
+
+\begin{algorithm}
+\caption{Quy trình RAG y sinh chuẩn tắc}
+\begin{algorithmic}[1]
+
+\State \textbf{Đầu vào:} Truy vấn lâm sàng $x$,
+chỉ mục tài liệu $D$, bộ truy xuất $R$,
+bộ sinh $G$, ngưỡng $\tau$
+
+\State \textbf{Đầu ra:} Phản hồi lâm sàng $y$,
+các trích dẫn $C$
+
+\Statex \textbf{Bước 1: Truy xuất (Retrieval)}
+
+\State $Z_{\text{raw}} \gets R(x,D)$
+\Comment{Truy xuất top-k ứng viên (thưa/đặc)}
+
+\Statex \textbf{Bước 2: Tinh chỉnh (RAG nâng cao)}
+
+\State $Z_{\text{ranked}} \gets
+\operatorname{Rerank}(x,Z_{\text{raw}})$
+\Comment{Lọc nhiễu thông qua cross-encoder}
+
+\Statex \textbf{Bước 3: Sinh và xác minh (RAG mô-đun)}
+
+\If{$\operatorname{confidence}(G,c) < \tau$}
+
+    \State $y \gets
+    \operatorname{self\text{-}correct}(x,Z_{\text{ranked}})$
+    \Comment{Tinh chỉnh lặp (ví dụ: Self-BioRAG)}
+
+\Else
+
+    \State $y \gets G(x,Z_{\text{ranked}})$
+
+\EndIf
+
+\State \Return $y$
+
+\end{algorithmic}
+\end{algorithm}
+
+\section{Phân loại}
+
+Bài nghiên cứu phân loại các kiến trúc dựa trên cách chúng xấp xỉ và tối ưu hóa phương trình đã trình bày ở trên, bao gồm:
+
+\begin{itemize}
+    \item \textbf{Naive RAG:} Phương pháp xấp xỉ tuyến tính (linear approximation)
+    \item \textbf{Advanced RAG:} Tối ưu hóa $P_{\theta}$
+    \item \textbf{Modular RAG:} Bổ sung một chính sách \(\pi\) để điều hướng quá trình xử lý tập tài liệu \(Z\)
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Phân tích so sánh các mô hình RAG y sinh (cơ bản, nâng cao, mô-đun).}
+\label{tab:rag-comparison}
+\begin{tabular}{@{}p{3.2cm} p{3.6cm} p{3.6cm} p{3.8cm}@{}}
+\toprule
+\textbf{Đặc điểm} & \textbf{RAG cơ bản} & \textbf{RAG nâng cao} & \textbf{RAG mô-đun} \\
+\midrule
+Mô hình toán học & xấp xỉ tuyến tính & $P(z|x)$ được tối ưu hóa (xếp hạng lại) & chính sách lặp $\pi(a|s)$ \\
+Độ trễ suy luận & thấp ($<$ 2s) [16] & trung bình (2-5s) [17] & cao ($>$ 10s) [17] \\
+Lỗi lâm sàng & ảo giác do tài liệu không liên quan & quá thời gian chờ (độ trễ) & vòng lặp vô hạn / lỗi API \\
+Trường hợp sử dụng tốt nhất & giáo dục bệnh nhân / câu hỏi thường gặp (FAQ) & CDSS (hệ thống hỗ trợ quyết định lâm sàng) & chẩn đoán bệnh hiếm / hệ gen học \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+Trong khi các hệ thống RAG cơ bản đáp ứng đủ nhu cầu đối với những truy vấn ở mức độ đơn giản \textbf{(surface-level queries)}, lĩnh vực này đang có xu hướng chuyển sang các kiến trúc mô-đun nhằm xử lý khả năng suy luận nhiều bước \textbf{(multi-hop reasoning)} cần thiết trong những tình huống lâm sàng phức tạp hơn, chẳng hạn như chẩn đoán phân biệt (differential diagnosis).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/biomedframework.png}
+  \caption{Figure . Basic biomedical RAG framework}
+  \label{fig:framework}
+\end{figure}
+
+\subsection*{RAG cơ bản (Naive RAG)}
+Kiến trúc này giả định một phương pháp xấp xỉ tuyến tính với một bước truy xuất \textbf{(single-hop linear approximation)}, trong đó top-k tài liệu được truy xuất từ spare index hoặc dense index được nối trực tiếp vào cửa sổ ngử cảnh (context window). Điều này, giả định rằng điểm số truy xuất: $S_R(q, d)$ là một đại lượng hoàn hảo cho mức độ liên quan về mặt ngữ nghĩa (sematic relevance). Như hình minh họa ở trên, một truy vấn \textbf{q} được truyền đến bộ truy xuất \textbf{R(q,K)}. Bộ truy xuất này được xác định bởi một tập hợp tài liệu: \textbf{$D = \{d_1, \dots, d_n\}$}. Những tài liệu này được nối trực tiệp với truy vấn và đưa vào LLM để trả về phản hồi.
+
+Kiến trúc này có thể gặp phải hiện tượng ảo giác \textbf{(hallucination)} do sự khác nhau giữa từ vựng và ngữ nghĩa \textbf{(lexical-sematic dissonance).} Ví dụ, nếu bộ truy xuất lấy về các hướng dẫn điều trị viên phổi do vi khuẩn vì có sự trùng lặp từ khóa hoặc mối liên quan về ngữ nghĩa, LLM có thể tạo ra một phác đồ điều trị có vẻ hợp lý về mặt lâm sàng nhưng thực tế lại không chính xác. Mặc dù tồn tại rủi ro này, naive RAG vẫn là phương pháp tiêu chuẩn trong những trường hợp độ trễ được ưu tiên hơn khả năng suy luận phức tạp.
+
+\subsection*{RAG nâng cao (Advanced RAG)}
+Advanced RAG bổ sung một giai đoạn tối ưu hóa sau truy xuất: tái xếp hạng (re-ranking). Trong khi giai đoạn truy xuất ban đầu, dựa vào các bi-encoder có hiệu quả tính toán cao (độ phức tạp \(O(N)\) thông qua tìm kiếm láng giềng gần đúng – approximate nearest neighbor search), advanced RAG sử dụng các cross-encoder (độ phức tạp \(O(K)\)) để thực hiện cơ chế tự chú ý đầy đủ \textbf{(full self-attention)} trên các cặp truy vấn – tài liệu.
+
+Phương pháp này có thể cải thiện đáng kể chỉ số Precision bằng cách lọc bỏ hoặc hạ thứ hạng của những ngữ cảnh không liên quan. Tuy nhiên, nó cũng tạo ra một nút thắt về độ trễ (latency bottleneck), thường lớn hơn 500 ms \cite{14}. Do đó, advanced RAG có thể được ưu tiên trong các hệ thống hỗ trợ ra quyết định lâm sàng \textbf{(Clinical Decision Support Systems – CDSS)} dành cho bác sĩ, nơi độ chính xác là yêu cầu bắt buộc. Tuy nhiên, thời gian phản hồi có thể trở thành rào cản đối với yêu cầu khả năng phản hồi theo thời gian thực.
+
+\subsection*{RAG mô-đun (Modular RAG)}
+Những phát triển gần đây đã dẫn đến sự ra đời của modular RAG, tạo ra các quy trình làm việc linh hoạt, phi tuyến tính, phù hợp với những bài toán suy luận y sinh phức tạp. Không giống như các quy trình xử lý tĩnh của naive RAG và advanced RAG, các hệ thống mô-đun sử dụng cơ chế truy xuất lặp hoặc định tuyến (routing). Theo nghĩa này, modular RAG đang tiến dần đến một dạng hệ thống mà mô hình tự quyết định cần làm gì tiếp theo, thay vì chạy theo một quy trình cố định. Dạng đó gọi là agentic RAG (RAG dựa trên tác tử).
+
+Các hệ thống như Self-BioRAG \cite{13} và GeneGPT \cite{15} đưa vào một chính sách định tuyến \textbf{(routing policy)}: $\pi(a|s)$. Trong đó, mô hình liên tục quyết định một hành động a, chẳng hạn như:
+
+\begin{itemize}
+    \item Có truy xuất thông tin từ vector database hay không?
+    \item {
+        Có thực hiện tính toán bằng một công cụ bên ngoài hay không, ví dụ như một bộ tính toán hệ gen (genomic calculator).
+    } 
+    \item Có tạo ra câu trả lời cuối cùng hay không?
+\end{itemize}
+
+Những quyết định này được đưa ra dựa trên ngữ cảnh hiện tại của hệ thống s. Mặc dù cơ chế này cho phép thực hiện kiểu suy luận $`System 2`$ (tư duy có cân nhắc - deliberative thought) cần thiết cho chẩn đoán phân biệt, nó cũng làm phát sinh chi phí về độ trễ \textbf{(latency penalty)}, khiến thời gian thực thi của hệ thống trở nên không xác định trước \textbf{(non-deterministic execution times).}
+
+\section{Các thành phần kỹ thuật}
+\subsection{Bộ truy xuất (Retriever)}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/retriever-evolution.png}
+  \caption{Figure . The evolutionary timeline of retrievers.}
+  \label{fig:evoluation-retriever}
+\end{figure}
+
+Các bộ truy xuất đóng vai trò là cơ chế truy cập bộ nhớ phi tham số (non-parametric memory access mechanism) của hệ thống RAG \cite{11}.
+
+Như ở Hình 2, các chiến lược truy xuất trong lĩnh vực y sinh đã có sự thay đổi đáng kể trong giai đoạn được khảo sát (2020–2025). Các hệ thống giai đoạn đầu chủ yếu dựa vào truy xuất thưa (sparse retrieval), sử dụng BM25 \cite{17, 18, 19, 20} để đối sánh từ khóa chính xác, chẳng hạn như tên thuốc và triệu chứng.
+
+Sự xuất hiện của các bộ truy xuất dày (dense retrievers) dựa trên BERT trong giai đoạn 2021–2022 đã cho phép thực hiện đối sánh ngữ nghĩa (semantic matching) \cite{21, 22, 23, 24}. 
+
+Trong khi đó, làn sóng phát triển gần đây nhất (2023–2025) sử dụng các bộ truy xuất được tinh chỉnh theo chỉ dẫn như MedCPT và các mô hình embedding dựa trên LLM nhằm căn chỉnh hoạt động truy xuất trực tiếp với các tác vụ suy luận lâm sàng \cite{12, 25, 26}.
+
+\subsubsection*{Truy xuất thưa (Sparse Retrieval)}
+
+Truy xuất thưa, được đại diện bởi các thuật toán như BM25 \cite{18} và TF-IDF \cite{19}, hoạt động dựa trên nguyên tắc đối sánh từ vựng \textbf{(lexical matching)}. Theo đó, tài liệu được lập chỉ mục (index) dựa trên sự xuất hiện của các thuật ngữ thay vì ý nghĩa ngữ nghĩa của chúng. Mặc dù có nguyên lý hoạt động tương đối đơn giản, những phương pháp này vẫn giữ vai trò không thể thiếu trong lĩnh vực y sinh do tồn tại khoảng cách từ vựng (lexical gap).
+
+Các mô hình thần kinh \textbf{(neural models)} thường xuyên xuất hiện hiện tượng \textbf{semantic drift}, trong đó chúng liên kết những từ trái nghĩa có ý nghĩa lâm sàng khác biệt với nhau (ví dụ: hypoglycemia – hạ đường huyết và hyperglycemia – tăng đường huyết) do các thuật ngữ này nằm trong những vùng lân cận chung của không gian vector. Ngược lại, truy xuất thưa áp đặt cơ chế đối sánh chính xác (exact matching), bảo đảm rằng các biến thể chữ và số cụ thể (ví dụ: mã ICD-10 E11.9) được truy xuất một cách chính xác, từ đó ngăn ngừa những hiện tượng ảo giác (hallucination) trong quá trình tạo sinh ở các bước tiếp theo.
+
+Do đó, bất chấp sự phát triển của các phương pháp dựa trên \textbf{neural network}, truy xuất thưa (spare retrieval) vẫn là một phương pháp cơ sở có tính cạnh tranh \cite{19, 20} và là thành phần thiết yếu trong các hệ thống lai \textbf{(hybrid systems)} \cite{27, 28, 29, 30}, kết hợp kỹ thuật truy xuất thưa và truy xuất dày.
+
+\subsubsection*{Truy xuất dày (Dense Retrieval)}
+Các bộ truy xuất dày (dense retrival) mã hóa truy vấn và tài liệu thành các vector trong một không gian liên tục, trong đó độ tương đồng ngữ nghĩa được đo bằng khoảng cách cosine \cite{40}.
+
+Các bộ truy xuất y sinh hiệu quả nhất đạt được khả năng căn chỉnh theo lĩnh vực \cite{(domain alignment)} thông qua hai chiến lược thích ứng chính:
+
+\begin{enumerate}
+  \item {
+      \textbf{Tiếp tục tiền huấn luyện (continued pre-training)} trên các kho ngữ liệu y sinh, chẳng hạn như BMRETRIEVER \cite{32}.
+    }
+  \item {
+      \textbf{Tinh chỉnh đối sánh tương phản (contrastive fine-tuning)} chẳng hạn như MedCPT \cite{12}.
+  }  
+\end{enumerate}
+
+Mục tiêu huấn luyện này bảo đảm rằng embedding của một truy vấn \(q\) nằm gần tài liệu dương có liên quan \(d^+\) hơn so với một tập hợp các tài liệu âm \(D^-\).Qua đó, phương pháp giúp giảm thiểu sự khác biệt về ngữ nghĩa giữa ngôn ngữ tổng quát và ngôn ngữ thuộc lĩnh vực y sinh.
+
+\begin{table}[H]
+    \centering
+    \caption{Phân loại các loại dense retrieval trong hệ thống RAG y sinh.}
+    \label{tab:dense_retriever_classification}
+
+    \renewcommand{\arraystretch}{1.4}
+    \small
+
+    \begin{tabularx}{\textwidth}{
+        @{}
+        p{0.17\textwidth}
+        X
+        p{0.17\textwidth}
+        X
+        @{}
+    }
+        \toprule
+        \textbf{Loại} &
+        \textbf{Định nghĩa} &
+        \textbf{Ví dụ tiêu biểu} &
+        \textbf{Đánh đổi (Trilemma)} \\
+        \midrule
+
+        1 - Mô hình PLM tổng quát &
+        Các mô hình BERT có sẵn, không được tinh chỉnh theo miền dữ liệu. &
+        AskFDALabel \cite{78} &
+        Khả năng tiếp cận cao / độ chính xác thấp. \\
+
+        2 - API thương mại &
+        Các API độc quyền (ví dụ: OpenAI) với khả năng căn chỉnh ngữ nghĩa vượt trội. &
+        DRAGON-AI \cite{56} &
+        Độ chính xác cao / quyền riêng tư thấp. \\
+
+        3 - Mô hình thích ứng theo miền &
+        Các mô hình mã nguồn mở được tinh chỉnh trên những tập ngữ liệu y sinh (PubMed). &
+        MedCPT \cite{12} &
+        Cân bằng giữa quyền riêng tư và độ chính xác / chi phí huấn luyện cao. \\
+
+        4 - Dựa trên LLM &
+        Các mô hình embedding được tinh chỉnh theo chỉ dẫn, cho phép thực hiện truy vấn theo từng tác vụ cụ thể. &
+        BiomedRAG \cite{5} &
+        Độ chính xác cao / độ trễ cao. \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Nhóm tác giả phân loại các bộ truy xuất dày thành một hệ thống phân cấp dựa trên mối quan hệ giữa tính hữu dụng và quyền riêng tư
+
+\begin{enumerate}
+  \item {
+      \textbf{PLM tổng quát (General PLMs)}: Các mô hình ngôn ngữ tiền huấn luyện (Pre-trained Language Models – PLMs), chẳng hạn như BERT, thường không thể nắm bắt đầy đủ những sắc thái đặc thù của lĩnh vực y khoa.
+    }
+  \item {
+      \textbf{API thương mại (Commercial APIs)}: Mặc dù cung cấp khả năng suy luận ngữ nghĩa vượt trội (ví dụ: OpenAI), những API này tiềm ẩn các rủi ro đáng kể liên quan đến nơi lưu trữ dữ liệu (data residency). Điều này giới hạn phạm vi sử dụng của chúng đối với những dữ liệu không chứa thông tin có thể nhận dạng bệnh nhân.
+  }
+  \item {
+      \textbf{Domain-adapted retrievers}: Các mô hình như MedCPT đạt được sự cân bằng giữa quyền riêng tư và hiệu suất, nhưng đòi hỏi nguồn lực đáng kể cho quá trình tinh chỉnh (fine-tuning).
+  }
+  \item {
+      \textbf{LLM-based embeddings}: Đây là hướng tiếp cận tiên tiến đang nổi lên, cho phép truy xuất dựa trên chỉ dẫn (instruction-based retrieval), chẳng hạn như chỉ truy xuất các thông tin về chống chỉ định (contraindications), mặc dù phải trả giá bằng chi phí tính toán cao hơn
+  } 
+  
+\end{enumerate}
+
+Việc triển khai các bộ truy xuất dày (dense retrieval) dựa vào vector stores như Faiss \cite{79} và Chroma \cite{80}
+
+Tuy nhiên, đối với việc triển khai trong môi trường lâm sàng, lựa chọn cơ sở hạ tầng bị chi phối bởi yêu cầu về quyền riêng tư. Các phiên bản triển khai cục bộ (local instances) được ưu tiên hơn những giải pháp đám mây được quản lý (managed cloud solutions), nhằm bảo đảm thông tin sức khỏe được bảo vệ (Protected Health Information – PHI) luôn được lưu trữ và xử lý trong hệ thống nội bộ (on-premise). Mặc dù các kho lưu trữ vận hành trên nền tảng đám mây có khả năng tự động mở rộng quy mô (auto-scaling), việc triển khai tại cơ sở hạ tầng nội bộ của bệnh viện lại phát sinh chi phí về cơ sở hạ tầng và bảo trì. Đây là những chi phí thường bị đánh giá thấp trong các bài báo nghiên cứu.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Các kho lưu trữ vector được sử dụng trong hệ thống RAG}
+    \label{tab:vector_stores}
+
+    \renewcommand{\arraystretch}{1.4}
+    \small
+
+    \begin{tabularx}{\textwidth}{
+        @{}
+        p{0.20\textwidth}
+        >{\raggedright\arraybackslash}X
+        @{}
+    }
+        \toprule
+        \textbf{Kho lưu trữ} &
+        \textbf{Mô tả} \\
+        \midrule
+
+        Chroma \cite{80} &
+        Cơ sở dữ liệu vector mã nguồn mở, được thiết kế xoay quanh AI và tích hợp sẵn các chức năng cần thiết. \\
+
+        Faiss \cite{79} &
+        Thư viện hỗ trợ tìm kiếm tương đồng và phân cụm các vector dense một cách hiệu quả. \\
+
+        Pinecone \cite{81} &
+        Cơ sở dữ liệu vector sẵn sàng cho môi trường sản xuất, hỗ trợ tìm kiếm tương đồng trên quy mô lớn. \\
+
+        Weaviate \cite{82} &
+        Công cụ tìm kiếm vector dựa trên đồ thị, tích hợp các khả năng xử lý ngữ nghĩa. \\
+
+        HNSW \cite{51} &
+        Cấu trúc đồ thị thế giới nhỏ có khả năng điều hướng phân cấp, phục vụ tìm kiếm láng giềng gần đúng. \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+
+\textbf{Sự đánh đổi giữa Precision và Recall}
+
+Phân tích các mô hình truy xuất hiện nay cho thấy tồn tại một sự đánh đổi giữa khả năng thu hồi thông tin theo ngữ nghĩa \textbf{(semantic recall)} và độ chính xác theo từ vựng \textbf{(lexical precision)}. Trong khi các bộ truy xuất dày, chẳng hạn như MedCPT, hoạt động hiệu quả trong việc ánh xạ triệu chứng sang chẩn đoán, chúng thường thất bại khi phải đối sánh chính xác các chuỗi ký tự chữ và số (ví dụ: mã ICD-10).
+
+Ngược lại, truy xuất thưa bảo đảm tính an toàn trong đối sánh từ vựng nhưng lại bỏ sót những sắc thái ngữ nghĩa. Điều này đòi hỏi phải sử dụng các hybrid system, trong đó chi phí tính toán phát sinh từ việc duy trì đồng thời hai chỉ mục (dual-indexing) được chấp nhận như một sự đánh đổi nhằm bảo đảm an toàn cho bệnh nhân.
+
+\subsection{Bộ tái xếp hạng (Reranker)}
+
+Các bộ tái xếp hạng trong hệ thống RAG y sinh đóng vai trò là thành phần trung gian, có nhiệm vụ tinh chỉnh và ưu tiên mức độ liên quan của những tài liệu đã được truy xuất ban đầu trước khi chúng được xử lý bởi các mô hình tạo sinh \cite{83}. Được đặt giữa bộ truy xuất(retriever) và bộ tạo sinh (generator), reranker áp dụng những thuật toán phức tạp để tính toán lại điểm số và sắp xếp lại thứ tự của các tài liệu ứng viên dựa trên mức độ liên quan theo ngữ cảnh đối với truy vấn.
+
+Về bản chất, chúng hoạt động như một cơ chế lọc ở giai đoạn thứ hai, giúp nâng cao độ chính xác của thông tin cuối cùng được cung cấp cho thành phần tạo sinh. Các bộ reranker trong RAG y sinh có thể được phân thành những loại khác nhau dựa trên phương pháp nền tảng mà chúng sử dụng:
+
+\begin{itemize}
+    \item {
+        \textbf{Bộ tái xếp hạng thống kê (Statistical rerankers):} Áp dụng các kỹ thuật truy xuất thông tin truyền thống.
+    }
+    \item {
+       \textbf{Bộ tái xếp hạng dựa trên nội dung (Content-based rerankers):} Tập trung vào mức độ tương đồng về nội dung. Đáng chú ý, WeiseEule \cite{73} giới thiệu một hệ thống xếp hạng dựa trên tần suất xuất hiện của từ khóa, được thiết kế chuyên biệt cho hoạt động truy xuất tài liệu y sinh.
+    } 
+    \item {
+        \textbf{Bộ tái xếp hạng dựa trên mô hình (Model-based rerankers):} Sử dụng các kiến trúc Transformer để đánh giá mức độ liên quan theo ngữ cảnh, qua đó hoạt động như một chiến lược thích ứng theo lĩnh vực. Những cơ chế chuyên biệt này có khả năng nắm bắt các tín hiệu tinh tế mà những mô hình embedding tổng quát thường bỏ sót.
+    }
+    \item {
+        \textbf{Bộ tái xếp hạng dựa trên LLM (LLM-based rerankers):} Tận dụng năng lực suy luận của các mô hình nền tảng (foundation models). Ví dụ, GNQA \cite{50} sử dụng GPT-3.5/4/4o làm các bộ phân loại nhị phân theo phương pháp zero-shot để xác định mức độ liên quan. Trong khi đó, LmRaC \cite{84} triển khai phương pháp đánh giá mức độ hữu ích của đoạn văn dựa trên LLM, với điểm ngưỡng tối thiểu là 7 trên thang điểm 10.
+    }
+    \item {
+        \textbf{Các phương pháp lai (Hybrid approaches):} Kết hợp nhiều chiến lược nhằm nâng cao hiệu suất.
+    }
+\end{itemize}
+
+\textbf{Nút thắt giữa độ chính xác và độ trễ}
+
+Trong bối cảnh bộ ba đánh đổi của RAG y sinh, các bộ reranker đại diện cho ràng buộc chính đối với độ trễ suy luận.
+
+Trong khi cross-encoder (model-based) tối đa hóa chiều sâu suy luận bằng cách lọc bỏ nhiễu một cách hiệu quả, chúng lại làm tăng độ trễ lên một bậc độ lớn so với bi-encoder. Điều này buộc các nhà thiết kế kiến trúc phải đưa ra một lựa chọn khó khăn: các tác tử hội thoại thời gian thực thường phải bỏ qua những cơ chế tái xếp hạng phức tạp (chấp nhận hy sinh độ chính xác), trong khi các hệ thống CDSS xử lý bất đồng bộ có thể chấp nhận chi phí tính toán để đạt được mức độ an toàn tối đa.
+
+\subsection{Tạo sinh (Generation)}
+Thành phần tạo sinh là phần tử cuối cùng trong các hệ thống RAG y sinh, chịu trách nhiệm tổng hợp thông tin đã truy xuất thành những phản hồi bằng ngôn ngữ tự nhiên giống như con người nhằm giải quyết các truy vấn của người dùng.
+
+Trong bối cảnh y sinh, quá trình này đòi hỏi phải cân bằng giữa tính trôi chảy của ngôn ngữ tự nhiên và độ chính xác theo lĩnh vực chuyên môn, bởi nội dung được tạo ra thường có ảnh hưởng đến các quyết định chăm sóc sức khỏe \cite{86}
+
+\textbf{Xung đột giữa năng lực suy luận và quyền riêng tư}
+
+Nghiên cứu tổng quan của chúng tôi xác định sự khác biệt trong việc lựa chọn mô hình tạo sinh, xuất phát từ trục đánh đổi giữa quyền riêng tư và năng lực suy luận trong bộ ba đánh đổi của RAG y sinh.
+
+Trong khi các API thương mại (GPT-4) cung cấp năng lực suy luận vượt trội đối với những trường hợp chẩn đoán phân biệt phức tạp, chúng lại tiềm ẩn rủi ro liên quan đến nơi lưu trữ dữ liệu. Ngược lại, các mô hình mã nguồn mở (Llama 3, Mistral) cho phép triển khai an toàn trên hạ tầng nội bộ (on-premise), nhưng thường thiếu chiều sâu suy luận System 2 cần thiết trong những trường hợp phức tạp (ví dụ: chẩn đoán bệnh hiếm) nếu không được tinh chỉnh chuyên sâu.

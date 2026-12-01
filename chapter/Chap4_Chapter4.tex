@@ -1,0 +1,340 @@
+\clearpage
+\phantomsection
+
+\setcounter{chapter}{3}
+\chapter[{CÁC PHƯƠNG PHÁP CẢI TIẾN TRUY XUẤT}]{Các phương pháp cải tiến truy xuất trong RAG y sinh }
+
+\section{Các phương pháp cải tiến}
+\subsection{SPOKE KG-RAG}
+\subsubsection{Vấn đề đặt ra và ý tưởng}
+Việc sử dụng các mô hình ngôn ngữ lớn (LLM) hiện được ứng dụng rộng rãi nhưng vẫn gặp nhiều khó khăn trong quá trình ứng dụng vào các lĩnh vực đặc thù như y sinh. Cụ thể, các mô hình ngôn ngữ này lưu kiến thức mà mô hình học được trong quá trình huấn luyện thông qua các ma trận trọng số của mạng neuron, sau đó được cải tiến thông qua quá trình học có giám sát để phù hợp với các tác vụ cụ thể. Tuy nhiên, chính việc lưu kiến thức thông qua trọng số ẩn khiến câu trả lời của mô hình dễ mắc phải hiện tượng "ảo giác". Một số giải pháp được đưa ra để khắc phục vấn đề này, nhưng đều có hạn chế nhất định:
+\begin{itemize}
+    \item Sử dụng dữ liệu đặc thù theo lĩnh vực ngành cho quá trình tiền huấn luyện các mô hình ngôn ngữ. Tuy nhiên việc phải tiền huấn luyện lại mô hình từ đầu thì đặt ra bài toán lớn về chi phí tính toán và thời gian.
+    \item Tinh chỉnh prompt (Prompt Tuning) kết hợp cùng đồ thị tri thức (Knowledge graph) để kết hợp kiến thức ẩn trong mô hình và kiến thức từ nguồn bên ngoài. Tuy nhiên các hệ thống hiện thời thì được thiết kế cho một tác vụ cụ thể, giới hạn khả năng linh hoạt của mô hình, đồng thời mức cập nhật và khả năng trích dẫn nguồn thông tin vẫn phụ thuộc vào kiến thức mô hình truy cập được.
+\end{itemize}
+SPOKE KG-RAG, với sự phối hợp giữa đồ thị tri thức trong miền y sinh SPOKE và một mô hình ngôn ngữ lớn đã được tiền huấn luyện hoạt động trên nền cấu trúc RAG, sinh ra để giúp giải quyết vấn đề “ảo giác AI” và tối ưu token trong quá trình suy luận và sinh câu trả lời.
+
+\subsubsection{Kiến trúc tổng quan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Kiến trúc.png}
+    \caption{Schema chi tiết cho KG-RAG}
+    \label{fig:placeholder}
+\end{figure}
+Mô hình được chia thành thành 2 phần lớn: “Disease entity recognition” và “Prompt-aware context” để phục vụ cho 2 lần tìm kiếm khác nhau: khối thứ nhất xác định thực thể trong SPOKE, và khối thứ hai xác định các quan hệ nào là phù hợp với câu hỏi đầu vào. \\
+Thành phần chi tiết trong mô hình bao gồm:
+\begin{itemize}
+    \item GPT-3.5-Turbo: trích thực thể tên bệnh từ prompt.
+    \item SPOKE: đồ thị tri thức được tổng hợp từ hơn 40 nguồn tri thức về y sinh, trong đó gồm 42 triệu node thuộc 28 phân loại, và 160 triệu cạnh với 91 phân loại, và được thể hiện dưới hình thức là đồ thị thuộc tính.
+    \item all-MiniLM-L6-v2: mô hình ngôn ngữ được sử dụng để mã hóa tên bệnh.
+    \item Chroma: vector database để lưu trữ các vector thực thể đã được mã hóa trước đó.
+    \item Sentence transformer dựa trên PubMedBert: mã hóa câu hỏi và các câu ngữ cảnh để tính độ tương đồng.
+    \item Llama-2-13b, GPT-3-5-Turbo, GPT-4: nhận câu hỏi ban đầu cùng ngữ cảnh đã được chọn lọc để sinh câu trả lời
+\end{itemize}
+
+\subsubsection{Luồng hoạt động của mô hình}
+\paragraph{Nhận diện tên bệnh và truy xuất thực thể}\mbox{}\\
+
+Từ prompt đầu vào, hệ thống sử dụng GPT-3.5-Turbo cùng kĩ thuật tạo lệnh không sử dụng ví dụ mẫu (zero-shot prompting) để trích xuất các thực thể bệnh ở trong prompt đầu vào, trả về định dạng JSON. Bước này tương đương với thành phần "Prompt Disease extraction" trên sơ đồ.\\
+
+Ở bước chuẩn bị, hệ thống sử dụng all-MiniLM-L6-v2 làm mô hình ngôn ngữ để thực hiện mã hóa thông tin, vì vậy nên là toàn bộ các embeddings của thuật ngữ về bệnh ở trong SPOKE sẽ được tính toán trước (trở thành các vector có 384 chiều) sử dụng mô hình trên và được lưu trữ ở trong cơ sở dữ liệu Chroma. Sau đó, các thực thể được trích xuất ở bước trước sẽ được mã hóa để đối sánh với các vector thực thể đã được lưu trữ trong cơ sở dữ liệu, và thuật ngữ nào có điểm tương đồng cao nhất sẽ được chọn để đưa vào hệ thống xử lí tiếp theo. Bước này tương đương với thành phần "Disease Latent space" ở sơ đồ. \\
+
+Một lưu ý ở đây là nếu như mô hình GPT ở bước đầu không xác định được các thực thể bệnh từ prompt đầu vào thì hệ thống sẽ chọn ra 5 thuật ngữ về bệnh trong cơ sở dữ liệu mà có điểm tương đồng cao nhất với toàn bộ prompt đầu vào để đưa vào bước tiếp theo. \\
+
+\paragraph{Trích xuất quan hệ liên quan đến bệnh}\mbox{}\\
+Sau khi đã trích xuất được các thuật ngữ tương đồng với yêu cầu đầu vào, hệ thống sử dụng REST API của SPOKE để thực hiện lấy node của các thuật ngữ đó và lân cận của các node này. Điều kiện lọc trong quá trình này gồm: chỉ chọn các quan hệ điều trị (treatment association) với giai đoạn thử nghiệm lâm sàng (clinical phase) $ \geq 3$, sử dụng các protein node do SwissProt tuyển chọn, và loại trừ các liên hệ gene-bệnh có nguồn từ quá trình khai phá văn bản (text-mining). \\
+
+Kết thúc bước trên thì hệ thống đã trích xuất được các node và cạnh của thuật ngữ về bệnh liên quan, trong đó mỗi kết nối này có dạng 'Subject-Predicate-Object'. Hệ thống sử dụng một lược đồ chung để quy định quy tắc chuyển các kết nối trên thành một câu văn bản hoàn chỉnh. Đồng thời, ngoài việc trích xuất ra mối quan hệ giữa thuật ngữ bệnh và các hàng xóm của nó thì mô hình còn trích xuất ra cả các bằng chứng liên quan tới mối quan hệ đó nếu có (đây là đặc tính của cạnh trên đồ thị).\\
+
+\paragraph{Lựa chọn ngữ cảnh phù hợp}\mbox{}\\
+Bước trên cho hệ thống một danh sách các câu quan hệ ứng viên, và ở bước này, hệ thống thực hiện rà soát để lựa chọn các ứng viên tốt nhất cho bước sau.Trước tiên, toàn bộ prompt đầu vào ban đầu và các câu quan hệ ứng viên này được mã hóa vào cùng một không gian embedding sử dụng mô hình transformer PubMedBert. Sau đó, hệ thống sử dụng cosine similarity để tính toán độ tương đồng giữa prompt đầu vào và từng ứng viên trên, với ngưỡng lọc bao gồm: điểm similarity phải cao hơn phân vị 75 của phân bố điểm ứng viên quanh thực thể y sinh đang được xét và đạt tối thiểu giá trị là 0.5. Bước này tương đương với thành phần "Context Latent space" trên sơ đồ.\\
+
+Đồng thời ở bước này, hệ thống sử dụng một siêu tham số được gọi là "Context Volume" để đặt ngưỡng trần số lượng quan hệ từ đồ thị tri thức được chuyển đến mô hình ngôn ngữ lớn. Tức số lượng ứng viên vừa đạt yêu cầu ngưỡng similarity ở trên cần phải phù hợp với giới hạn này.
+
+\paragraph{Sinh câu trả lời}
+Tại đây, prompt đầu vào ban đầu cùng với các ứng viên quan hệ được chọn ở bước trước cùng được đưa vào mô hình ngôn ngữ lớn để thực hiện sinh đáp án cuối cùng. \\
+
+\subsubsection{Thiết lập thực nghiệm}
+Để đánh giá hiệu quả của mô hình, 3 tác vụ cụ thể được lựa chọn gồm:
+\begin{itemize}
+    \item True/False: 311 câu hỏi từ 3 nguồn dữ liệu là DisGeNET, MONDO, SemMedDB
+    \item Multiple Choice Questions: 306 câu hỏi từ Monarch Initiative và ROBOKOP, trong đó mỗi câu có 5 lựa chọn và 1 đáp án đúng.
+    \item RAG comparison: 100 câu xây dựng từ các liên hệ bệnh-gene trong SPOKE.
+\end{itemize}
+
+Để đánh giá hiệu quả so với các mô hình khác, Cypher-RAG và Full-text index được sử dụng để đem đối chứng. Trong đó thì:
+\begin{itemize}
+    \item Cypher-RAG: sử dụng LLM để chuyển câu hỏi ngôn ngữ tự nhiên thành truy vấn Cypher. Hệ thống đưa schema của đồ thị vào prompt để mô hình biết các loại node, quan hệ và thuộc tính có thể truy vấn. Truy vấn được thực thi trên Neo4j, sau đó kết quả được cung cấp làm ngữ cảnh cho LLM sinh câu trả lời.
+    \item Full-text index: sử dụng Apache Lucene của Neo4j để lập chỉ mục các từ trong thuộc tính name và identifier của node SPOKE. Khi nhận câu hỏi, hệ thống tìm kiếm trên các tên bệnh đã lập chỉ mục, xếp hạng kết quả theo điểm khớp văn bản và chọn node bệnh có điểm cao nhất. Node này được dùng để truy xuất ngữ cảnh từ đồ thị, rồi cung cấp cho LLM sinh câu trả lời.
+\end{itemize}
+Metrics được tác giả sử dụng để tính toán và đánh giá là:
+\begin{itemize}
+    \item Answer accuracy: đánh giá độ chính xác của câu trả lời cuối cùng trên hai bộ dữ liệu True/False và MCQ, được tính bằng số câu trả lời đúng chia cho tổng số câu được đánh giá.
+    \[
+    \text{Answer Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
+    \]
+    \item Retrieval accuracy: đánh giá khả năng truy xuất đúng ngữ cảnh từ SPOKE trên bộ 100 câu hỏi dùng để so sánh KG-RAG, Cypher-RAG và Full-text index.
+    \[
+    \text{Retrieval Accuracy} = \frac{\text{Số trường hợp truy xuất được đánh giá là đúng}}{\text{Tổng số trường hợp truy xuất được đánh giá}} \times 100\%
+    \]
+    \item Token usage: đánh giá tổng lượng token trung bình sử dụng để tạo phản hồi trong phép so sánh giữa các phương pháp.
+\end{itemize}
+
+\subsubsection{Kết quả thực nghiệm}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Ketqau.png}
+    \caption{Kết quả so sánh 3 mô hình}
+    \label{fig:placeholder}
+\end{figure}
+Để kiểm tra tính ổn định của mô hình, tác giả sử dụng bộ 100 câu hỏi y sinh, trong đó dữ liệu đã có sự thay đổi nhỏ: chuyển tên các thực thể sang chữ thường.\\
+Kết quả cho thấy KG-RAG đạt Retrieval Accuracy cao ở cả 2 bài kiểm tra gồm: dataset ban đầu và dataset đã được tinh chỉnh (xấp xỉ khoảng 97\%). Trong khi đó thì Cypher-RAG thì có Retrieval Accuracy giảm từ khoảng 75\% xuống 0\%, và Full-text index thì giảm từ khoảng 61\% xuống 58\%. Như vậy, tính ổn định của KG-RAG giúp mô hình có thể hoạt động hiệu quả khi phải xử lí nhiều các hình thức của thực thể trong prompts.
+
+Về lượng token cần để xử lí, full-text index cần có 10590 tokens, Cypher-RAG cần 8006 tokens, còn KG-RAG chỉ cần 3693 tokens. Như vậy, KG-RAG đã làm giảm lượng tokens để xử lí xuống hơn 50\% khi so sánh với 2 mô hình còn lại. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{result.png}
+    \caption{Kết quả đánh giá KG-RAG sử dụng các LLM khác nhau trên 2 bộ datasets}
+    \label{fig:placeholder}
+\end{figure}
+
+Ngoài ra, mô hình được đánh giá với nhiều LLMs khác nhau, sử dụng 2 bộ datasets về True/False và MCQ. Nhìn chung, kiến trúc KG-RAG hoạt động đều tốt hơn kiến trúc thông thường (đạt điểm Answer Accuracy đều cao hơn).
+
+\subsubsection{Giải quyết bài toán}
+Với thiết kế hệ thống của KG-RAG, mô hình đã hạn chế được vấn đề "ảo giác" trong quá trình sinh câu trả lời. Bởi vì KG-RAG xử lý vấn đề đầu vào bằng cách đưa tri thức có cấu trúc từ SPOKE cùng nguồn của chúng vào quá trình sinh câu trả lời, trong đó các thông tin được trích xuất thì được đưa qua quá trình chọn lọc và kiểm chứng trước khi được đưa vào LLM để thực hiện sinh câu trả lời. Ngoài ra, hệ thống hoạt động vẫn hiệu quả mà không yêu cầu phải huấn luyện hoàn toàn một mô hình ngôn ngữ lớn. Tuy nhiên, hiệu quả thì vẫn phụ thuộc vào việc truy xuất thông tin đúng của SPOKE và cách chọn mô hình LLM ở bước cuối cùng. \\
+
+Đồng thời, KG-RAG đã giảm lượng token sử dụng trong quá trình sinh câu trả lời bằng các cơ chế gồm:
+\begin{itemize}
+    \item Giảm phần mô tả schema phải đưa vào trong LLM bằng cách nhận diện thực thể, ánh xạ vào đồ thị tri thức rồi truy xuất qua SPOKE API.
+    \item Cắt tỉa theo ngữ cảnh, cụ thể hệ chống chọn lọc các ngữ cảnh đạt yêu cầu về độ tương đồng.
+    \item Đặt ngưỡng giới hạn context volume để tránh bùng nổ ngữ cảnh.
+\end{itemize}
+
+\subsubsection{Hạn chế}
+Hiện tại mô hình đang gặp một số hạn chế và điểm cần cải thiện sau:
+\begin{itemize}
+    \item Hiện hệ thống đang giới hạn chỉ tập trung vào xử lí các câu hỏi y sinh về các bệnh, bởi vì các thuật ngữ được "nhúng" là các thuật ngữ về bệnh tật từ đồ thị tri thức SPOKE để nhận diện các bệnh trong prompt đầu vào. Mặc dù tác giả có triển khai việc mở rộng phạm vi câu hỏi xử lí về cả gene, proteins, enzymes, triệu chứng, phản ứng hóa học,... nhưng vẫn chưa toàn diện hoàn toàn.
+    \item Hệ thống hiện chỉ đang triển khai trên đồ thị tri thức SPOKE với cơ sở dữ liệu Neo4j mà vẫn chưa mở rộng trên các đồ thị tri thức khác.
+    \item Chất lượng của ngữ cảnh trích xuất ra được phụ thuộc vào chất lượng của thông tin được lưu trữ ở trong đồ thị tri thức. Dù SPOKE được xây dựng từ nguồn kiến thức uy tín, tác giả không khẳng định đồ thị hoàn toàn không có lỗi.
+\end{itemize}
+
+\subsection{BiomedRAG}
+\subsubsection{Vấn đề đặt ra và ý tưởng}
+Tương tự với KG-RAG, việc sử dụng các mô hình ngôn ngữ lớn trong các miền ứng dụng đặc thù như y sinh vẫn vướng phải nhiều thách thức, cụ thể là "ảo giác" trong quá trình câu trả lời. Một số phương pháp truy xuất thông tin được ứng dụng nhưng vẫn có mặt hạn chế:
+\begin{itemize}
+    \item Khi trích xuất thông tin, hệ thống lấy tri thức không có nhãn từ kho kiến thức. Vì vậy nên khi cung cấp thêm tri thức này vào prompt đầu vào thì chưa khai thác trực tiếp thông tin liên kết đầu vào–nhãn để hướng dẫn tác vụ. 
+    \item Prompt đầu vào có thể chứa các thông tin nhiễu gây ảnh hưởng đến nhãn đầu ra.
+\end{itemize}
+BiomedRAG sinh ra để khắc phục các vấn đề trên với cơ chế "Truy xuất đoạn ngữ cảnh có tùy chỉnh" ("Tailor chunk Retrieving") và ý tưởng cốt lõi là: giúp retriever học cách chọn lọc sao cho phù hợp với LLM, tức trích xuất tri thức dưới dạng phân đoạn sao cho LLM đưa ra dự đoán tốt nhất.
+
+Phân đoạn (Chunk) được định nghĩa rộng hơn ở hệ thống, cụ thể:
+\begin{itemize}
+    \item Với các tác vụ như trích xuất quan hệ mức câu và phân loại văn bản, phân đoạn là các phần văn bản được cắt nhỏ.
+    \item Với tác vụ như dự đoán quan hệ, phân đoạn được định nghĩa là gồm 2 thực thể.
+\end{itemize}
+\subsubsection{Kiến trúc tổng quan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{biomed.png}
+    \caption{Kiến trúc của hệ thống}
+    \label{fig:placeholder}
+\end{figure}
+
+
+Các thành phần trong hệ thống bao gồm:
+\begin{itemize}
+    \item Relational Key-Value Memory (RKVM): đây là kho chứa dữ liệu được tổ chức dưới dạng key-value, trong đó key là phân đoạn (Chunk) và value là nhãn tương ứng.
+    \item Encoder MedLLaMA 13B: thành phần để mã hóa các phân đoạn
+    \item Chunk Retriever: thành phần để trích xuất các cặp key-value có độ tương đồng cao với đầu vào.
+    \item Diversity Operation: thành phần để tạo các ứng viên riêng lẻ và các tổ hợp của thông tin đã được trích xuất.
+    \item Tailored Chunk Scorer: thành phần tính toán để xếp hạng các ứng viên dựa vào prompt đầu vào.
+    \item Large Language Model: mô hình ngôn ngữ lớn để sinh câu trả lời.
+    \item Task Instruction: hướng dẫn cụ thể cho tác vụ.
+\end{itemize}
+
+\subsubsection{Luồng hoạt động của mô hình}
+\paragraph{Xây kho thông tin có nhãn}\mbox{}\\
+Trước tiên, hệ thống cần được xây dựng được RKVM, tức nơi chứa dữ liệu tri thức được tổ chức dưới dạng key-value. Nguồn xây dựng là dữ liệu validation đã có gán nhãn $D = \{s, l_s\}$. Nếu tác vụ là trích xuất quan hệ mức câu và phân loại văn bản, s là một câu văn bản, còn nếu tác vụ là dự đoán quan hệ thì s là một cặp thực thể. \\
+
+Với phân đoạn là câu văn bản, hệ thống thực hiện chia câu nguồn thành các phân đoạn nhỏ có độ dài $m = w / v$, với w là độ dài câu văn bản, v là số phân đoạn được chia từ câu đó. Còn với dự đoán quan hệ thì mỗi phân đoạn chính là một cặp thực thể luôn.
+
+Sau khi chia, hệ thống chọn những phân đoạn gần với mô tả nhãn nhất. Qúa trình này diễn ra như sau:
+\begin{itemize}
+    \item Lấy nhãn $l_s$ và mô tả của nhãn đó.
+    \item Mã hóa mô tả đó cùng với các phân đoạn thành vector, sử dụng MedLLaMA 13B.
+    \item Tính cosine similarity giữa 2 vector.
+\end{itemize}
+
+Sau bước này, 2 phân đoạn có điểm cao nhất sẽ được giữ lại và tạo thành một bộ nhớ con:
+$M_{r}^{s} = \{(C_{1}^{s}, l_{s}), (C_{2}^{s}, l_{s})\}$. Như vậy, mỗi cặp được lưu dưới dạng key-value tương ứng với phân đoạn và nhãn tương ứng. Tập M chính là kho lưu trữ các cặp key-value của hệ thống dùng để đối chiếu sau này.
+
+
+
+\paragraph{Trích xuất ứng viên từ prompt đầu vào}\mbox{}\\
+Prompt đầu vào $x$ (trừ tác vụ liên quan tới dự đoán quan hệ khi đầu vào là cặp thực thể) được chia thành các phân đoạn nhỏ hơn, kí hiệu là $C_{i}^{x}$, trong đó mỗi phân đoạn này có cùng độ dài với phân đoạn của kho dữ liệu. \\
+
+Sau đó, hệ thống sử dụng encoder MedLLaMA 13B để mã hóa các phân đoạn $C_{i}^{x}$ này, thực hiện so sánh với các key ở trong kho dữ liệu bằng Cosine similarity và lấy ra các cặp key-value có giá trị tương đồng lớn nhất cho phân đoạn $C_{i}^{x}$. Từ đó, hệ thống thu được một tập hợp $A_x$ đại diện cho các cặp key-value được trích xuất ra cho prompt đầu vào $x$, với số lượng là top-n phân đoạn: $A_x = \{a_0, a_1, \dots, a_n\}, a_i = k_i \bigoplus v_i$.
+
+\paragraph{Tạo nhiều ngữ cảnh đa dạng}\mbox{}\\
+Từ tập $A_x$ ở bước trước, những ứng viên ở đây không được đưa vào LLM ngay mà thay vào đó sẽ được đa dạng hóa. Toàn bộ các ứng viên ở tập $A_x$ sẽ được hoán vị để tạo ra nhiều các ứng viên ngữ cảnh khác đa dạng hơn, và tập hợp các ứng viên mới này được kí hiệu là $\hat{A}_x$, trong đó gồm:
+\begin{itemize}
+    \item Ứng viên toàn câu $(\hat{s}, \hat{l_s})$: đây là một câu văn bản nguyên vẹn (không bị phân đoạn) có điểm cosine similarity cao nhất với câu đầu vào $x$, kèm với nhãn của nó. Câu văn bản này được lựa chọn từ tập D = $\{s, l_s\}$ ban đầu. Ứng viên này luôn đứng độc lập và không thực hiện đảo thứ tự (hoán vị) với bất cứ phân đoạn nào khác.
+    \item Ứng viên trong tập $A_x$: toàn bộ các cặp ứng viên tìm được ở bước trước sẽ được hoán vị với nhau (ghép nối, đảo vị trí ghép nối) để tạo ra nhiều ứng viên hơn.
+    
+\end{itemize}
+Ví dụ:
+\begin{align*}
+A_x : (C_1^{s1} \bigoplus l_{s1}, C_2^{s1} \bigoplus l_{s1}) 
+&\rightarrow \hat{A}_x : \big(\overline{s} \bigoplus \overline{l_s},\; C_1^{s1} \bigoplus l_{s1},\; C_2^{s1} \bigoplus l_{s1}, \\
+&\qquad\quad C_1^{s1} \bigoplus l_{s1} \bigoplus C_2^{s1} \bigoplus l_{s1},\; C_2^{s1} \bigoplus l_{s1} \bigoplus C_1^{s1} \bigoplus l_{s1}\big)
+\end{align*}
+
+Ở đây, khi phát hiện số lượng phân đoạn quá lớn (dẫn đến nếu thực hiện hoán vị thì số lượng phân đoạn mới tạo ra cực kì nhiều) thì hệ thống sẽ không thực hiện phép hoán vị. Lúc này, tập ứng viên sẽ bao gồm: $\hat{A}_x = \{\overline{s} \bigoplus \overline{l_s}, A_x\}.$
+
+\paragraph{Sử dụng Tailored Chunk Scorer để chấm điểm ứng viên}\mbox{}\\
+Sau khi có được tập ứng viên ngữ cảnh đa dạng, bộ chấm điểm được sử dụng để chọn ra các ngữ cảnh tốt nhất. Ở đây, Tailored Chunk Scorer được huấn luyện trước đó cải thiện chỉ số Perplexity của LLM. Ở đây, thành phần này tính toán giá trị trọng số cho các ứng viên ngữ cảnh so với prompt đầu vào. Lúc này, prompt đầu vào $x$ và từng ứng viên trong tập $\hat{A}_x$ được mã hóa và tính toán xác suất mà scorer gán cho ứng viên $dj$ khi đầu vào là $x$:
+\[
+P_T(d_j | x) = \frac{e^{sim(x, d_j)/\eta}}{\sum_{d_j \in \hat{A}_x} e^{sim(x, d_j)/\eta}}
+\]
+với sim(x, $dj$) là điểm tương đồng giữa ứng viên $dj$ và đầu vào $x$; $\eta$ là temperature của hàm softmax điều chỉnh phân phối xác suất đầu ra.
+Từ đây, chọn ra được ứng viên ngữ cảnh có điểm số cao nhất, kí hiệu là $\overline{dj}$. \\
+
+Ngoài ra, trong giai đoạn huấn luyện, với mỗi đầu vào $x$ có đáp án chuẩn $y$, hệ thống tạo các ngữ cảnh ứng viên $d_j$. LLM đánh giá mức độ hữu ích của từng ứng viên thông qua xác suất $P_{\text{LLM}}(y \mid x, d_j)$. Những ứng viên giúp LLM gán xác suất cao hơn cho đáp án đúng được dùng để tạo tín hiệu giám sát cho Tailored Chunk Scorer. Khi suy luận, scorer đã huấn luyện lựa chọn ngữ cảnh mà không cần biết đáp án chuẩn của đầu vào mới.\\
+
+\paragraph{Ghép đầu vào và ứng viên ngữ cảnh để đưa vào LLM}\mbox{}\\
+Sau khi có được ngữ cảnh phù hợp nhất với đầu vào ở bước trước, hệ thống thực hiện ghép 3 thành phần: đầu vào $x$, chỉ dẫn thủ công cho tác vụ $I$, và ứng viên ngữ cảnh $\overline{dj}$. Thực hiện đưa toàn bộ nội dung này vào trong LLM để sinh đáp án.
+
+\subsubsection{Thiết lập thực nghiệm}
+Để đánh giá hiệu quả mô hình, 4 tác vụ cụ thể được lựa chọn để kiểm tra:
+\begin{itemize}
+    \item Triple extraction: sử dụng 3 bộ datasets gồm GIT, CHEMPROT, và DDI để đánh giá tác vụ trích xuất bộ 3 quan hệ và thực thể: Subject-Predicate-Object.
+    \item Relation extraction: sử dụng GIT-RE để đánh giá tác vụ trích xuất quan hệ với vị trí 2 thực thể đã được đánh dấu sẵn.
+    \item Text classification: sử dụng 2 bộ datasets ade-corpus-v2 và MTsample để đánh giá tác vụ phân loại văn bản.
+    \item Link Prediction: sử dụng 2 bộ dữ liệu UMLS và ADInt để đánh giá tác vụ dự đoán mối liên hệ.
+\end{itemize}
+
+Đồng thời, BiomedRAG còn được so sánh với các mô hình RAG trích xuất top-n văn bản liên quan (RA-KNN-n) để đánh giá hiệu quả trong cách chọn lọc thông tin ngữ cảnh của mô hình.\\
+
+Các metrics được sử dụng để đánh giá hiệu quả mô hình gồm: Micro-Precision, Micro-Recall, và Micro-F1:
+\begin{enumerate}
+    \item \textbf{Micro-Precision}
+    \[
+    \text{Micro-Precision} = \frac{\sum_{c=1}^{C} TP_c}{\sum_{c=1}^{C} (TP_c + FP_c)}
+    \]
+
+    \item \textbf{Micro-Recall}
+    \[
+    \text{Micro-Recall} = \frac{\sum_{c=1}^{C} TP_c}{\sum_{c=1}^{C} (TP_c + FN_c)}
+    \]
+
+    \item \textbf{Micro-F1}
+    \[
+    \text{Micro-F1} = \frac{2 \times \text{Micro-Precision} \times \text{Micro-Recall}}{\text{Micro-Precision} + \text{Micro-Recall}} = \frac{2 \sum_{c=1}^{C} TP_c}{2 \sum_{c=1}^{C} TP_c + \sum_{c=1}^{C} FP_c + \sum_{c=1}^{C} FN_c}
+    \]
+\end{enumerate}
+trong đó TP là True-Positive, FP là False-Positive, FN là False Negative.
+
+\subsubsection{Kết quả thực nghiệm}
+\paragraph{So sánh hiệu quả với các mô hình LLMs}\mbox{}\\
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{result1.png}
+    \caption{Kết quả trên 2 tác vụ triple extraction và relation extraction}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{result2.png}
+    \caption{Kết quả trên 2 tác vụ text classification và link prediction}
+    \label{fig:placeholder}
+\end{figure}
+
+Nhìn chung, BiomedRAG cải thiện kết quả rất tốt so với các mô hình khác, cụ thể:
+\begin{itemize}
+    \item Triple extraction: LLaMA2 13B kết hợp BiomedRAG đạt Micro-F1 cao nhất trong Figure 5 trên DDI, ChemProt và GIT, lần lượt là 80,00; 88,83 và 81,42. So với LLaMA2 13B ban đầu, mức tăng trên ChemProt và GIT đạt 11,35 và 22,43 điểm F1, trong khi DDI chỉ tăng nhẹ 0,39 điểm.
+    \item Relation extraction: LLaMA2 13B kết hợp BiomedRAG đạt 89,03 F1, tăng 9,85 điểm so với mô hình gốc và vượt BERT, BioBERT cùng các biến thể RT-n được so sánh. MedLLaMA 13B cũng tăng từ 66,95 lên 86,66 F1, cho thấy phương pháp hỗ trợ hiệu quả nhiều baselines.
+    \item Text classification: trên Ade-corpus-v2, MedLLaMA 13B kết hợp BiomedRAG đạt 99,89 F1, cao hơn mức 97,00 của BioBERT và GatorTron. Trên MTsample, GPT-4 kết hợp BiomedRAG đạt kết quả cao nhất là 41,93 F1, nhưng chỉ tăng 0,60 điểm so với GPT-4 ban đầu.
+    \item Link prediction: BiomedRAG cải thiện cả ba LLM được khảo sát trên UMLS và ADInt. Đáng chú ý, MedLLaMA 13B tăng 24,59 điểm F1 trên UMLS và 12,91 điểm trên ADInt. LLaMA2 13B kết hợp BiomedRAG đạt kết quả cao nhất trong Figure 6 trên hai bộ dữ liệu này, lần lượt là 59,80 và 62,22 F1.
+\end{itemize}
+Như vậy, có thể thấy được là dù mô hình ngôn ngữ lớn được sử dụng là gì, thì với thiết kế của BiomedRAG, kết quả đánh giá ở các metrics đều được cải thiện đáng kể.
+
+\paragraph{So sánh hiệu quả với các mô hình RAG khác}\mbox{}\\
+Ngoài ra, ý tưởng cốt lõi của BiomedRAG nằm ở việc thiết lập cơ sở dữ liệu lưu trữ quan hệ key-value ở mức phân đoạn (chunk) và huấn luyện một Tailored chunk Scorer để phù hợp với LLM, vì vậy nên là tác giả thiết lập một thực nghiệm để kiếm tra sự hiệu quả của thiết kế này bằng cách so sánh với các hệ thống LLM có sử dụng bộ trích xuất theo kiến trúc RA-KNN-n (tức trích xuất ra tập n văn bản liên quan nhất với đầu vào). Kết quả cụ thể như sau:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{knn_n_compa.png}
+    \caption{Kết quả đánh giá các mô hình khác nhau, với cột tô viền đỏ là mô hình LLM có dùng kiến trúc BiomedRAG}
+    \label{fig:placeholder}
+\end{figure}
+Nhìn chung, có thể thấy được các mô hình LLM khi sử dụng kiến trúc BiomedRAG đều có kết quả cải thiện hơn so với các mô hình khác và chính nó. Đồng thời, tác giả cũng nhận ra một quy luật đó là: số lượng n văn bản được trích xuất và chọn lựa không tỉ lệ thuận với mức độ hiệu quả của mô hình, thậm chí có khả năng giảm hiệu năng mô hình:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{top_n.png}
+    \caption{Biểu đồ thể hiện hiệu năng mô hình theo số lượng cặp (văn bản, key) được trích xuất}
+    \label{fig:placeholder}
+\end{figure}
+Có thể thấy được, với BiomedRAG chỉ lựa chọn ra top-1 văn bản ngữ cảnh từ danh sách ứng viên nhưng vẫn đạt được hiệu quả tốt hơn so với các mô hình trích xuất nhiều văn bản ngữ cảnh hơn. Đồng thời, việc truy xuất nhiều văn bản ngữ cảnh cũng ảnh hưởng đến quá trình huấn luyện mô hình.
+
+\paragraph{Đánh giá vai trò các thành phần trong mô hình (Ablation study)}\mbox{}\\
+
+Trong thực nghiệm cho các siêu tham số, tác giả thực hiện việc so sánh hiệu quả mô hình với kích cỡ phân đoạn khác nhau để tìm ra ngưỡng tốt nhất. Kết quả cụ thể như sau:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{chunk_size.png}
+    \caption{Kết quả đánh giá các metrics cho 2 tác vụ gồm Triple extraction và Relation extraction}
+    \label{fig:placeholder}
+\end{figure}
+Dựa vào biểu đồ, có thể thấy được khi độ dài phân đoạn là 5 thì mô hình có thể xây dựng được bộ thông tin giàu mối liên hệ hơn và dễ dàng trích xuất được thông tin liên quan hơn. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{TAILOR.png}
+    \caption{Kết quả đánh giá mô hình có sử dụng Tailored Chunk Scorer và mô hình không sử dụng}
+    \label{fig:placeholder}
+\end{figure}
+Đồng thời, tác giả cũng đánh giá vai trò to lớn của bộ chấm điểm của hệ thống: Tailored Chunk Scorer. Dựa vào bảng 10, có thể thấy được các hệ thống có không sử dụng bộ chấm điểm mà chỉ sử dụng cosine similarity (WTCS) và các hệ thống có sử dụng bộ chấm điểm nhưng lại bỏ qua cơ chế hoán vị tập ứng viên (WD) thì đều có hiệu năng không tốt bằng kiến trúc BiomedRAG hoàn chỉnh. Chứng tỏ, bộ chấm điểm là một trong số những điểm sáng tạo cốt lõi của hệ thống đem lại sự cải thiện trong hiệu năng mô hình.
+
+\subsubsection{Giải quyết bài toán}
+Với thiết kế kiến trúc như trên, BiomedRAG đã phần nào giải quyết được các khó khăn trong quá trình ứng dụng mô hình ngôn ngữ lớn trong nhiều lĩnh vực, cụ thể:
+\begin{itemize}
+    \item BiomedRAG bổ sung các ví dụ có nhãn vào prompt để LLM có thông tin tham khảo khi dự đoán. Tailored Chunk Scorer được huấn luyện bằng tín hiệu từ LLM nhằm ưu tiên ngữ cảnh giúp mô hình đưa ra đáp án đúng. Cơ chế này hỗ trợ cải thiện độ chính xác.
+    \item BiomedRAG xây dựng bộ nhớ RKVM gồm các cặp chunk–nhãn, qua đó cung cấp cả nội dung tham khảo và kết quả tương ứng của các ví dụ nguồn. Những mẫu này giúp hướng dẫn LLM ánh xạ đầu vào sang nhãn hoặc cấu trúc đầu ra mong muốn.
+    \item BiomedRAG chia văn bản thành các chunk để truy xuất ở mức chi tiết hơn, giảm ảnh hưởng của những phần ít liên quan khi tìm ví dụ, hay còn gọi là độ nhiễu đầu vào.
+\end{itemize}
+\subsubsection{Hạn chế}
+Mặc dù nhìn chung mô hình đã cải thiện hiệu năng so với các mô hình hay kiến trúc hiện thời, nhưng vẫn còn tồn tại một điểm hạn chế: cấu hình LLaMA2 13B kết hợp KNN top-15 đạt kết quả cao hơn BiomedRAG. Cụ thể, trên ADInt ở hình 7 thì mô hình LLaMA2 13b + top 15 đạt điểm đánh giá là 62.63, trong khi đó thì LLaMA2 13b + BiomedRAG chỉ đạt 62.22. Như vậy, dù phương pháp cải thiện nhiều kết quả, nhưng không bảo đảm luôn tốt hơn việc truy xuất các ví dụ nguyên vẹn bằng KNN.
+
+\subsection{Mối liên hệ giữa 2 mô hình trên}
+KG-RAG và BiomedRAG đều sinh ra để giải quyết cùng một bài toán: tổ chức và lựa chọn ngữ cảnh hỗ trợ cho LLM sinh ra câu trả lời chính xác, hạn chế "ảo giác" trong miền y sinh. Tuy nhiên, cách thức thiết kế hệ thống và ý tưởng lại khác nhau:
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5} % Giãn khoảng cách dòng cho thoáng chữ
+    \begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+        \toprule
+        Tiêu chí & \textbf{SPOKE KG-RAG} & \textbf{BiomedRAG} \\
+        \midrule
+        Cách tổ chức nguồn tri thức ngoài & Đồ thị tri thức với mỗi node là một thực thể và các cạnh thể hiện quan hệ tương tác với các thực thể khác & Cơ sở dữ liệu lưu trữ quan hệ key-value, được tổ chức thành RKVM \\
+        \midrule
+        Thông tin ngữ cảnh được trích xuất & Các nhận định về mối quan hệ giữa 2 thực thể bệnh-gene, bệnh-thuốc,... & Các phân đoạn (chunk) đóng vai trò là ví dụ minh họa kèm theo nhãn để mô hình đối chiếu trong quá trình sinh đáp án \\
+        \midrule
+        Cách truy xuất thông tin & Nhận diện bệnh, mã hóa, so sánh tương đồ để ánh xạ vào node tương ứng trong đồ thị, lấy quan hệ lân cận và chuyển thành nhận định dưới dạng văn bản & Tìm key tương tự với phân đoạn hoặc cặp thực thể đầu vào, trích xuất ứng viên và hoán vị để làm giàu ngữ cảnh, chấm điểm ứng viên bằng một mô hình chuyên biệt để chọn lựa \\
+        \midrule
+        Cách chọn ngữ cảnh & Cosine similarity, ngưỡng cắt tỉa và giới hạn context volume & Tạo ngữ cảnh ứng viên, dùng bộ chấm điểm được huấn luyện bằng tín hiệu từ LLM \\
+        \midrule
+        Trọng tâm cải tiến (Ý tưởng) & Cung cấp tri thức có nguồn gốc và tối ưu lượng token cần dùng cho quá trình sinh văn bản & Khai thác thông tin đầu vào-nhãn, giảm ảnh hưởng của nhiễu và chọn ví dụ hữu ích \\
+        \midrule
+        Khả năng truy nguyên nguồn và bằng chứng & Có khai thác thông tin nguồn và bằng chứng thống kê khi có & Không có cơ chế trích xuất bằng chứng tương đương SPOKE KG-RAG \\
+        \bottomrule
+    \end{tabularx}
+    \caption{So sánh giữa SPOKE KG-RAG và BiomedRAG}
+    \label{tab:compare_rag}
+\end{table}
+Như vậy, mỗi mô hình có những ưu điểm và nhược điểm của riêng nó:
+\begin{itemize}
+    \item KG-RAG: ưu điểm thể hiện ở việc trích xuất thông tin đầy đủ, chi tiết, gồm cả bằng chứng và nguồn thông tin cho ngữ cảnh, đồng thời các cơ chế cắt tỉa hay ngưỡng văn bản ngữ cảnh giúp kiểm soát lượng thông tin đưa vào LLM, từ đó sử dụng token hợp lí hơn. Tuy nhiên, hạn chế của KG-RAG lại nằm ở chất lượng thông tin và mức độ bao phủ tri thức của SPOKE, và mô hình hiện mới chỉ đang tập trung vào các thực thể bệnh, chưa mở rộng hơn trong lĩnh vực y sinh.
+    \item BiomedRAG: ưu điểm thể hiện ở việc cung cấp ví dụ hướng dẫn phù hợp với tác vụ cụ thể. Từ ví dụ có nhãn này, mô hình dễ sinh ra đáp án phù hợp và như mong muốn. Ngoài ra, việc truy xuất ở mức phân đoạn giúp mô hình tập trung vào tín hiệu liên quan thực sự, và bộ lọc chấm điểm ngữ cảnh kĩ lưỡng giúp chọn ra ngữ cảnh thực sự phù hợp, tránh thông tin nhiễu. Tuy nhiên, nhược điểm của mô hình lại nằm ở việc đòi hỏi phải chuẩn bị dữ liệu có nhãn, xây dựng bộ nhớ RKVM ban đầu và huấn luyện bộ chấm điểm (Tailored Chunk Scorer). 
+\end{itemize}
+

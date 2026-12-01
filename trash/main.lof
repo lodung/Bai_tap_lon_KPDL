@@ -1,0 +1,33 @@
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Figure 1. The various subdomains integrated in the UMLS.}}{3}{figure.caption.16}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Figure . Basic biomedical RAG framework}}{11}{figure.caption.21}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Figure . The evolutionary timeline of retrievers.}}{13}{figure.caption.22}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Schema chi tiết cho KG-RAG}}{30}{figure.caption.31}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Kết quả so sánh 3 mô hình}}{34}{figure.caption.32}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Kết quả đánh giá KG-RAG sử dụng các LLM khác nhau trên 2 bộ datasets}}{35}{figure.caption.33}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Kiến trúc của hệ thống}}{37}{figure.caption.34}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Kết quả trên 2 tác vụ triple extraction và relation extraction}}{41}{figure.caption.35}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Kết quả trên 2 tác vụ text classification và link prediction}}{42}{figure.caption.36}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Kết quả đánh giá các mô hình khác nhau, với cột tô viền đỏ là mô hình LLM có dùng kiến trúc BiomedRAG}}{43}{figure.caption.37}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces Biểu đồ thể hiện hiệu năng mô hình theo số lượng cặp (văn bản, key) được trích xuất}}{44}{figure.caption.38}%
+\contentsline {figure}{\numberline {4.9}{\ignorespaces Kết quả đánh giá các metrics cho 2 tác vụ gồm Triple extraction và Relation extraction}}{45}{figure.caption.39}%
+\contentsline {figure}{\numberline {4.10}{\ignorespaces Kết quả đánh giá mô hình có sử dụng Tailored Chunk Scorer và mô hình không sử dụng}}{45}{figure.caption.40}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Kiến trúc tổng thể của MedGraphRAG gồm hai giai đoạn: \textit {Triple Graph Construction} (phía trên) và \textit {U-Retrieval} (phía dưới). (Nguồn: Wu và cộng sự, 2025~\cite {Wu2025}, Hình 1).}}{51}{figure.caption.43}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces So sánh MedGraphRAG (GPT-4) với các mô hình LLM y khoa hàng đầu (Med-PaLM 2, Med-Gemini, Medprompt) trên MedQA (a) và toàn bộ 9 bộ MultiMedQA (b). (Nguồn: Wu và cộng sự, 2025~\cite {Wu2025}, Hình 6).}}{55}{figure.caption.45}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Tác động của việc bổ sung từng tầng dữ liệu tham chiếu (biểu đồ cột: hiệu năng khi dùng riêng từng tầng dữ liệu; biểu đồ đường: hiệu năng khi tích lũy dần các tầng) trên PubMedQA với GPT-4. (Nguồn: Wu và cộng sự, 2025~\cite {Wu2025}, Hình 3).}}{57}{figure.caption.48}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Phân tích độ nhạy siêu tham số của U-Retrieval trên MedQA: cấu hình tối ưu đạt tại 60 thực thể / 16-hop và độ sâu mặc định 4 tầng với GPT-4 ($\approx 70$ giây) hoặc 5 tầng với Llama3-70B và Gemini-pro (riêng Gemini-pro đạt đỉnh trên đồ thị ở tầng 7 với $74{,}2\%$). (Nguồn: Wu và cộng sự, 2025~\cite {Wu2025}, Hình 4 và Hình 5).}}{57}{figure.caption.49}%
+\contentsline {subfigure}{\numberline {(a)}{\ignorespaces {Ảnh hưởng của số thực thể $N_u$ và lân cận $k_u$-hop.}}}{57}{figure.caption.49}%
+\contentsline {subfigure}{\numberline {(b)}{\ignorespaces {Đánh đổi độ sâu U-Retrieval, độ chính xác và thời gian.}}}{57}{figure.caption.49}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Minh họa ca lâm sàng COPD kèm suy tim: MedGraphRAG khai thác liên kết \textit {is reference of} tới thụ thể $\beta _1$/$\beta _2$ để đề xuất thuốc chẹn beta chọn lọc tim kèm trích dẫn và giải thích thuật ngữ. (Nguồn: Wu và cộng sự, 2025~\cite {Wu2025}, nửa trái Hình 2 và Hình 16).}}{58}{figure.caption.50}%
+\contentsline {subfigure}{\numberline {(a)}{\ignorespaces {Câu trả lời của GraphRAG vs MedGraphRAG.}}}{58}{figure.caption.50}%
+\contentsline {subfigure}{\numberline {(b)}{\ignorespaces {Đồ thị suy luận trừu tượng hóa (GraphRAG vs MedGraphRAG).}}}{58}{figure.caption.50}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Ba giai đoạn của PubMed Reasoner: (1) tìm kiếm với tự phê bình truy vấn, (2) truy xuất bài báo phản tư có dừng sớm, (3) sinh câu trả lời có căn cứ bằng chứng. (Nguồn: Zhang và cộng sự, 2026~\cite {Zhang2026}, Hình 2).}}{61}{figure.caption.51}%
+\contentsline {figure}{\numberline {5.7}{\ignorespaces Phân bố số bài báo cần đọc trước khi bằng chứng được đánh giá là đủ (ESD) trên PubMedQA và MMLU-CK. (Nguồn: Zhang và cộng sự, 2026~\cite {Zhang2026}, Hình 3).}}{66}{figure.caption.54}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Dòng chảy tiến hóa tư tưởng kiến trúc qua bốn phương pháp RAG y sinh được khảo sát.}}{74}{figure.caption.60}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Biểu đồ Radar định vị bốn phương pháp trên Tam giác đánh đổi RAG Y sinh (Trilemma). Mỗi đa giác cho thấy sự đánh đổi bắt buộc giữa chiều sâu suy luận, tốc độ và quyền riêng tư.}}{76}{figure.caption.62}%
+\contentsfinish 
