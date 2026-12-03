@@ -1,0 +1,80 @@
+\clearpage
+\phantomsection
+
+\begingroup
+\setlist[itemize]{topsep=3pt, itemsep=2pt, parsep=0pt}
+\setlist[enumerate]{topsep=3pt, itemsep=2pt, parsep=0pt}
+\setcounter{chapter}{6}
+\chapter[{KẾT LUẬN VÀ TRIỂN VỌNG ỨNG DỤNG}]{Kết luận và triển vọng ứng dụng}
+\label{chap:ch7_conclusion}
+
+Chương này tổng hợp các phân tích của báo cáo thành câu trả lời cho ba câu hỏi nghiên cứu đã đặt ra ở Mục~\ref{sec:ch1_rq}, sau đó nêu các hạn chế chung của những nghiên cứu được khảo sát, hạn chế của chính báo cáo, các hướng nghiên cứu tiếp theo và một số suy luận của nhóm về khả năng áp dụng tại bệnh viện Việt Nam.
+
+% ==============================================================================
+\section{Trả lời các câu hỏi nghiên cứu}
+\label{sec:ch7_rq}
+
+\textbf{RQ1 --- Bốn phương pháp tổ chức việc truy xuất và nguồn tri thức khác nhau như thế nào?} Điểm khác biệt cốt lõi nằm ở \emph{chỗ đặt cơ chế kiểm soát chất lượng ngữ cảnh} (Mục~\ref{subsec:ch6_evolution}):
+\begin{itemize}
+	\item BiomedRAG~\cite{Li2025} kiểm soát ở \emph{đơn vị văn bản}: chia ví dụ có nhãn thành chunk, học một bộ chấm điểm theo tín hiệu của LLM để chọn chunk có ích nhất, rồi tinh chỉnh LLM trên ngữ cảnh đó.
+	\item KG-RAG~\cite{Soman2024} kiểm soát ở \emph{cấu trúc tri thức}: thay văn bản bằng các quan hệ đã chuẩn hóa của đồ thị SPOKE và cắt tỉa chúng theo câu hỏi, nhờ đó giảm mạnh số token.
+	\item MedGraphRAG~\cite{Wu2025} \emph{tự dựng} cấu trúc tri thức nhiều tầng, nối dữ liệu riêng với y văn và từ điển chuẩn, rồi truy xuất từ trên xuống và từ dưới lên (U-Retrieval) để trả lời kèm trích dẫn.
+	\item PubMed Reasoner~\cite{Zhang2026} chuyển việc kiểm soát sang \emph{lúc chạy}: không dựng kho riêng mà để LLM tự phê bình truy vấn MeSH, đọc bằng chứng theo lô và tự quyết định khi nào dừng.
+\end{itemize}
+Hai phương pháp ở Chương 4 vẫn là RAG một lượt; hai phương pháp ở Chương 5 thêm nhiều bước kết nối thông tin, một bên trước khi chạy (đồ thị), một bên trong khi chạy (tác tử).
+
+\textbf{RQ2 --- Các kết quả công bố đáng tin đến đâu?} Mỗi bài đều cho thấy phương pháp của mình cải thiện so với các đường cơ sở \emph{trong thiết lập của chính bài}, nhưng các con số không thể dùng để xếp hạng bốn phương pháp với nhau (Mục~\ref{sec:ch6_critique}). Bốn bài không có chung tập dữ liệu nào; các cặp có vẻ so được (MedGraphRAG và PubMed Reasoner trên PubMedQA) lại khác nhau về mô hình nền, cách sinh câu trả lời và tập kiểm thử. Luận điểm ``ngang mức con người'' của PubMed Reasoner ($78{,}32\%$ so với $78{,}00\%$) dựa trên mốc của một người gán nhãn và một chênh lệch tương đương một đến hai câu hỏi. Chất lượng lập luận và trích dẫn, vốn quan trọng nhất trong y sinh, chủ yếu được chấm bằng LLM giám khảo hoặc bởi nhóm chuyên gia nhỏ. Nhóm cũng phát hiện một số số liệu không nhất quán ngay trong bài gốc (Mục~\ref{subsec:ch6_inconsistency}). Kết luận của nhóm: bằng chứng đủ để tin rằng mỗi \emph{ý tưởng} có giá trị, nhưng chưa đủ để khẳng định phương pháp nào tốt hơn trong thực hành lâm sàng.
+
+\textbf{RQ3 --- Mỗi phương pháp đánh đổi điều gì?} Trên Tam giác đánh đổi (Hình~\ref{fig:trilemma_radar}), không phương pháp nào đạt mức cao ở cả ba trục. BiomedRAG và KG-RAG nhanh, rẻ và dễ giữ riêng tư nhưng suy luận nông; MedGraphRAG suy luận sâu trên dữ liệu nội bộ nhưng chậm và tốn kém; PubMed Reasoner suy luận sâu, cập nhật tức thời theo y văn nhưng tốn nhiều lượt gọi LLM và cấu hình tốt nhất phụ thuộc API đám mây. Ngoài ba trục của He và cộng sự~\cite{He2025}, khả năng \emph{cập nhật tri thức} và \emph{truy vết nguồn} cũng là tiêu chí quyết định, nên lựa chọn phương pháp cần dựa vào ràng buộc triển khai (Bảng~\ref{tab:ch6_choice}) chứ không dựa vào một điểm benchmark.
+
+% ==============================================================================
+\section{Hạn chế chung của các nghiên cứu được khảo sát}
+\label{sec:ch7_limits_papers}
+
+\begin{itemize}
+	\item \textbf{Đánh giá chủ yếu trên câu hỏi đóng.} PubMedQA, MedQA, MedMCQA và MMLU đều có đáp án lựa chọn; năng lực trả lời câu hỏi lâm sàng mở hầu như chưa được đo.
+	\item \textbf{Thiếu kiểm định thống kê.} Các bài báo cáo điểm trung bình một lần chạy, hầu như không có khoảng tin cậy; KG-RAG là ngoại lệ khi dùng lấy mẫu bootstrap.
+	\item \textbf{Đánh giá chất lượng giải thích yếu.} LLM giám khảo được dùng thay chuyên gia; khi có chuyên gia thì cỡ mẫu nhỏ (MedGraphRAG: $120 + 50$ câu; PubMed Reasoner: $39$ câu với $\kappa = 0{,}448$).
+	\item \textbf{Thiếu số liệu về độ trễ và chi phí thực.} Chỉ MedGraphRAG ước lượng thời gian xử lý ($\approx 70$ giây/câu); PubMed Reasoner đo số token và số lượt gọi nhưng không đo thời gian phản hồi.
+	\item \textbf{Nguy cơ lẫn dữ liệu kiểm thử.} He và cộng sự cảnh báo rằng MedQA và PubMedQA thường đã nằm trong dữ liệu tiền huấn luyện của các mô hình lớn, nên khó tách phần đóng góp của truy xuất khỏi trí nhớ của mô hình. Ngoài ra, mỗi câu hỏi PubMedQA được tạo từ một bài báo có trên PubMed; PubMed Reasoner chỉ giới hạn truy xuất theo khoảng năm của bộ dữ liệu và không nói đã loại bài báo gốc, nên bài này có thể nằm ngay trong kết quả tìm kiếm (nhận xét của nhóm).
+	\item \textbf{Thiên lệch nguồn tri thức.} Phần lớn kho tri thức dùng trong các bài (PubMed, UMLS, MIMIC-IV) là tiếng Anh và đến từ một số ít quốc gia.
+\end{itemize}
+
+% ==============================================================================
+\section{Hạn chế của báo cáo}
+\label{sec:ch7_limits_report}
+
+\begin{itemize}
+	\item Báo cáo chỉ dựa trên sáu bài báo, nên không đại diện cho toàn bộ lĩnh vực RAG y sinh; nhiều hướng quan trọng (RAG đa phương thức, RAG liên kết nhiều cơ sở) chỉ được nhắc qua bài tổng quan.
+	\item Nhóm không tái lập thực nghiệm. Mọi con số đều lấy từ bài gốc; các nhận xét về độ tin cậy dựa trên đối chiếu văn bản, bảng và phụ lục, chưa được kiểm chứng độc lập bằng mã nguồn.
+	\item Điểm số trên Tam giác đánh đổi là đánh giá định tính của nhóm theo thang ở Bảng~\ref{tab:ch6_rubric}; người chấm khác có thể cho điểm khác ở những ô có độ bất định cao.
+	\item Ca lâm sàng COPD kèm suy tim (Mục~\ref{sec:ch1_case}) là minh họa do nhóm xây dựng để làm rõ cơ chế của từng phương pháp, không phải kết quả chạy thật và không phải khuyến nghị điều trị.
+	\item Một số chi tiết của PubMed Reasoner chỉ có trong bản arXiv~\cite{Zhang2026arxiv}; báo cáo đã ghi rõ phiên bản ở từng chỗ, nhưng hai bản có thể tiếp tục được cập nhật.
+\end{itemize}
+
+% ==============================================================================
+\section{Hướng nghiên cứu tiếp theo}
+\label{sec:ch7_future}
+
+\begin{itemize}
+	\item \textbf{Kết hợp đồ thị và tác tử.} Dùng đồ thị phân tầng kiểu MedGraphRAG cho dữ liệu nội bộ và một tác tử kiểu PubMed Reasoner để bổ sung bằng chứng mới từ y văn công khai, sao cho truy vấn gửi ra ngoài không chứa thông tin định danh bệnh nhân.
+	\item \textbf{Xác minh trích dẫn.} He và cộng sự chỉ ra hiện tượng ``ảo giác trích dẫn'': khẳng định đúng nhưng gắn với tài liệu không liên quan. Các hệ thống cần một bước kiểm tra tự động xem tài liệu được trích có thực sự hỗ trợ khẳng định hay không, thay vì chỉ đếm số câu có trích dẫn.
+	\item \textbf{Cập nhật đồ thị cục bộ.} Với hướng đồ thị, cần cơ chế thêm hoặc sửa một phần đồ thị khi có hướng dẫn điều trị mới mà không phải dựng lại toàn bộ; chính các tác giả MedGraphRAG nêu cập nhật dữ liệu theo thời gian thực là hướng phát triển tiếp theo.
+	\item \textbf{Mô hình nhỏ triển khai riêng tư.} He và cộng sự đề xuất ưu tiên các mô hình ngôn ngữ nhỏ (dưới 7 tỷ tham số) kết hợp bộ nhớ ngoài lớn và triển khai trong tường lửa bệnh viện. Kết quả Qwen2.5 của PubMed Reasoner cho thấy đây là thách thức thật: với mô hình $1{,}5$B, tác tử còn làm giảm độ chính xác.
+	\item \textbf{Đánh giá sát thực tế hơn.} Bổ sung câu hỏi mở, Macro-F1 cho dữ liệu mất cân bằng, khoảng tin cậy, thời gian phản hồi thực tế và đánh giá của chuyên gia với cỡ mẫu đủ lớn cùng độ đồng thuận giữa người chấm.
+\end{itemize}
+
+% ==============================================================================
+\section{Triển vọng áp dụng tại bệnh viện Việt Nam}
+\label{sec:ch7_vietnam}
+
+Phần này là suy luận của nhóm, bám theo ba thách thức mà He và cộng sự nêu trong bài tổng quan: quyền riêng tư và nguồn lực hạn chế (Mục 8.2), cùng thiên lệch dữ liệu -- ngôn ngữ của các nguồn tri thức (Mục 6).
+
+\begin{itemize}
+	\item \textbf{Quyền riêng tư dữ liệu bệnh nhân.} Hồ sơ bệnh án là dữ liệu cá nhân nhạy cảm, thuộc phạm vi điều chỉnh của các quy định về bảo vệ dữ liệu cá nhân. Vì vậy, các cấu hình gửi dữ liệu bệnh nhân ra API đám mây (như cấu hình tốt nhất của MedGraphRAG hay PubMed Reasoner) khó áp dụng trực tiếp. Hướng khả thi hơn là chạy mô hình mở và kho vector ngay trong hạ tầng của bệnh viện, đúng như hướng ``triển khai tại chỗ'' mà He và cộng sự đề xuất.
+	\item \textbf{Nguồn lực hạn chế.} Nhiều bệnh viện không có cụm GPU để chạy mô hình $70$B hay dựng đồ thị lớn như MedGraphRAG. Các phương pháp một lượt, ít token như KG-RAG, hoặc mô hình cỡ $8$--$13$B đã tinh chỉnh như BiomedRAG, phù hợp hơn với hạ tầng hiện có, với điều kiện có dữ liệu và đội ngũ để xây dựng, bảo trì.
+	\item \textbf{Thiên lệch dữ liệu và ngôn ngữ.} PubMed, UMLS và MIMIC-IV chủ yếu là tiếng Anh và phản ánh quần thể bệnh nhân nước ngoài. He và cộng sự lưu ý rằng khi bộ truy xuất không tìm được bằng chứng cùng ngôn ngữ, mối nối giữa tri thức và suy luận bị đứt. Với câu hỏi tiếng Việt, cần bước chuẩn hóa thuật ngữ sang MeSH/UMLS hoặc xây dựng nguồn tri thức tiếng Việt (hướng dẫn chẩn đoán và điều trị, dược thư), đồng thời đánh giá lại trên dữ liệu và quần thể bệnh nhân Việt Nam trước khi dùng.
+\end{itemize}
+
+Nhìn chung, nhóm cho rằng ứng dụng gần nhất là các công cụ \emph{hỗ trợ tra cứu và tổng hợp y văn} cho bác sĩ và nhà nghiên cứu, có trích dẫn để kiểm chứng và luôn có con người ra quyết định cuối cùng, thay vì các hệ thống tự động trả lời bệnh nhân hay đưa ra quyết định điều trị.
+\endgroup
