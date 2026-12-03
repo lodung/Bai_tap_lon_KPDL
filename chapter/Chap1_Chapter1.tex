@@ -2,143 +2,230 @@
 \phantomsection
 
 \setcounter{chapter}{0}
-\chapter[{ĐẶT VẤN ĐỀ}]{Đặt vấn đề}
+\chapter[{ĐẶT VẤN ĐỀ: RAG TRONG Y KHOA VÀ BÀI TOÁN CHUẨN PUBMEDQA}]{Đặt vấn đề: RAG trong y khoa và bài toán chuẩn PubMedQA}
+\label{chap:ch1}
 
-\vspace{0.3cm}
+Chương này đặt nền cho toàn bộ báo cáo. Mục~\ref{sec:ch1_llm_limits} trình bày hai hạn chế cốt lõi của mô hình ngôn ngữ lớn khi được dùng trong y khoa (ảo giác và kiến thức tĩnh) cùng lý do sinh tăng cường truy xuất được xem là hướng khắc phục. Mục~\ref{sec:ch1_rq} nêu ba câu hỏi nghiên cứu, phạm vi của báo cáo và vai trò của sáu bài báo được khảo sát. Mục~\ref{sec:ch1_pubmedqa} mô tả chi tiết bộ dữ liệu PubMedQA, thước đo chung được các chương sau nhắc lại. Cuối cùng, Mục~\ref{sec:ch1_case} giới thiệu một ca lâm sàng minh họa do nhóm xây dựng, được dùng xuyên suốt Chương 4 và Chương 5.
 
-\section{Giới thiệu vấn đề}
-Hiện nay, mặc dù mô hình ngôn ngữ lớn (LLMs) có khả năng suy luận đủ tốt có thể hỗ trợ cho việc đưa ra quyết định lâm sàng trong y khoa, nhưng việc phụ thuộc vào bộ nhớ tính (static parametric memory) tạo ra sự mâu thuẫn với bản chất luôn biến đổi của các bằng chứng y sinh \cite{1, 2, 3, 4}. Trong môi trường lâm sàng, nơi các chỉ dẫn chuyên môn có thể thay đổi hàng ngày thì sự hạn chế trong bộ nhớ tĩnh của các LLMs có thể gây ra các rủi ro nghiêm trọng đối với sự an toàn của bệnh nhân. Điều đó, có thể được biểu hiện qua hiện tượng ảo giác (hallucination) khi mà kết quả của những LLMs đưa ra nghe có vẻ hợp lý nhưng thực tế lại không chính xác \cite {5}
+% ==============================================================================
+\section{Hạn chế của LLM trong y khoa: ảo giác và kiến thức tĩnh}
+\label{sec:ch1_llm_limits}
 
-Do đó, RAG (Retrieval-Augmented Generation) ra đời hướng đến giải quyết những vấn đề này bằng cách tách biệt quá trình suy luận \textbf{(the generative model} khỏi quá trình lưu trữ tri thức \textbf{(the retrieval index)}. Chính sự phân tách về mặt kiến trúc này chuyển đổi LLM từ một hệ thống ghi nhớ thông tin thành một hệ thống có khả năng suy luận. Nhớ đó, mô hình không bị giới hạn bộ nhớ tĩnh tại thời điểm được huấn luyện mà có thể tích hợp tri thức lâm sàng mới nhất theo thời gian thức mà không cần phải huấn luyện lại. Đồng thời, đảm bảo rằng các nhận định, kết quả tạo ra có thể đối chiếu với tài liệu được trích dẫn.
+\textbf{Kiến thức tĩnh và ảo giác.} Các mô hình ngôn ngữ lớn (\textit{Large Language Model} --- LLM) đã thể hiện năng lực suy luận đủ để được cân nhắc cho vai trò hỗ trợ ra quyết định lâm sàng. Tuy nhiên, tri thức của một LLM nằm trong bộ tham số của mô hình (\textit{static parametric memory}) và bị ``đóng băng'' tại thời điểm huấn luyện, trong khi bằng chứng y sinh liên tục được bổ sung và điều chỉnh. He và cộng sự~\cite{He2025} gọi đây là sự lệch pha căn bản giữa trí nhớ tĩnh của mô hình và bản chất luôn biến đổi của bằng chứng y sinh~\cite{Fan2024,HeK2023,Wang2024JMLR,Xiao2025}. Các tác giả nhấn mạnh rằng trong môi trường lâm sàng, nơi hướng dẫn chuyên môn có thể thay đổi gần như hằng ngày, hạn chế của trí nhớ tĩnh gây rủi ro nghiêm trọng cho an toàn người bệnh. Rủi ro đó thường biểu hiện dưới dạng \emph{ảo giác} (\textit{hallucination}): mô hình sinh ra câu trả lời nghe hợp lý nhưng sai về mặt sự kiện~\cite{Li2025}.
 
+\textbf{RAG như một hướng khắc phục.} Sinh tăng cường truy xuất (\textit{Retrieval-Augmented Generation} --- RAG) giải quyết vấn đề này bằng cách tách phần suy luận, do mô hình sinh (\textit{generative model}) đảm nhiệm, khỏi phần lưu trữ tri thức, nằm trong chỉ mục truy xuất (\textit{retrieval index})~\cite{Frisoni2024}. Sự phân tách về kiến trúc này biến LLM từ một ``bộ nhớ'' học thuộc tri thức thành một ``bộ suy luận'' trên tri thức được cung cấp từ bên ngoài. Nhờ đó, hệ thống có thể tích hợp dữ liệu và tri thức lâm sàng mới nhất ngay tại thời điểm trả lời mà không cần huấn luyện lại tốn kém, đồng thời các khẳng định trong câu trả lời có thể được gắn với trích dẫn để người dùng kiểm chứng~\cite{Fan2024,HeK2023}. Mô hình hóa RAG y sinh và các thành phần của nó được trình bày ở Chương 2.
 
-Tuy nhiên, cá quy trình RAG tiêu chuẩn với \textbf{plug-and-play} thường xuyên thất bại trong môi trường y khoa do khoảng cách giữa từ vừng và ngữ nghĩa \textbf{(lexical-semantic gap).} Không giống với các lĩnh vực khác, trong y sinh có rất nhiều khái niệm, và mỗi khái niệm có hàng chục tên gọi: tên khoa học, tên viết tắt,... ULMS \textbf{Unified Medical Language System}, là một từ điển thuật ngữ y khoa khổng lồ gom nhiều hệ thống theo dạng chuẩn. 
+\textbf{Khoảng cách từ vựng -- ngữ nghĩa.} Tuy vậy, các quy trình RAG tiêu chuẩn kiểu ``cắm là chạy'' (\textit{plug-and-play}) thường thất bại trong y sinh do \emph{khoảng cách từ vựng -- ngữ nghĩa} (\textit{lexical-semantic gap}). Khác với các lĩnh vực phổ thông, một khái niệm y sinh thường có nhiều cách gọi: tên khoa học, tên thông dụng, từ viết tắt và các mã khác nhau trong từng hệ thuật ngữ. Để quản lý sự đa dạng này, Thư viện Y khoa Quốc gia Hoa Kỳ (NLM) xây dựng UMLS (\textit{Unified Medical Language System} --- Hệ thống ngôn ngữ y khoa hợp nhất), một kho tích hợp nhiều hệ thuật ngữ y sinh nguồn~\cite{Bodenreider2004}. Hình~\ref{fig:ch1_umls} cho thấy UMLS đóng vai trò cầu nối giữa các phân miền tri thức thông qua các hệ thuật ngữ tương ứng: SNOMED cho dữ liệu lâm sàng, MeSH cho y văn, OMIM cho tri thức di truyền, Gene Ontology (GO) cho chú giải hệ gen, UWDA (\textit{University of Washington Digital Anatomist}) cho giải phẫu và NCBI Taxonomy cho các sinh vật mô hình.
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.8\linewidth]{figures/ULMS.png}
-  \caption{Figure 1. The various subdomains integrated in the UMLS.}
-  \label{fig:ULMS}
+\begin{figure}[!htb]
+	\centering
+	\includegraphics[width=0.7\linewidth]{figures/UMLS.png}
+	\caption{Các phân miền tri thức y sinh được tích hợp trong UMLS; mỗi phân miền gắn với một hệ thuật ngữ nguồn (SNOMED, OMIM, MeSH, GO, UWDA, NCBI Taxonomy). (Nguồn: Bodenreider, 2004~\cite{Bodenreider2004}, Hình 1).}
+	\label{fig:ch1_umls}
 \end{figure}
 
-Do đó, hoạt động truy xuất thông tin khi sử dụng RAG cần đòi hỏi xử lý các hệ thống \textbf{ontologies} phức tạp. Việc so sánh từ khóa thông thường không thể liên kết hiệu quả các thuật ngữ phổ thông và danh pháp lâm sàng ví dụ như con đau tim (phổ thông) với nhồi máu cơ tim (danh pháp lâm sàng). Điều này đòi hỏi phải sử dụng các kiến trúc truy xuất \textbf{dense retrieval} và \textbf{re-ranking} chuyên biệt. Trong đó, dense retrieval là mô hình Machine learning chuyển đổi câu hỏi và tải liệu các vector số, hai câu cùng ngữ nghĩa sẽ có vector gần nhau trong không gian. Còn re-ranking là dùng mô hình mạnh và chậm hơn (thường là \textbf{cross-encoder}) để chấm điểm chính xác hơn rồi sắp xếp lại. \cite{7, 8, 9}. Các nghiên cứu tổng quan hiện có chủ yếu tập trung vào: các mô hình huấn luyện của LLM y tế \cite{10, 2}, các hệ thống phân loại RAG trong lĩnh vực tổng quát \cite{1, 11}, các mô hình multimodal LLMs \cite{4}. Phần lớn những công trình này xem thành phần truy xuất như một hộp đen (black box), bỏ qua những đặc thù của \textbf{sparse retrieval} và \textbf{dense retrieval} trong các quy trình lâm sàng có mức độ rủi ro cao.
+Vì vậy, bước truy xuất trong RAG y sinh phải làm việc với các hệ bản thể học (\textit{ontology}) phức tạp như UMLS. So khớp từ khóa thông thường không thể nối thuật ngữ phổ thông với danh pháp lâm sàng, chẳng hạn ``cơn đau tim'' (\textit{heart attack}) với ``nhồi máu cơ tim cấp'' (\textit{acute myocardial infarction}). Theo He và cộng sự~\cite{He2025}, điều này đòi hỏi các kiến trúc truy xuất dày (\textit{dense retrieval}) và xếp hạng lại (\textit{re-ranking}) chuyên biệt~\cite{Xiong2024,LiY2024,Santra2024}. Truy xuất dày dùng một mô hình mã hóa (\textit{encoder}) để biểu diễn câu hỏi và tài liệu thành các vector số thực, sao cho hai đoạn văn gần nghĩa có vector nằm gần nhau trong không gian nhúng, kể cả khi chúng không có từ khóa chung. Xếp hạng lại dùng một mô hình mạnh hơn nhưng chậm hơn, thường là bộ mã hóa chéo (\textit{cross-encoder}) đọc đồng thời câu hỏi và từng tài liệu ứng viên, để chấm lại mức độ liên quan rồi sắp xếp lại danh sách kết quả. Hai thành phần này được phân tích kỹ ở Chương 2.
 
-Hơn nữa, các nghiên cứu này chưa giải quyết được tình thế tiến thoái lưỡng nan giữa độ trễ và độ chính xác (\textbf{latency} và \textbf{accuracy dilemma}) vốn tồn tại khi triển khai các hệ thống RAG trong môi trường bệnh viện yêu cầu khả năng phản hồi theo thời gian thực.
+\textbf{Khoảng trống trong các tổng quan trước.} He và cộng sự~\cite{He2025} nhận định rằng các bài tổng quan trước đó chủ yếu tập trung vào các phương thức huấn luyện (\textit{training paradigms}) của LLM y khoa~\cite{Liu2024,HeK2023}, các hệ thống phân loại RAG trong miền tổng quát~\cite{Fan2024,Gao2023} hoặc các LLM đa phương thức (\textit{multimodal LLM})~\cite{Xiao2025}. Phần lớn các công trình này xem bộ truy xuất như một ``hộp đen'', bỏ qua đặc thù của truy xuất thưa (\textit{sparse retrieval}) và truy xuất dày trong các quy trình lâm sàng có mức rủi ro cao. Chúng cũng chưa giải quyết thế lưỡng nan giữa độ trễ và độ chính xác (\textit{latency vs.\ accuracy dilemma}) vốn có khi triển khai các hệ thống RAG dạng mô-đun (\textit{modular RAG}) trong môi trường bệnh viện đòi hỏi phản hồi theo thời gian thực.
 
-\section{Phạm vi nghiên cứu}
+Tóm lại, một hệ thống RAG y sinh hữu ích phải đồng thời (i) cập nhật được tri thức mà không cần huấn luyện lại, (ii) vượt qua khoảng cách từ vựng -- ngữ nghĩa giữa câu hỏi và tài liệu, (iii) gắn câu trả lời với nguồn kiểm chứng được, và (iv) chấp nhận được về độ trễ, chi phí và quyền riêng tư khi triển khai. Bốn phương pháp được khảo sát trong báo cáo là bốn cách khác nhau để đáp ứng các yêu cầu này; Mục~\ref{sec:ch1_rq} cụ thể hóa chúng thành ba câu hỏi nghiên cứu.
 
-Để cung cấp một cái nhìn toàn diện về lĩnh vực này, bài báo áp dụng phương pháp \textbf{systematic mapping approach}. Nhóm tác giả tiến hành truy vấn các kho dữ liệu học thuật \textbf{(PubMed, arXic và ACL Anthology)} bằng cách sử dụng biểu thứ logic Boolean \textbf{ (RAG OR 'retrieval-augmented') AND (biomedical OR clinical OR medical)}. 
+% ==============================================================================
+\section{Câu hỏi nghiên cứu, phạm vi và vai trò của sáu bài báo}
+\label{sec:ch1_rq}
 
-Để phân biệt với các bài tổng quan chung về LLM, nhóm tác giả lựa chọn những nghiên cứu đáp ứng các tiêu chí:
+\subsection{Phạm vi của báo cáo}
+\label{subsec:ch1_scope}
 
-\begin{enumerate}
-  \item {
-      Kểt hợp một phần \textbf{non-parametric retriever} (vector database, knowledge graph (KG) hoặc search API) với parametric generator
-    }
-  \item {
-      Giải quyết các thách thức cụ thể trong lĩnh vực y khoa, chẳng hạn như quá trình tìm kiếm và thiết lập mối tượng quan giữa các khái niêm trong lĩnh vực \textbf{(ontology aligment)} và trích dẫn tài liệu \textbf{(citations)}, thay vì chỉ tập trung và các tác vụ hỏi đáp tổng quát \textbf{(Question Answering - QA)}
-  }  
-  \item {
-      Ưu tiên các công trình nghiên cứu đã được kiểm duyệt (peer-reviewed) hoặc các framework mã nguồn mở, chẳng hạn như MedCPT \cite{12} và Self-BioRAG \cite{13}, cho phép phân tích và bóc tách cấu trúc kiến trúc hệ thống 
-  }
-\end{enumerate}
+Báo cáo là một khảo sát dựa trên tài liệu, giới hạn trong sáu bài báo được liệt kê ở Bảng~\ref{tab:ch1_papers}. Nhóm không tự tiến hành tìm kiếm có hệ thống trên các cơ sở dữ liệu học thuật và không tái lập thực nghiệm; mọi số liệu được lấy và đối chiếu trực tiếp với bài báo gốc. Các điểm số định tính, ca lâm sàng minh họa (Mục~\ref{sec:ch1_case}) và nhận xét phê bình là đánh giá của nhóm và được ghi rõ ở nơi xuất hiện. Báo cáo không đưa ra khuyến nghị lâm sàng.
 
-Bài nghiên cứu loại trừ những công trình chỉ dựa vào kỹ thuật thiết kế câu lệnh \textbf{(prompt engineering)} hoặc sử dụng cửa sổ ngữ cảnh dài \textbf{(long-context window)} bởi những phương pháp này không có cơ chế suy luận dựa trên truy xuất
+Bức tranh rộng hơn của lĩnh vực được lấy từ bài tổng quan của He và cộng sự~\cite{He2025}. Chính các tác giả này (không phải nhóm) đã lập bản đồ hệ thống (\textit{systematic mapping}) bằng cách truy vấn PubMed, arXiv và ACL Anthology với biểu thức \texttt{(RAG OR 'retrieval-augmented') AND (biomedical OR clinical OR medical)}. Họ chỉ giữ lại những công trình (i) ghép một bộ truy xuất phi tham số (\textit{non-parametric retriever}: cơ sở dữ liệu vector, đồ thị tri thức hoặc API tìm kiếm) với một bộ sinh có tham số (\textit{parametric generator}), (ii) giải quyết thách thức đặc thù của y sinh như căn chỉnh bản thể học (\textit{ontology alignment}) hay trích dẫn nguồn, và (iii) ưu tiên công trình đã qua bình duyệt hoặc khung mã nguồn mở như MedCPT~\cite{Jin2023MedCPT} và Self-BioRAG~\cite{Jeong2024}; các công trình chỉ dựa vào thiết kế câu lệnh (\textit{prompt engineering}) hoặc cửa sổ ngữ cảnh dài bị loại.
 
+Nhóm dùng lại tiêu chí (i) như một phép kiểm tra phạm vi: cả bốn phương pháp được khảo sát đều ghép một nguồn tri thức bên ngoài với LLM, lần lượt là bộ nhớ khóa -- giá trị gồm các đoạn văn bản (\textit{chunk}) kèm nhãn (BiomedRAG), đồ thị tri thức dựng sẵn SPOKE (KG-RAG), đồ thị ba tầng tự dựng từ tài liệu (MedGraphRAG) và công cụ tìm kiếm PubMed (PubMed Reasoner). Mặt khác, sáu bài báo chỉ là một lát cắt nhỏ của lĩnh vực, nên các kết luận của báo cáo không đại diện cho toàn bộ RAG y sinh.
 
-\section{PubMedQA: Bộ dữ liệu nền tảng cho suy luận y sinh}
+\subsection{Ba câu hỏi nghiên cứu}
+\label{subsec:ch1_rqs}
 
-\subsection{Cấu trúc bộ dữ liệu PubMedQA}
+Chỉ trong vài năm, RAG y sinh đã tách thành nhiều hướng: học bộ truy xuất theo tín hiệu từ LLM, truy xuất trên đồ thị tri thức, dựng đồ thị nhiều tầng có truy vết nguồn, hay để một tác tử (\textit{agent}) tự lập kế hoạch tìm kiếm. Mỗi hướng công bố kết quả trên những bộ dữ liệu và thiết lập khác nhau. Để đọc chúng trên cùng một hệ quy chiếu, nhóm đặt ra ba câu hỏi nghiên cứu:
 
-PubMedQA là bộ dữ liệu hỏi đáp trong lĩnh vực y sinh được xây dựng từ các bản tóm tắt bài báo khoa học trên PubMed. Nhiệm vụ của bộ dữ liệu là trả lời các câu hỏi nghiên cứu bằng một trong ba nhãn: \textit{Yes}, \textit{No} hoặc \textit{Maybe}, dựa trên nội dung của bản tóm tắt tương ứng. Khác với các bộ dữ liệu hỏi đáp thông thường, PubMedQA hướng đến việc đánh giá khả năng suy luận trên văn bản nghiên cứu y sinh, đặc biệt là khả năng diễn giải các thông tin định lượng.
-
-Mỗi mẫu dữ liệu trong PubMedQA bao gồm bốn thành phần chính:
-
+\renewcommand{\labelitemi}{$-$}
 \begin{itemize}
-    \item \textbf{Question:} Câu hỏi nghiên cứu, có thể là tiêu đề gốc của một bài báo khoa học hoặc câu hỏi được chuyển đổi từ tiêu đề bài báo.
-    \item \textbf{Context:} Phần nội dung của bản tóm tắt bài báo, đã loại bỏ phần kết luận.
-    \item \textbf{Long Answer:} Phần kết luận của bản tóm tắt, có vai trò cung cấp câu trả lời chi tiết cho câu hỏi nghiên cứu.
-    \item \textbf{Answer:} Nhãn trả lời ngắn gọn gồm \textit{Yes}, \textit{No} hoặc \textit{Maybe}, tóm tắt kết luận của bài báo.
+	\item \textbf{RQ1 (kiến trúc):} Bốn phương pháp tổ chức việc truy xuất và nguồn tri thức khác nhau như thế nào? Cụ thể: tri thức được lưu ở dạng nào (đoạn văn bản, đồ thị dựng sẵn, đồ thị tự dựng hay y văn được truy vấn trực tiếp), bộ truy xuất được học từ dữ liệu hay được thiết kế thủ công, và quá trình truy xuất diễn ra một lượt hay lặp lại nhiều vòng.
+	\item \textbf{RQ2 (bằng chứng thực nghiệm):} Các kết quả được công bố đáng tin đến đâu và có so sánh trực tiếp được với nhau không? Câu hỏi này xét bộ dữ liệu, độ đo, mô hình nền, mốc so sánh (chẳng hạn mốc ``con người'' trên PubMedQA ở Mục~\ref{sec:ch1_pubmedqa}) và sự nhất quán của số liệu trong từng bài.
+	\item \textbf{RQ3 (đánh đổi còn lại):} Mỗi phương pháp đánh đổi giữa \emph{chiều sâu suy luận}, \emph{tốc độ \& chi phí} và \emph{quyền riêng tư \& khả năng triển khai tại chỗ} ra sao? Ba trục này bám theo Tam giác đánh đổi (Trilemma) mà He và cộng sự~\cite{He2025} nêu trong phần tóm tắt của bài tổng quan (chiều sâu suy luận, độ trễ suy luận và quyền riêng tư dữ liệu).
 \end{itemize}
 
-PubMedQA được chia thành ba tập dữ liệu: PQA-L (Labeled), PQA-U (Unlabeled) và PQA-A (Artificial). Quy mô và đặc điểm của từng tập được trình bày trong Bảng~\ref{tab:pubmedqa-subsets}.
+Các chương sau được tổ chức để trả lời ba câu hỏi này. Chương 2 (cơ sở lý thuyết, khung phân loại và Tam giác đánh đổi) và Chương 3 (dữ liệu và độ đo) cung cấp nền tảng chung. Chương 4 và Chương 5 trả lời RQ1 bằng cách phân tích từng phương pháp theo cùng một khuôn. Chương 6 tổng hợp RQ1 trong ma trận đối sánh (Mục~\ref{sec:ch6_matrix}), trả lời RQ3 qua phân tích Tam giác đánh đổi (Mục~\ref{sec:ch6_trilemma}) và RQ2 qua phần phê bình độ tin cậy của bằng chứng (Mục~\ref{sec:ch6_critique}). Chương 7 tổng hợp câu trả lời cho cả ba câu hỏi, cùng với hạn chế và triển vọng ứng dụng.
 
-\begin{table}[ht]
-\centering
-\caption{Cấu trúc ba tập dữ liệu của PubMedQA}
-\label{tab:pubmedqa-subsets}
-\begin{tabular}{|l|r|p{8cm}|}
-\hline
-\textbf{Tập dữ liệu} & \textbf{Số lượng} & \textbf{Đặc điểm} \\
-\hline
-PQA-L & 1.000 & Các mẫu hỏi đáp được gán nhãn thủ công bởi con người. Nhãn trả lời gồm Yes, No và Maybe. \\
-\hline
-PQA-U & 61.200 & Các mẫu câu hỏi và ngữ cảnh chưa có nhãn trả lời, được thu thập từ các bài báo PubMed. \\
-\hline
-PQA-A & 211.300 & Các mẫu hỏi đáp được tạo tự động từ tiêu đề dạng phát biểu của bài báo và được gán nhãn bằng phương pháp heuristic. \\
-\hline
-\end{tabular}
+\subsection{Vai trò của sáu bài báo}
+\label{subsec:ch1_papers}
+
+Bảng~\ref{tab:ch1_papers} tóm tắt vai trò của từng bài báo trong mạch lập luận của báo cáo: bài tổng quan cung cấp bản đồ, PubMedQA cung cấp thước đo, hai bài ``cải tiến'' đại diện cho RAG một lượt được tăng cường ở khâu truy xuất (Chương 4), và hai bài ``mới nổi'' đại diện cho các hướng gần đây hơn (Chương 5).
+
+\begin{table}[!htb]
+	\centering
+	\caption{Vai trò của sáu bài báo được khảo sát trong báo cáo.}
+	\label{tab:ch1_papers}
+	\small
+	\renewcommand{\arraystretch}{1.15}
+	\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{1.3cm}}
+		\toprule
+		\textbf{Vai trò} & \textbf{Bài báo (nơi công bố)} & \textbf{Đóng góp cho báo cáo} & \textbf{Chương} \\
+		\midrule
+		Tổng quan (\textit{Overview}) & He và cộng sự~\cite{He2025}, RAG in Biomedicine (bản thảo, 2025) & Bản đồ tổng thể: phân loại Naive / Advanced / Modular RAG; các thành phần truy xuất -- xếp hạng lại -- sinh và KG-RAG; dữ liệu, độ đo, ứng dụng lâm sàng; Tam giác đánh đổi. & 1, 2, 3 \\
+		\midrule
+		Nền tảng (\textit{Foundation}) & Jin và cộng sự~\cite{Jin2019}, PubMedQA (EMNLP-IJCNLP 2019) & Bộ dữ liệu chuẩn cho hỏi đáp có suy luận trên y văn; được MedGraphRAG và PubMed Reasoner dùng làm thước đo. & 1, 3, 6 \\
+		\midrule
+		Cải tiến 1 (\textit{Improvement}) & Soman và cộng sự~\cite{Soman2024}, KG-RAG (\textit{Bioinformatics}, 2024) & Đưa đồ thị tri thức SPOKE vào RAG; trích ``ngữ cảnh theo câu lệnh'' (\textit{prompt-aware context}) để giảm số token. & 4 \\
+		\midrule
+		Cải tiến 2 (\textit{Improvement}) & Li và cộng sự~\cite{Li2025}, BiomedRAG (\textit{J. Biomed. Inform.}, 2025) & Học bộ chấm điểm chunk (\textit{chunk scorer}) theo tín hiệu từ LLM; truy xuất ở mức chunk cho trích xuất bộ ba, trích xuất quan hệ, phân loại văn bản và dự đoán liên kết. & 4 \\
+		\midrule
+		SOTA mới nổi 1 (\textit{Emerging SOTA}) & Wu và cộng sự~\cite{Wu2025}, MedGraphRAG (ACL 2025) & GraphRAG chuyên cho y khoa: dựng đồ thị ba tầng (\textit{Triple Graph Construction}) và truy xuất U-Retrieval, câu trả lời có trích dẫn nguồn. & 5 \\
+		\midrule
+		SOTA mới nổi 2 (\textit{Emerging SOTA}) & Zhang và cộng sự~\cite{Zhang2026}, PubMed Reasoner (ACL 2026) & Tác tử suy luận động: tự phê bình để tinh chỉnh truy vấn MeSH, truy xuất phản tư theo lô, sinh câu trả lời kèm trích dẫn. & 5 \\
+		\bottomrule
+	\end{tabularx}
 \end{table}
 
-\textbf{Tập PQA-L:} Đây là tập dữ liệu có nhãn, gồm 1.000 mẫu hỏi đáp được xây dựng từ các bài báo PubMed và gán nhãn thủ công. Trong số này, 500 mẫu được lấy ngẫu nhiên để thực hiện đánh giá chéo 10-fold cross-validation; 500 mẫu còn lại được sử dụng làm tập kiểm tra chính thức của PubMedQA. Tập PQA-L có phân bố nhãn gồm 55,2\% Yes, 33,8\% No và 11,0\% Maybe.
+Trên một trục khác, bốn bài phương pháp chia thành hai dòng. \textbf{KG-RAG và MedGraphRAG là dòng dựa trên đồ thị}: KG-RAG khai thác một đồ thị tri thức y sinh dựng sẵn (SPOKE), còn MedGraphRAG tự dựng đồ thị phân tầng từ tài liệu của người dùng và neo xuống y văn cùng từ điển thuật ngữ UMLS. \textbf{BiomedRAG và PubMed Reasoner là các hướng đối chứng không dùng đồ thị}: BiomedRAG cải thiện chính bộ truy xuất trên văn bản được chia đoạn, còn PubMed Reasoner chuyển trọng tâm sang kiểm soát quy trình tìm kiếm lúc chạy trên PubMed. Cách ghép này cho mỗi chương phương pháp (Chương 4 và Chương 5) đúng một phương pháp dựa trên đồ thị và một phương pháp đối chứng, giúp làm rõ cái được và cái mất khi cấu trúc hóa tri thức thành đồ thị.
 
-\textbf{Tập PQA-U:} Đây là tập dữ liệu chưa được gán nhãn, gồm 61.200 mẫu. Các mẫu được lựa chọn từ tập dữ liệu ban đầu (pre-PQA-U), bao gồm những bài báo có tiêu đề chứa dấu hỏi và có bản tóm tắt theo cấu trúc với phần kết luận. Để lựa chọn những câu hỏi có thể trả lời bằng Yes, No hoặc Maybe, nhóm tác giả sử dụng phương pháp dựa trên quy tắc: loại bỏ các câu hỏi bắt đầu bằng từ để hỏi (wh-words) và các câu hỏi yêu cầu lựa chọn giữa nhiều thực thể. Phương pháp này đạt mức độ đồng nhất trên 93\% với người gán nhãn thứ nhất trong việc xác định các câu hỏi có thể trả lời bằng ba nhãn nói trên.
+% ==============================================================================
+\section{PubMedQA: bộ dữ liệu nền tảng cho suy luận y sinh}
+\label{sec:ch1_pubmedqa}
 
-\textbf{Tập PQA-A:} Đây là tập dữ liệu được tạo tự động, gồm 211.300 mẫu, nhằm cung cấp thêm dữ liệu phục vụ quá trình tiền huấn luyện mô hình. Khác với PQA-L và PQA-U, các mẫu trong PQA-A được tạo từ những tiêu đề bài báo có dạng phát biểu. Nhóm tác giả chuyển đổi tiêu đề thành câu hỏi bằng cách đưa hoặc bổ sung các trợ động từ như \textit{is}, \textit{are}, \textit{does} hoặc \textit{do} lên đầu câu, đồng thời điều chỉnh câu hỏi để bảo đảm tính mạch lạc. Nhãn Yes hoặc No được tạo tự động dựa trên sự xuất hiện của cấu trúc phủ định trong động từ của tiêu đề. Tập dữ liệu này không có nhãn Maybe. Trong tổng số 211.300 mẫu, 200.000 mẫu được sử dụng cho huấn luyện và 11.300 mẫu còn lại được sử dụng cho kiểm định. Do cách tạo dữ liệu, phân bố nhãn của PQA-A mất cân bằng đáng kể: 92,8\% mẫu mang nhãn Yes và 7,2\% mang nhãn No.
+PubMedQA do Jin và cộng sự~\cite{Jin2019} giới thiệu năm 2019. Mục này mô tả chi tiết bộ dữ liệu vì nó là thước đo chung của nhiều phần sau: MedGraphRAG và PubMed Reasoner đều báo cáo kết quả trên PubMedQA (Chương 5), Chương 3 đặt nó cạnh các bộ dữ liệu khác, và Chương 6 dựa vào thiết kế của nó để đánh giá các tuyên bố ``ngang mức con người''.
+
+\subsection{Cấu trúc bộ dữ liệu}
+\label{subsec:ch1_pubmedqa_structure}
+
+PubMedQA là bộ dữ liệu hỏi đáp y sinh được xây dựng từ các bản tóm tắt (\textit{abstract}) bài báo khoa học trên PubMed. Nhiệm vụ là trả lời một câu hỏi nghiên cứu bằng một trong ba nhãn \textit{yes}, \textit{no} hoặc \textit{maybe}, dựa trên nội dung bản tóm tắt tương ứng. Khác với các bộ dữ liệu hỏi đáp thông thường, PubMedQA đánh giá khả năng suy luận trên văn bản nghiên cứu y sinh, đặc biệt là khả năng diễn giải thông tin định lượng~\cite{Jin2019}.
+
+Mỗi mẫu dữ liệu gồm bốn thành phần:
+
+\begin{itemize}
+	\item \textbf{Câu hỏi (\textit{question}):} câu hỏi nghiên cứu, là tiêu đề gốc của bài báo hoặc được chuyển đổi từ tiêu đề đó.
+	\item \textbf{Ngữ cảnh (\textit{context}):} bản tóm tắt của bài báo sau khi đã bỏ phần kết luận.
+	\item \textbf{Câu trả lời dài (\textit{long answer}):} phần kết luận của bản tóm tắt, được giả định là trả lời cho câu hỏi nghiên cứu.
+	\item \textbf{Câu trả lời ngắn (\textit{answer}):} nhãn \textit{yes}, \textit{no} hoặc \textit{maybe}, tóm lược kết luận của bài báo.
+\end{itemize}
+
+PubMedQA được chia thành ba tập: PQA-L (\textit{Labeled}), PQA-U (\textit{Unlabeled}) và PQA-A (\textit{Artificial}). Quy mô và đặc điểm của từng tập được trình bày trong Bảng~\ref{tab:ch1_pubmedqa_subsets}.
+
+\begin{table}[!htb]
+	\centering
+	\caption{Ba tập dữ liệu của PubMedQA (số mẫu làm tròn như trong bài gốc).}
+	\label{tab:ch1_pubmedqa_subsets}
+	\small
+	\renewcommand{\arraystretch}{1.15}
+	\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{1.6cm} >{\raggedleft\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}X}
+		\toprule
+		\textbf{Tập} & \textbf{Số mẫu} & \textbf{Đặc điểm} \\
+		\midrule
+		PQA-L & $1.000$ & Được gán nhãn thủ công bởi con người với ba nhãn \textit{yes}, \textit{no}, \textit{maybe}. \\
+		PQA-U & $61{,}2$ nghìn & Gồm câu hỏi và ngữ cảnh nhưng chưa có nhãn trả lời. \\
+		PQA-A & $211{,}3$ nghìn & Tạo tự động từ tiêu đề dạng câu khẳng định; nhãn \textit{yes}/\textit{no} được gán bằng heuristic. \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\textbf{Tập PQA-L.} Đây là tập có nhãn, gồm $1.000$ mẫu được gán nhãn thủ công. Trong số đó, $500$ mẫu được chọn ngẫu nhiên để thực hiện kiểm định chéo 10 phần (\textit{10-fold cross-validation}); \textbf{$500$ mẫu còn lại tạo thành tập kiểm tra (\textit{test set}) chính thức của PubMedQA}. Độ đo chính của bộ dữ liệu là Accuracy và Macro-F1 trên $500$ câu hỏi kiểm tra này, với đầu vào gồm câu hỏi và ngữ cảnh~\cite{Jin2019}. Phân bố nhãn của PQA-L là $55{,}2\%$ \textit{yes}, $33{,}8\%$ \textit{no} và $11{,}0\%$ \textit{maybe}, tức là mất cân bằng đáng kể.
+
+\textbf{Tập PQA-U.} Các tác giả thu thập những bài báo PubMed có tiêu đề chứa dấu hỏi và có bản tóm tắt cấu trúc với phần kết luận, gọi là tập pre-PQA-U; PQA-L cũng được lấy mẫu từ tập này. Để chỉ giữ những câu hỏi trả lời được bằng \textit{yes}/\textit{no}/\textit{maybe}, Jin và cộng sự dùng một phương pháp dựa trên quy tắc: loại bỏ các câu hỏi bắt đầu bằng từ để hỏi (\textit{wh-words}) và các câu hỏi yêu cầu lựa chọn giữa nhiều thực thể. Phương pháp này đạt mức đồng thuận trên $93\%$ với người gán nhãn thứ nhất trong việc xác định câu hỏi nào trả lời được bằng ba nhãn trên. Các mẫu còn lại, khoảng $61{,}2$ nghìn mẫu chưa có nhãn, tạo thành PQA-U.
+
+\textbf{Tập PQA-A.} Tập này được tạo tự động, gồm khoảng $211{,}3$ nghìn mẫu, nhằm cung cấp thêm dữ liệu cho giai đoạn tiền huấn luyện. Khác với PQA-L và PQA-U, các mẫu của PQA-A được tạo từ những bài báo có tiêu đề ở dạng câu khẳng định. Các tác giả chuyển tiêu đề thành câu hỏi bằng cách đưa hoặc thêm trợ động từ (như \textit{is}, \textit{are}, \textit{does}, \textit{do}) lên đầu câu và chỉnh lại câu cho mạch lạc; nhãn \textit{yes} hoặc \textit{no} được sinh tự động tùy theo động từ trong tiêu đề có ở dạng phủ định hay không. Vì vậy, PQA-A không có nhãn \textit{maybe}. Trong tổng số mẫu, $200$ nghìn mẫu được dùng để huấn luyện và $11{,}3$ nghìn mẫu còn lại để kiểm định. Do cách tạo dữ liệu, phân bố nhãn của PQA-A lệch mạnh: $92{,}8\%$ \textit{yes} và $7{,}2\%$ \textit{no}.
 
 \subsection{Quy trình gán nhãn dữ liệu}
+\label{subsec:ch1_pubmedqa_annotation}
 
-Đối với tập PQA-L, nhóm tác giả sử dụng hai người gán nhãn, cả hai đều là ứng viên có bằng cấp y khoa (qualified M.D. candidates). Hai người thực hiện gán nhãn trong hai điều kiện khác nhau nhằm phân biệt khả năng trả lời khi có sẵn kết luận và khả năng suy luận trực tiếp từ nội dung nghiên cứu.
+Tập PQA-L được gán nhãn bởi hai người, cả hai đều là ứng viên M.D. (\textit{qualified M.D. candidates}), tức người đang trong quá trình đào tạo bác sĩ y khoa chứ chưa phải bác sĩ hành nghề~\cite{Jin2019}. Hai người làm việc trong hai điều kiện khác nhau nhằm tách biệt khả năng trả lời khi đã có sẵn kết luận với khả năng suy luận trực tiếp từ nội dung nghiên cứu:
 
-Cụ thể, người gán nhãn thứ nhất được cung cấp cả câu hỏi, phần ngữ cảnh và câu trả lời dài (phần kết luận của bản tóm tắt). Do đã có sẵn kết luận, người này không cần thực hiện nhiều suy luận từ nội dung ngữ cảnh. Nhóm tác giả gọi đây là thiết lập \textit{reasoning-free}.
+\begin{itemize}
+	\item \textbf{Người gán nhãn thứ nhất} được xem câu hỏi, ngữ cảnh và cả câu trả lời dài (phần kết luận của bản tóm tắt). Vì đã có sẵn kết luận, người này không cần suy luận nhiều; Jin và cộng sự gọi đây là thiết lập \textit{reasoning-free}.
+	\item \textbf{Người gán nhãn thứ hai} chỉ được xem câu hỏi và ngữ cảnh, không được xem câu trả lời dài, nên phải tự phân tích thông tin trong bản tóm tắt để chọn nhãn. Thiết lập này được gọi là \textit{reasoning-required}.
+\end{itemize}
 
-Ngược lại, người gán nhãn thứ hai chỉ được cung cấp câu hỏi và phần ngữ cảnh, không được xem câu trả lời dài. Vì vậy, người này phải tự phân tích thông tin trong bản tóm tắt để đưa ra nhãn trả lời. Thiết lập này được gọi là \textit{reasoning-required}.
-
-Nếu hai người gán nhãn đưa ra cùng một nhãn, nhãn đó được sử dụng làm nhãn chuẩn của mẫu dữ liệu. Nếu hai người đưa ra kết quả khác nhau, họ sẽ thảo luận để tìm ra sự đồng thuận. Những mẫu không đạt được sự đồng thuận sẽ bị loại khỏi tập dữ liệu. Quy trình này giúp xây dựng tập PQA-L với nhãn được xác định thông qua đánh giá của con người, đồng thời tạo cơ sở để so sánh hiệu năng trong hai điều kiện reasoning-free và reasoning-required.
+Nếu hai người cho cùng một nhãn, nhãn đó trở thành nhãn chuẩn của mẫu. Nếu khác nhau, hai người thảo luận để đi đến thống nhất; mẫu nào không đạt được đồng thuận thì bị loại. Các tác giả thừa nhận nhãn vẫn có thể sai khi cả hai người cùng mắc một lỗi, nhưng ước tính tỷ lệ này có thể chỉ khoảng $1\%$. Quy trình này vừa tạo ra nhãn chuẩn cho PQA-L, vừa cho phép đo hiệu năng của con người trong hai thiết lập \textit{reasoning-free} và \textit{reasoning-required}.
 
 \subsection{Đặc điểm suy luận của PubMedQA}
+\label{subsec:ch1_pubmedqa_reasoning}
 
-Một đặc điểm quan trọng của PubMedQA là các câu hỏi không chỉ yêu cầu tìm kiếm một thông tin xuất hiện trực tiếp trong văn bản, mà còn đòi hỏi người trả lời phải phân tích và suy luận từ bằng chứng được trình bày trong các bản tóm tắt nghiên cứu y sinh.
+Một đặc điểm quan trọng của PubMedQA là câu hỏi không chỉ yêu cầu tìm một thông tin xuất hiện trực tiếp trong văn bản, mà đòi hỏi phân tích và suy luận từ bằng chứng trong bản tóm tắt nghiên cứu. Để khảo sát đặc điểm này, Jin và cộng sự lấy ngẫu nhiên $200$ mẫu từ PQA-L và phân tích loại câu hỏi cũng như dạng suy luận cần thiết:
 
-Để khảo sát đặc điểm này, nhóm tác giả lấy mẫu ngẫu nhiên 200 câu hỏi từ tập PQA-L và phân tích loại câu hỏi cũng như dạng suy luận cần thiết để trả lời. Các câu hỏi bao gồm nhiều dạng khác nhau, chẳng hạn như xác định tác động của một yếu tố, đánh giá hiệu quả của phương pháp điều trị, xem xét mối liên hệ giữa các yếu tố và xác định tính đúng đắn của một phát biểu.
+\begin{itemize}
+	\item \textbf{Loại câu hỏi} đa dạng: xác định tác động nhân quả của một yếu tố, đánh giá hiệu quả của một phương pháp điều trị, xem xét mối liên quan giữa các yếu tố, hoặc xác định một phát biểu có đúng hay không.
+	\item \textbf{Dạng suy luận:} phần lớn ($57{,}5\%$) yêu cầu so sánh nhiều nhóm, ví dụ nhóm thử nghiệm và nhóm đối chứng; số còn lại yêu cầu diễn giải số liệu thống kê của một nhóm hoặc của các phân nhóm trong đó.
+	\item \textbf{Thông tin định lượng:} gần như toàn bộ ($96{,}5\%$) câu hỏi đòi hỏi suy luận trên số liệu, phản ánh bản chất của nghiên cứu y sinh.
+	\item \textbf{Cách trình bày số liệu:} $75{,}5\%$ ngữ cảnh có câu diễn giải bằng lời cho các số liệu, trong khi $21{,}0\%$ chỉ đưa ra con số mà không diễn giải. Như vậy, hệ thống cần tự hiểu được các con số thay vì chỉ dựa vào câu mô tả kết quả có sẵn.
+\end{itemize}
 
-Về dạng suy luận, phần lớn câu hỏi yêu cầu so sánh kết quả giữa nhiều nhóm đối tượng, chẳng hạn như nhóm thử nghiệm và nhóm đối chứng. Cụ thể, 57,5\% câu hỏi yêu cầu so sánh giữa nhiều nhóm. Các câu hỏi còn lại có thể yêu cầu diễn giải số liệu của một nhóm hoặc phân tích số liệu của các nhóm nhỏ hơn.
+Nhìn chung, trả lời đúng một câu hỏi PubMedQA đòi hỏi phân tích bằng chứng, so sánh kết quả giữa các nhóm và diễn giải thông tin định lượng trong bản tóm tắt khoa học.
 
-Đáng chú ý, có tới 96,5\% câu hỏi trong mẫu khảo sát yêu cầu suy luận trên thông tin định lượng. Điều này phản ánh đặc trưng của các nghiên cứu y sinh, trong đó câu trả lời thường phụ thuộc vào việc phân tích số liệu và kết quả thực nghiệm được trình bày trong bản tóm tắt.
+\subsection{Hiệu năng của con người và mô hình}
+\label{subsec:ch1_pubmedqa_results}
 
-Bên cạnh đó, nhóm tác giả cũng xem xét cách thông tin định lượng được thể hiện trong phần ngữ cảnh. Kết quả cho thấy 75,5\% ngữ cảnh có phần diễn giải bằng văn bản cho các số liệu, trong khi 21,0\% chỉ cung cấp số liệu mà không có phần diễn giải bằng ngôn ngữ tự nhiên. Điều này cho thấy hệ thống cần có khả năng hiểu và diễn giải trực tiếp các thông tin định lượng, thay vì chỉ dựa vào những câu mô tả kết quả có sẵn trong văn bản.
+Hiệu năng của con người được đo ngay trong quá trình gán nhãn: nhãn của người thứ nhất và người thứ hai lần lượt được so với nhãn chuẩn (đã thống nhất) để tính hiệu năng trong thiết lập \textit{reasoning-free} và \textit{reasoning-required}, trên tập kiểm tra $500$ câu của PQA-L. Do hạn chế nguồn lực, Jin và cộng sự chỉ đo hiệu năng của \emph{một người gán nhãn} và coi kết quả là cận dưới của năng lực con người~\cite{Jin2019}. Trong thiết lập \textit{reasoning-free}, người gán nhãn đạt $90{,}40\%$ Accuracy và $84{,}18\%$ Macro-F1; trong thiết lập \textit{reasoning-required}, con số giảm còn $78{,}00\%$ Accuracy và $72{,}19\%$ Macro-F1.
 
-Nhìn chung, PubMedQA tập trung vào các câu hỏi nghiên cứu y sinh có tính suy luận, trong đó việc đưa ra câu trả lời đòi hỏi phân tích bằng chứng, so sánh kết quả giữa các nhóm và diễn giải các thông tin định lượng trong bản tóm tắt khoa học.
+Về phía mô hình, cấu hình tốt nhất trong bài gốc là BioBERT được tinh chỉnh nhiều giai đoạn (\textit{multi-phase fine-tuning}: lần lượt trên PQA-A, trên PQA-U đã được gán nhãn giả và cuối cùng trên PQA-L), kết hợp giám sát bổ sung bằng cách dự đoán thống kê túi từ (\textit{bag-of-words}) của câu trả lời dài. Cấu hình này đạt $68{,}08\%$ Accuracy và $52{,}72\%$ Macro-F1 trên tập kiểm tra. Để đặt kết quả này trong tương quan với một mốc đơn giản, mô hình dự đoán theo đa số (\textit{majority baseline}), luôn chọn nhãn phổ biến nhất (\textit{yes}) mà không cần đọc bản tóm tắt, đạt $55{,}20\%$ Accuracy và chỉ $23{,}71\%$ Macro-F1. Bảng~\ref{tab:ch1_pubmedqa_performance} tổng hợp các kết quả này.
 
-\subsection{Kết quả đánh giá hiệu năng con người và mô hình}
-
-Trong nghiên cứu gốc, nhóm tác giả sử dụng Accuracy và Macro-F1 làm các độ đo chính để đánh giá hiệu năng trên tập kiểm tra PQA-L. Kết quả cho thấy hiệu năng của con người vẫn cao hơn mô hình tốt nhất được đề xuất trong nghiên cứu.
-
-Cụ thể, trong thiết lập reasoning-required, hiệu năng của một người gán nhãn đạt 78,0\% Accuracy. Trong khi đó, mô hình tốt nhất của nhóm tác giả là BioBERT được tinh chỉnh theo nhiều giai đoạn (multi-phase fine-tuning), kết hợp với cơ chế giám sát bổ sung từ câu trả lời dài (long answer) thông qua thống kê Bag-of-Words, đạt 68,08\% Accuracy và 52,72\% Macro-F1 trên tập kiểm tra PQA-L.
-
-Để đặt kết quả này trong tương quan với một mốc tham chiếu đơn giản, phương pháp majority baseline đạt 55,20\% Accuracy và 23,71\% Macro-F1 trong cùng thiết lập reasoning-required. Majority baseline dự đoán nhãn xuất hiện nhiều nhất trong tập dữ liệu, do đó không cần thực hiện suy luận trên nội dung của bản tóm tắt.
-
-\begin{table}[H]
-\centering
-\caption{So sánh hiệu năng con người và các phương pháp trên tập kiểm tra PQA-L}
-\label{tab:pubmedqa-performance}
-\begin{tabular}{|l|c|c|}
-\hline
-\textbf{Phương pháp} & \textbf{Accuracy (\%)} & \textbf{Macro-F1 (\%)} \\
-\hline
-Majority baseline & 55,20 & 23,71 \\
-\hline
-BioBERT (multi-phase fine-tuning, có giám sát bổ sung) & 68,08 & 52,72 \\
-\hline
-Human (single annotator) & 78,00 & 72,19 \\
-\hline
-\end{tabular}
+\begin{table}[!htb]
+	\centering
+	\caption{Hiệu năng của con người và mô hình trên $500$ câu kiểm tra của PQA-L (Jin và cộng sự, 2019~\cite{Jin2019}, Bảng 4 và Bảng 5).}
+	\label{tab:ch1_pubmedqa_performance}
+	\small
+	\renewcommand{\arraystretch}{1.15}
+	\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X c c}
+		\toprule
+		\textbf{Phương pháp} & \textbf{Accuracy (\%)} & \textbf{Macro-F1 (\%)} \\
+		\midrule
+		Dự đoán theo đa số (\textit{majority baseline}) & $55{,}20$ & $23{,}71$ \\
+		BioBERT (tinh chỉnh nhiều giai đoạn, có giám sát bổ sung) & $68{,}08$ & $52{,}72$ \\
+		Một người gán nhãn, \textit{reasoning-required} & $78{,}00$ & $72{,}19$ \\
+		\midrule
+		\textit{Tham khảo:} một người gán nhãn, \textit{reasoning-free} (được xem kết luận) & $90{,}40$ & $84{,}18$ \\
+		\bottomrule
+	\end{tabularx}
 \end{table}
 
-Kết quả cho thấy mô hình BioBERT tốt nhất vượt qua majority baseline, nhưng vẫn thấp hơn hiệu năng của một người gán nhãn. Cụ thể, khoảng cách giữa mô hình tốt nhất và con người là 9,92 điểm phần trăm về Accuracy. Điều này cho thấy việc trả lời các câu hỏi trong PubMedQA vẫn là một nhiệm vụ khó đối với mô hình, đặc biệt khi câu hỏi yêu cầu suy luận từ bằng chứng và thông tin định lượng trong các nghiên cứu y sinh.
+Mô hình BioBERT tốt nhất vượt xa \textit{majority baseline} nhưng vẫn kém người gán nhãn trong thiết lập \textit{reasoning-required} $9{,}92$ điểm phần trăm Accuracy. Khoảng cách này cho thấy PubMedQA là một bài toán khó đối với mô hình tại thời điểm công bố, đặc biệt khi câu hỏi đòi hỏi suy luận trên bằng chứng định lượng.
 
-Như vậy, PubMedQA cung cấp một bộ dữ liệu có cấu trúc rõ ràng với ba tập PQA-L, PQA-U và PQA-A, đồng thời đặt ra yêu cầu suy luận cao thông qua các câu hỏi nghiên cứu y sinh. Kết quả đánh giá trong nghiên cứu gốc cũng cho thấy vẫn còn khoảng cách đáng kể giữa hiệu năng của mô hình và con người, qua đó thể hiện mức độ thách thức của bài toán này.
+\textbf{Lưu ý khi dùng mốc con người.} Mốc $78{,}0\%$ thường được các bài báo sau gọi là ``hiệu năng con người'' trên PubMedQA. Cần nhớ rằng đây là Accuracy của \emph{một} người gán nhãn (ứng viên M.D.) trong thiết lập \textit{reasoning-required}, chỉ đọc câu hỏi và bản tóm tắt đã bỏ kết luận, không tra cứu thêm; nó không đại diện cho năng lực của bác sĩ lâm sàng hay của một nhóm chuyên gia. Ngoài ra, do PQA-L mất cân bằng nhãn, Accuracy cần được đọc cùng Macro-F1. Chương 6 dùng lại các điểm này khi đánh giá những tuyên bố ``ngang'' hoặc ``vượt'' mức con người.
 
+% ==============================================================================
+\section{Ca lâm sàng minh họa xuyên suốt}
+\label{sec:ch1_case}
 
+Để các phương pháp ở Chương 4 và Chương 5 được minh họa trên cùng một tình huống, nhóm chọn một ca lâm sàng dùng chung cho cả hai chương.
 
+\begin{center}
+	\fbox{\parbox{0.93\linewidth}{
+		\textbf{Tình huống (minh họa do nhóm xây dựng).} Một người bệnh mắc đồng thời bệnh phổi tắc nghẽn mạn tính (COPD) và suy tim. Câu hỏi đặt ra cho hệ thống RAG:
 
+		\smallskip
+		\textit{``Ở bệnh nhân mắc đồng thời bệnh phổi tắc nghẽn mạn tính (COPD) và suy tim, làm thế nào để cải thiện chức năng phổi?''}
+
+		\smallskip
+		\textbf{Điểm mấu chốt} mà một câu trả lời tốt phải giải quyết: có nên dùng thuốc chẹn beta (\textit{beta-blocker}) chọn lọc tim cho người bệnh này hay không, và vì sao.
+	}}
+\end{center}
+
+\textbf{Tính chất của ca minh họa.} Đây không phải một bệnh nhân thật và không chứa dữ liệu cá nhân nào. Câu hỏi được nhóm lấy từ ví dụ minh họa trong bài báo MedGraphRAG (Wu và cộng sự, 2025~\cite{Wu2025}, Hình 2) để có thể đối chiếu với kết quả gốc ở Chương 5. Nội dung trong báo cáo chỉ nhằm giải thích cơ chế hoạt động của các hệ thống RAG, \emph{không phải lời khuyên y khoa} và không thay thế chẩn đoán hay chỉ định của bác sĩ.
+
+\textbf{Bối cảnh y khoa (ở mức khái quát).} Với COPD, thuốc giãn phế quản là nhóm thuốc điều trị chính, trong đó có các thuốc chủ vận thụ thể $\beta_2$ giúp giãn cơ trơn phế quản. Với suy tim, thuốc chẹn beta là một nhóm thuốc thường được sử dụng. Xung đột nằm ở các thụ thể: thụ thể $\beta_1$ tập trung chủ yếu ở tim, còn thụ thể $\beta_2$ có nhiều ở cơ trơn phế quản. Thuốc chẹn beta không chọn lọc ức chế cả $\beta_1$ lẫn $\beta_2$, nên có thể gây co thắt phế quản ở người có bệnh phổi tắc nghẽn; thuốc chẹn beta chọn lọc tim (ví dụ bisoprolol hoặc metoprolol, hai thuốc được nêu trong câu trả lời mẫu của MedGraphRAG) tác động ưu tiên lên $\beta_1$. Tính chọn lọc này chỉ là tương đối, nên việc dùng thuốc cho từng người bệnh vẫn phải do bác sĩ quyết định. Theo chiều ngược lại, Wu và cộng sự~\cite{Wu2025} lưu ý rằng một số thuốc giãn phế quản có thể làm nặng thêm triệu chứng suy tim.
+
+\textbf{Vì sao đây là phép thử tốt cho RAG.} Nhóm chọn ca này vì nó chạm vào cả bốn yêu cầu đã nêu ở cuối Mục~\ref{sec:ch1_llm_limits}:
+
+\begin{enumerate}[1.]
+	\item \textbf{Bằng chứng nằm ở giao của hai bệnh.} Câu trả lời đúng phải nối hai chuỗi tri thức: COPD $\rightarrow$ phế quản $\rightarrow$ thụ thể $\beta_2$, và suy tim $\rightarrow$ thuốc chẹn beta $\rightarrow$ thụ thể $\beta_1$. Tài liệu chỉ nói về một bệnh là không đủ, và truy xuất thuần theo độ tương đồng dễ trả về các tài liệu chung chung về COPD. Đây chính là lỗi của GraphRAG trong ví dụ gốc của Wu và cộng sự: câu trả lời chỉ nêu thuốc giãn phế quản, liệu pháp oxy và phục hồi chức năng hô hấp, bỏ qua tương tác với suy tim.
+	\item \textbf{Nguy cơ nhầm lẫn chống chỉ định.} Các thuật ngữ gần nhau về mặt chữ nhưng trái ngược về dược lý: ``chẹn beta'' (\textit{beta-blocker}) và ``chủ vận beta'' (\textit{beta-agonist}); chẹn beta ``chọn lọc'' và ``không chọn lọc''. Một bộ truy xuất dựa trên từ khóa, hay một LLM khái quát hóa quá mức, có thể gộp các khái niệm này và đi đến kết luận sai theo một trong hai hướng: coi mọi thuốc chẹn beta đều chống chỉ định ở người bệnh COPD, hoặc coi mọi thuốc chẹn beta đều an toàn. Ngược lại, cùng một khái niệm lại có nhiều tên gọi (\textit{cardioselective beta-blocker}, thuốc chẹn $\beta_1$ chọn lọc, đề mục MeSH \textit{Adrenergic beta-1 Receptor Antagonists}), đúng như khoảng cách từ vựng -- ngữ nghĩa ở Mục~\ref{sec:ch1_llm_limits}.
+	\item \textbf{Cần trích dẫn kiểm chứng được.} Một khẳng định như ``chẹn beta chọn lọc tim dùng được ở người bệnh COPD'' chỉ có giá trị khi người dùng lâm sàng kiểm tra được nguồn. Trong câu trả lời mẫu của MedGraphRAG, khẳng định này được gắn với một tổng quan Cochrane (Salpeter và cộng sự, 2005) và một phân tích gộp (Du và cộng sự, 2016), theo Hình 2 của Wu và cộng sự~\cite{Wu2025}.
+	\item \textbf{Bằng chứng được tích lũy theo thời gian.} Hai tài liệu trên được công bố cách nhau hơn mười năm, cho thấy câu trả lời phụ thuộc vào việc hệ thống tiếp cận được bằng chứng nào và cập nhật đến đâu, đúng vấn đề kiến thức tĩnh đã nêu ở đầu chương.
+\end{enumerate}
+
+\textbf{Cách các chương sau sử dụng ca này.}
+
+\begin{itemize}
+	\item \textbf{Chương 4 (BiomedRAG và KG-RAG).} Cả hai bài gốc đều không chạy ca này, nên phần minh họa là của nhóm. Với KG-RAG, ca này dùng để minh họa cách hệ thống nhận diện thực thể bệnh trong câu hỏi (COPD, suy tim), tìm các nút tương ứng trong đồ thị SPOKE và trích ngữ cảnh theo câu lệnh, từ đó xem ngữ cảnh lấy từ đồ thị có đủ để phân biệt thuốc chẹn beta chọn lọc và không chọn lọc hay không. Với BiomedRAG, ca này chủ yếu cho thấy phạm vi áp dụng: phương pháp được thiết kế và đánh giá cho các tác vụ trích xuất thông tin, phân loại văn bản và dự đoán liên kết, không phải hỏi đáp lâm sàng mở.
+	\item \textbf{Chương 5 (MedGraphRAG và PubMed Reasoner).} Với MedGraphRAG, ví dụ này có sẵn trong bài gốc, nên Chương 5 trình bày lại đối chiếu giữa GraphRAG và MedGraphRAG, trong đó liên kết \textit{is reference of} nối \textit{Heart Failure} với \textit{Cardioselective Beta-Blockers} và thụ thể $\beta_1$. Bài PubMed Reasoner không chạy ca này; nhóm dùng nó để minh họa cách tác tử tự phê bình và tinh chỉnh truy vấn MeSH (chẳng hạn thay đề mục chẹn beta chung bằng đề mục chẹn $\beta_1$) rồi truy xuất phản tư theo lô.
+\end{itemize}
+
+Như vậy, ca minh họa giúp so sánh \emph{định tính} cách bốn phương pháp tiếp cận cùng một câu hỏi; nó không phải phép đo hiệu năng và không được dùng để xếp hạng các phương pháp.
