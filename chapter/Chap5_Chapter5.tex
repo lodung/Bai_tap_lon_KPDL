@@ -3,15 +3,16 @@
 
 \setcounter{chapter}{4}
 \chapter[{CÁC HƯỚNG MỚI NỔI: TRI THỨC NHIỀU TẦNG VÀ SUY LUẬN ĐỘNG}]{Các hướng mới nổi: Tri thức nhiều tầng và suy luận động}
+\label{chap:ch5}
 
-Chương này phân tích hai hướng tiếp cận tiên phong trong RAG y sinh: đồ thị tri thức nhiều tầng có truy vết nguồn (\textit{MedGraphRAG}) và tác tử suy luận động trực tuyến (\textit{PubMed Reasoner}), sau đó đối chiếu hai triết lý thiết kế này ở phần tiểu kết.
+Chương này phân tích hai hướng tiếp cận mới nổi trong RAG y sinh: đồ thị tri thức nhiều tầng có truy vết nguồn (\textit{MedGraphRAG}) và tác tử suy luận động trực tuyến (\textit{PubMed Reasoner}), sau đó đối chiếu hai triết lý thiết kế này ở phần tiểu kết.
 
 \vspace{0.3cm}
 
 \section{MedGraphRAG: Đồ thị ba tầng có truy vết nguồn và U-Retrieval}
-\label{sec:medgraphrag}
+\label{sec:ch5_medgraphrag}
 
-\subsection{Đặt vấn đề và cầu nối với KG-RAG (Chương 4)}
+\subsection{Đặt vấn đề và cầu nối với KG-RAG}
 \label{subsec:medgraphrag_problem}
 
 Sự phát triển nhanh chóng của các mô hình ngôn ngữ lớn (LLM) như GPT-4 hay LLaMA đã mở ra nhiều triển vọng cho hỗ trợ quyết định lâm sàng. Tuy nhiên, theo Wu và cộng sự (2025)~\cite{Wu2025}, khi triển khai vào lĩnh vực y khoa, LLM vẫn đối mặt với hai nút thắt cốt lõi:
@@ -25,7 +26,7 @@ Sự phát triển nhanh chóng của các mô hình ngôn ngữ lớn (LLM) nh�
 
 Các hệ thống RAG chuẩn (truy xuất đoạn văn bản rời rạc dựa trên độ tương đồng vector) gặp khó khăn khi cần tổng hợp thông tin đa tài liệu và suy luận toàn cục. Microsoft GraphRAG đã cải thiện khả năng suy luận phức tạp bằng cách dựng đồ thị tri thức từ văn bản thô và tóm tắt theo cụm cộng đồng đồ thị (\textit{community}). Tuy nhiên, GraphRAG phổ thông bộc lộ hai điểm yếu lớn trong y khoa: (i) quá trình gom cụm phân cấp trên đồ thị rất tốn kém do được thiết kế cho mục đích tổng quát, chưa tối ưu cho văn bản y tế; (ii) thiết kế đồ thị phẳng không có cơ chế xác thực nguồn gốc và giải thích thuật ngữ chuyên ngành.
 
-So với \textit{KG-RAG} đã phân tích ở Chương 4 (Soman và cộng sự, 2024)~\cite{Soman2024} --- phương pháp giải quyết tốt bài toán tối ưu token bằng cách trích xuất ngữ cảnh chọn lọc theo câu hỏi (\textit{prompt-aware context}) từ đồ thị tri thức y sinh SPOKE --- hệ thống đồ thị tĩnh này vẫn bị ràng buộc bởi ba giới hạn: (1) phụ thuộc vào một đồ thị dựng sẵn (SPOKE), khó cập nhật tri thức mới; (2) chủ yếu xử lý tốt các truy vấn xoay quanh thực thể bệnh (\textit{disease-centric}) đã được nhúng chỉ mục; và (3) không có cơ chế tích hợp trực tiếp dữ liệu riêng tư cập nhật thường xuyên của bệnh nhân như hồ sơ bệnh án điện tử (EHR). \textbf{MedGraphRAG} khắc phục trực tiếp khoảng trống này bằng cách \emph{tự động xây dựng đồ thị phân tầng động} từ chính tài liệu người dùng, neo kết nối xuống kho y văn uy tín và từ điển chuẩn hóa UMLS để vừa tích hợp được dữ liệu nội bộ, vừa đảm bảo mọi suy luận đều có trích dẫn nguồn gốc.
+So với \textit{KG-RAG} đã phân tích ở Mục~\ref{sec:ch4_kgrag} (Soman và cộng sự, 2024)~\cite{Soman2024} --- phương pháp giải quyết tốt bài toán tối ưu token bằng cách trích xuất ngữ cảnh chọn lọc theo câu hỏi (\textit{prompt-aware context}) từ đồ thị tri thức y sinh SPOKE --- hệ thống đồ thị tĩnh này vẫn bị ràng buộc bởi ba giới hạn: (1) phụ thuộc vào một đồ thị dựng sẵn (SPOKE), khó cập nhật tri thức mới; (2) chủ yếu xử lý tốt các truy vấn xoay quanh thực thể bệnh (\textit{disease-centric}) đã được nhúng chỉ mục; và (3) không có cơ chế tích hợp trực tiếp dữ liệu riêng tư cập nhật thường xuyên của bệnh nhân như hồ sơ bệnh án điện tử (EHR). \textbf{MedGraphRAG} khắc phục trực tiếp khoảng trống này bằng cách \emph{tự động xây dựng đồ thị phân tầng động} từ chính tài liệu người dùng, neo kết nối xuống kho y văn uy tín và từ điển chuẩn hóa UMLS để vừa tích hợp được dữ liệu nội bộ, vừa đảm bảo mọi suy luận đều có trích dẫn nguồn gốc.
 
 \subsection{Ý tưởng cốt lõi và kiến trúc tổng thể}
 \label{subsec:medgraphrag_idea}
@@ -90,21 +91,21 @@ Như thể hiện ở Hình~\ref{fig:medgraphrag_workflow}, nửa trên minh h�
 \begin{itemize}
 	\item \textit{Dữ liệu RAG (Tầng 1)}: Bộ hồ sơ bệnh án điện tử \textbf{MIMIC-IV} (Johnson và cộng sự, 2023 --- theo trích dẫn trong Wu và cộng sự, 2025~\cite{Wu2025}).
 	\item \textit{Kho tham chiếu RepoGraph (Tầng 2 \& 3)}: Kho \textbf{MedC-K} (4,8 triệu bài báo y sinh + 30.000 sách giáo khoa) cùng các bài báo bằng chứng từ FakeHealth/PubHealth ở Tầng 2, và đồ thị thuật ngữ \textbf{UMLS} ở Tầng 3.
-	\item \textit{Tập kiểm thử}: 9 bộ trắc nghiệm y khoa trong \textit{MultiMedQA} (MedQA, MedMCQA, PubMedQA, và 6 chủ đề y sinh thuộc MMLU), 2 bộ kiểm chứng tin y tế (\textit{FakeHealth}, \textit{PubHealth}), và 1 tập tự thu thập gồm 50 câu hỏi lâm sàng thực tế về công bằng y tế (\textit{DiverseHealth}). Hệ thống được đánh giá theo thiết lập \textit{zero-shot} trên tập test (không tinh chỉnh và không đưa dữ liệu train vào kho RAG), kết hợp kỹ thuật \textit{5-shot response ensemble} (tổ hợp biểu quyết từ 5 lần sinh phản hồi).
+	\item \textit{Tập kiểm thử}: 9 bộ trắc nghiệm y khoa trong \textit{MultiMedQA} (MedQA, MedMCQA, PubMedQA, và 6 chủ đề y sinh thuộc MMLU), 2 bộ kiểm chứng tin y tế (\textit{FakeHealth}, \textit{PubHealth}), và 1 tập tự thu thập gồm 50 câu hỏi lâm sàng thực tế về công bằng y tế (\textit{DiverseHealth}). Hệ thống được đánh giá theo thiết lập \textit{zero-shot} trên tập test (không tinh chỉnh và không đưa dữ liệu train vào kho RAG), và các mô hình được so sánh bằng \textit{5-shot response ensemble} (Li và cộng sự, 2024 --- theo trích dẫn trong Wu và cộng sự, 2025~\cite{Wu2025}); bài báo không mô tả thêm cách tổ hợp các phản hồi.
 	\item \textit{Mô hình nền và cấu hình}: 6 mô hình sinh $\mathcal{L}^R$ gồm Llama2 (13B, 70B), Llama3 (8B, 70B), \texttt{gemini-1.0-pro}, và \texttt{gpt-4-0613}; $\mathcal{L}^G = \text{Llama3-70B}$; hàm nhúng \texttt{text-embedding-3-large}; ngưỡng $\delta = 0{,}5$; $N_u = 60$, $k_u = 16$-hop; độ sâu U-Retrieval 4 tầng (GPT-4) và 5 tầng (các mô hình khác).
 \end{itemize}
 \vspace{0.2cm}
 
 \subsubsection{Kết quả định lượng và đánh giá bởi con người}
 
-Bảng~\ref{tab:medgraphrag_main} tổng hợp kết quả tiêu biểu từ Bảng 1 của bài báo gốc trên các benchmark trọng tâm. MedGraphRAG vượt trội nhất quán so với không RAG, RAG chuẩn và GraphRAG trên cả 6 mô hình nền; đặc biệt giúp mô hình nhỏ như \texttt{Llama3-8B} tăng vọt từ $51{,}1\%$ lên $79{,}9\%$ trên FakeHealth và từ $59{,}8\%$ lên $74{,}2\%$ trên MedQA. Khi kết hợp với GPT-4, MedGraphRAG đạt $91{,}3\%$ trên MedQA, vượt qua các mô hình tinh chỉnh chuyên sâu như Med-PaLM 2 ($86{,}5\%$), Medprompt ($90{,}2\%$) và Med-Gemini ($91{,}1\%$) (xem Hình~\ref{fig:medgraphrag_sota}).
+Bảng~\ref{tab:medgraphrag_main} tổng hợp kết quả tiêu biểu từ Bảng 1 của bài báo gốc trên các benchmark trọng tâm. Trên 6 mô hình nền và 11 bộ dữ liệu của Bảng 1, MedGraphRAG cho kết quả cao hơn cả ba phương án không RAG, RAG chuẩn và GraphRAG ở gần như mọi ô; ngoại lệ duy nhất là Gemini-pro trên PubMedQA, nơi RAG chuẩn đạt $76{,}9\%$, nhỉnh hơn MedGraphRAG ($76{,}2\%$). Mức tăng đặc biệt rõ ở mô hình nhỏ: \texttt{Llama3-8B} tăng từ $51{,}1\%$ lên $79{,}9\%$ trên FakeHealth và từ $59{,}8\%$ lên $74{,}2\%$ trên MedQA. Khi kết hợp với GPT-4, MedGraphRAG đạt $91{,}3\%$ trên MedQA, cao hơn hai mô hình được tinh chỉnh chuyên sâu là Med-PaLM 2 ($86{,}5\%$) và Med-Gemini ($91{,}1\%$), và cao hơn Medprompt ($90{,}2\%$) --- một cách dùng GPT-4 không tinh chỉnh nhưng đưa các ví dụ huấn luyện tương tự vào prompt (Hình~\ref{fig:medgraphrag_sota}; Phụ lục B.1 của bài gốc). Bảng~\ref{tab:medgraphrag_main} cũng cho thấy MedGraphRAG trên mô hình mở Llama3-70B đạt $83{,}8\%$ trên PubMedQA, cao hơn chính cấu hình GPT-4 ($83{,}3\%$).
 
 \begin{table}[!htb]
 	\centering
 	\caption{Độ chính xác (\%) rút gọn từ Bảng 1 của Wu và cộng sự (2025)~\cite{Wu2025} trên hai nhóm tác vụ: kiểm chứng thông tin (FakeHealth, PubHealth) và hỏi đáp y khoa (MedQA, MedMCQA, PubMedQA, MMLU-Clinic).}
 	\label{tab:medgraphrag_main}
 	\small
-	\begin{tabularx}{\textwidth}{l l *{6}{C{1.15cm}}}
+	\begin{tabularx}{\textwidth}{l l *{6}{C{1.3cm}}}
 		\toprule
 		\textbf{Mô hình} & \textbf{Phương pháp} & \textbf{Fake Health} & \textbf{Pub Health} & \textbf{Med QA} & \textbf{Med MCQA} & \textbf{Pub MedQA} & \textbf{MMLU Clinic} \\
 		\midrule
@@ -132,11 +133,11 @@ Bảng~\ref{tab:medgraphrag_main} tổng hợp kết quả tiêu biểu từ B�
 \end{figure}
 \FloatBarrier
 
-Đối với tác vụ sinh câu trả lời dài có trích dẫn, nhóm người đánh giá (gồm 7 bác sĩ lâm sàng và 5 người dùng phổ thông) chấm điểm qua khảo sát 5 mức (120 câu MultiMedQA và 50 câu DiverseHealth; kết quả được bài gốc báo cáo quy đổi sang thang 100 ở Bảng 2). Bảng~\ref{tab:medgraphrag_human} cho thấy MedGraphRAG dẫn đầu toàn diện, đặc biệt ở độ chính xác trích dẫn (CP: $92$), độ phủ trích dẫn (CR: $86$) và tính dễ hiểu (Und.: $95$) trên MultiMedQA.
+Đối với tác vụ sinh câu trả lời dài có trích dẫn, nhóm người đánh giá (gồm 7 bác sĩ lâm sàng và 5 người dùng phổ thông) chấm từng câu trả lời qua một khảo sát 5 mức trên năm tiêu chí (theo mục Hạn chế của bài, mẫu gồm 120 câu MultiMedQA và 50 câu DiverseHealth). Bảng 2 của bài gốc chỉ ghi điểm dạng số từ 71 đến 97 mà không nói rõ cách quy đổi từ thang 5 mức, và chú thích bảng lại ghi ``MedQA and DiverseHealth samples'' trong khi các dòng bảng ghi MultiMedQA; nhóm giữ nguyên các con số như bài gốc. Bảng~\ref{tab:medgraphrag_human} cho thấy MedGraphRAG dẫn đầu ở mọi tiêu chí (riêng mức độ phù hợp trên DiverseHealth đồng hạng với MIRAGE, cùng $97$), đặc biệt ở độ chính xác trích dẫn (CP: $92$), độ phủ trích dẫn (CR: $86$) và tính dễ hiểu (Und.: $95$) trên MultiMedQA.
 
 \begin{table}[!htb]
 	\centering
-	\caption{Kết quả đánh giá của con người (quy đổi thang 100, rút từ Bảng 2 của Wu và cộng sự, 2025~\cite{Wu2025}): Mức độ phù hợp (Pert.), Tính đúng đắn (Cor.), Độ chính xác trích dẫn (CP), Độ phủ trích dẫn (CR) và Độ dễ hiểu (Und.).}
+	\caption{Kết quả đánh giá của con người (giữ nguyên số liệu Bảng 2 của Wu và cộng sự, 2025~\cite{Wu2025}; cao hơn là tốt hơn): Mức độ phù hợp (Pert.), Tính đúng đắn (Cor.), Độ chính xác trích dẫn (CP), Độ phủ trích dẫn (CR) và Độ dễ hiểu (Und.).}
 	\label{tab:medgraphrag_human}
 	\small
 	\begin{tabular}{l l ccccc}
@@ -162,7 +163,7 @@ Bảng~\ref{tab:medgraphrag_main} tổng hợp kết quả tiêu biểu từ B�
 \subsection{Thực nghiệm khảo sát thành phần (Ablation Study) và độ nhạy siêu tham số}
 \label{subsec:medgraphrag_ablation}
 
-Bảng~\ref{tab:medgraphrag_ablation} (rút từ Bảng 3 của bài báo gốc) tách bạch đóng góp của từng thành phần từ nền tảng GraphRAG. Việc thay thế cách dựng đồ thị phẳng bằng \textit{Triple Graph Construction} mang lại bước nhảy lớn nhất (PubMedQA tăng $+3{,}9$ điểm phần trăm từ $77{,}9\%$ lên $81{,}8\%$; MedMCQA tăng $+3{,}7\%$). Bổ sung \textit{U-Retrieval} tiếp tục đẩy PubMedQA lên $83{,}3\%$ và MedQA lên $91{,}3\%$.
+Bảng~\ref{tab:medgraphrag_ablation} (rút từ Bảng 3 của bài báo gốc) tách bạch đóng góp của từng thành phần từ nền tảng GraphRAG. Việc thay thế cách dựng đồ thị phẳng bằng \textit{Triple Graph Construction} mang lại bước nhảy lớn nhất (PubMedQA tăng $3{,}9$ điểm phần trăm, từ $77{,}9\%$ lên $81{,}8\%$; MedMCQA tăng $3{,}7$ điểm phần trăm; MedQA tăng $2{,}2$ điểm phần trăm). Bổ sung \textit{U-Retrieval} tiếp tục đẩy PubMedQA lên $83{,}3\%$, MedMCQA lên $81{,}5\%$ và MedQA lên $91{,}3\%$. Một điểm không nhất quán nhỏ trong bài gốc: con số $83{,}3\%$ trên PubMedQA (Bảng 1, Bảng 3 và Hình 6b) khác với $83{,}8\%$ ở dòng ``Ours'' của Bảng 4 (phụ lục), trong khi tám ô còn lại của dòng này trùng khớp với cấu hình GPT-4 ở Bảng 1.
 
 \begin{table}[!htb]
 	\centering
@@ -181,7 +182,7 @@ Bảng~\ref{tab:medgraphrag_ablation} (rút từ Bảng 3 của bài báo gốc)
 \end{table}
 \FloatBarrier
 
-Bên cạnh đó, Hình~\ref{fig:medgraphrag_repo} chứng minh vai trò cộng hưởng giữa dữ liệu và cấu trúc truy xuất: khi bổ sung tuần tự Tầng 2 (Med Paper) và Tầng 3 (Med Dictionary), RAG chuẩn và GraphRAG gần như đi ngang (tăng dưới $2\%$), trong khi MedGraphRAG bứt phá mạnh mẽ nhờ cơ chế liên kết phân tầng. Hình~\ref{fig:medgraphrag_sensitivity} cho thấy đánh đổi tham số: lấy quá nhiều thực thể (120 thực thể vượt quá 8-hop) hoặc đi quá sâu lên tầng tóm tắt cao (trên 4--5 tầng) đều làm giảm độ chính xác do nhiễu ngữ cảnh dài, đồng thời đẩy thời gian phản hồi của GPT-4 lên khoảng $70$ giây ở tầng 4 và trên $80$ giây ở tầng 8--9.
+Bên cạnh đó, Hình~\ref{fig:medgraphrag_repo} (Mục 3.4.2 của bài gốc) cho thấy dữ liệu và phương pháp truy xuất phải đi cùng nhau. Với RAG chuẩn, dữ liệu Med-Paper chỉ cải thiện dưới $2\%$ và Med-Dictionary dưới $1\%$, tích lũy cả ba tầng cũng chỉ tăng ít. GraphRAG có cải thiện khi dùng riêng từng tầng nhưng gần như không tăng thêm khi tích lũy dần dữ liệu. Ngược lại, các tác giả báo cáo MedGraphRAG tăng hơn $6\%$ với Med-Paper và hơn $8\%$ với Med-Dictionary; trên đồ thị đường, độ chính xác PubMedQA của MedGraphRAG đi từ khoảng $77\%$ (chỉ dữ liệu Tầng 1) lên $83{,}3\%$ khi có đủ ba tầng. Hình~\ref{fig:medgraphrag_sensitivity} cho thấy đánh đổi tham số: lấy quá nhiều dữ liệu không tốt hơn. Với 120 thực thể, độ chính xác đạt đỉnh ở 8-hop rồi giảm dần khi tăng số hop (văn bản bài gốc ghi đỉnh ở ``120 thực thể với 4-hop'', không khớp với Hình 4), còn 60 thực thể với 16-hop cho kết quả tốt nhất ($91{,}3\%$). Đi quá sâu lên các tầng tóm tắt cao (quá 4 tầng với GPT-4, quá 5 tầng với Llama3-70B) cũng làm giảm độ chính xác vì tầng cao chứa ít thông tin liên quan, trong khi thời gian phản hồi của GPT-4 tăng lên khoảng $70$ giây ở tầng 4 và trên $80$ giây ở tầng 8--9.
 
 \begin{figure}[!htb]
 	\centering
@@ -210,12 +211,12 @@ Bên cạnh đó, Hình~\ref{fig:medgraphrag_repo} chứng minh vai trò cộng 
 \subsection{Minh họa trên ca lâm sàng COPD kèm suy tim}
 \label{subsec:medgraphrag_casestudy}
 
-Áp dụng đúng ca bệnh đồng mắc ở Mục 1.4 (\textit{``Ở bệnh nhân mắc đồng thời bệnh phổi tắc nghẽn mạn tính (COPD) và suy tim, làm thế nào để cải thiện chức năng phổi?''}), bài báo gốc (Hình 2 và Hình 16) cung cấp đối chiếu trực diện giữa GraphRAG và MedGraphRAG (Hình~\ref{fig:medgraphrag_casestudy}):
+Ca bệnh xuyên suốt của báo cáo (Mục~\ref{sec:ch1_case}: bệnh nhân COPD kèm suy tim, câu hỏi then chốt là có nên dùng thuốc chẹn beta chọn lọc tim hay không) trùng với ví dụ mà chính bài gốc dùng để đối chiếu GraphRAG và MedGraphRAG (Hình 2 và Hình 16 của bài, Hình~\ref{fig:medgraphrag_casestudy}). Câu hỏi trong bài được đặt rộng hơn: \textit{``Ở bệnh nhân mắc đồng thời bệnh phổi tắc nghẽn mạn tính (COPD) và suy tim, làm thế nào để cải thiện chức năng phổi?''}; điểm khác biệt giữa hai hệ thống nằm đúng ở câu hỏi then chốt về thuốc chẹn beta.
 
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
-	\item \textit{GraphRAG}: Do trộn lẫn dữ liệu và tài liệu tham chiếu trên cùng một tầng đồ thị, truy xuất theo lân cận gần nhất bị chi phối bởi các nút chung chung. Hệ thống chỉ khuyến nghị thuốc giãn phế quản (\textit{bronchodilators}), liệu pháp oxy và phục hồi chức năng phổi, bỏ sót nguy cơ một số thuốc giãn phế quản có thể làm nặng thêm triệu chứng suy tim.
-	\item \textit{MedGraphRAG}: Nhờ cạnh liên kết \textit{is reference of} nối trực tiếp từ \texttt{Heart Failure} sang thực thể \textit{Cardioselective Beta-Blockers} và các thụ thể $\beta_1, \beta_2$ ở Tầng 2 (Hình~\ref{fig:casestudy_graph}), hệ thống suy luận chính xác hướng điều trị kết hợp thuốc giãn phế quản (nhóm chủ vận $\beta_2$ tác dụng kéo dài LABAs và thuốc đối kháng muscarinic như \textit{tiotropium}) với \textbf{thuốc chẹn beta chọn lọc tim} như \textit{bisoprolol} hoặc \textit{metoprolol} --- giúp bảo vệ tim qua ức chế chọn lọc thụ thể $\beta_1$ mà tránh được nguy cơ co thắt phế quản qua thụ thể $\beta_2$ của nhóm chẹn beta không chọn lọc. Đầu ra đi kèm danh mục trích dẫn do mô hình tự truy xuất trong câu trả lời mẫu (Salpeter và cộng sự, 2005; Du và cộng sự, 2016 ở Hình~\ref{fig:casestudy_resp}) và phần giải thích thuật ngữ rõ ràng.
+	\item \textit{GraphRAG}: Do dữ liệu người dùng và tài liệu tham chiếu nằm lẫn trên cùng một tầng đồ thị nên, với cùng số lân cận gần nhất, kết quả truy xuất bị chi phối bởi các nút chung chung (\texttt{Bronchodilators}, \texttt{Oxygen Therapy}, \texttt{Pulmonary Rehabilitation}, \texttt{Respiratory Strength}). Câu trả lời chỉ khuyến nghị thuốc giãn phế quản, liệu pháp oxy và phục hồi chức năng phổi; theo các tác giả, nó bỏ qua việc một số thuốc giãn phế quản có thể làm nặng thêm triệu chứng suy tim và hoàn toàn không đề cập đến thuốc chẹn beta.
+	\item \textit{MedGraphRAG}: Trên đồ thị trừu tượng hóa (Hình~\ref{fig:casestudy_graph}), thực thể \texttt{Cardioselective Beta-Blockers} được nối với \texttt{Heart Failure} qua cạnh \textit{is reference of}; nó cũng nối với \texttt{beta-1 receptors} qua cạnh \textit{block}, và \texttt{beta-1 receptors} lại nối với \texttt{Non-selective Beta-Blockers} qua cạnh \textit{is reference of}. Phía còn lại, \texttt{Non-selective Beta-Blockers} \textit{block} \texttt{beta-2 receptors}, thụ thể này \textit{inhibit} \texttt{Bronchoconstriction}, và \texttt{Bronchoconstriction} nối tới \texttt{COPD} qua cạnh \textit{improve risk}. Theo Phụ lục B.4 của bài, chính chuỗi liên kết qua Tầng 2 này giúp hệ thống lấy được các thực thể cụ thể (thụ thể $\beta_1$, chẹn beta chọn lọc tim) mà GraphRAG bỏ lỡ. Câu trả lời đề xuất kết hợp thuốc giãn phế quản (``long-acting beta-2 agonists and muscarinic antagonists'') với \textbf{thuốc chẹn beta chọn lọc tim} như \textit{bisoprolol} hoặc \textit{metoprolol}: nhóm thuốc này chủ yếu chẹn thụ thể $\beta_1$ ở tim, nên giảm nguy cơ co thắt phế quản vốn gắn với chẹn beta không chọn lọc. Đầu ra kèm danh mục trích dẫn (Salpeter và cộng sự, 2005; Du và cộng sự, 2016, xem Hình~\ref{fig:casestudy_resp}) và phần giải thích thuật ngữ.
 \end{itemize}
 \vspace{0.2cm}
 
@@ -230,7 +231,7 @@ Bên cạnh đó, Hình~\ref{fig:medgraphrag_repo} chứng minh vai trò cộng 
 		\includegraphics[width=0.55\linewidth]{figures/fig5_5b_copd_hf_graph.png}
 		\label{fig:casestudy_graph}
 	}
-	\caption{Minh họa ca lâm sàng COPD kèm suy tim: MedGraphRAG khai thác liên kết \textit{is reference of} tới thụ thể $\beta_1$/$\beta_2$ để đề xuất thuốc chẹn beta chọn lọc tim kèm trích dẫn và giải thích thuật ngữ. (Nguồn: Wu và cộng sự, 2025~\cite{Wu2025}, nửa trái Hình 2 và Hình 16).}
+	\caption{Minh họa ca lâm sàng COPD kèm suy tim: nhờ các cạnh \textit{is reference of} nối \texttt{Heart Failure} với chẹn beta chọn lọc tim và thụ thể $\beta_1$ (Tầng 2), MedGraphRAG đề xuất thuốc chẹn beta chọn lọc tim kèm trích dẫn và giải thích thuật ngữ. (Nguồn: Wu và cộng sự, 2025~\cite{Wu2025}, Hình 2 và Hình 16).}
 	\label{fig:medgraphrag_casestudy}
 \end{figure}
 \FloatBarrier
@@ -238,20 +239,39 @@ Bên cạnh đó, Hình~\ref{fig:medgraphrag_repo} chứng minh vai trò cộng 
 \subsection{Hạn chế và định vị trên Tam giác đánh đổi (Trilemma)}
 \label{subsec:medgraphrag_trilemma}
 
-\textbf{Hạn chế chính:} (1) Chi phí tính toán để xây dựng đồ thị ba tầng ban đầu rất lớn (trích xuất thực thể, tạo mô tả ngữ cảnh và nhúng toàn bộ kho tài liệu); (2) Độ trễ suy luận cao ($\approx 70$ giây/câu với GPT-4 ở tầng 4), không phù hợp các tình huống cấp cứu thời gian thực; (3) Việc cập nhật tri thức mới vào đồ thị vẫn tốn kém nếu không có cơ chế cập nhật cục bộ theo khoảng cách ngữ nghĩa (hướng tương lai tác giả đề xuất); (4) Đánh giá con người mới dừng ở cỡ mẫu nhỏ (120 câu MultiMedQA + 50 câu DiverseHealth) và nhiều siêu tham số (buffer size, prompt dựng graph) được chọn theo kinh nghiệm.
+\textbf{Hạn chế do tác giả tự nêu:} (1) Chi phí tính toán để xây dựng đồ thị ba tầng ban đầu rất lớn (trích xuất thực thể, tạo mô tả ngữ cảnh và nhúng toàn bộ kho tài liệu); (2) Độ trễ suy luận cao, khoảng $70$ giây mỗi câu (với GPT-4 ở tầng 4), không phù hợp các tình huống cấp cứu cần phản hồi tức thì; (3) Cập nhật tri thức mới vẫn tốn kém: tầng dưới (từ điển) ít thay đổi, tầng trên (báo cáo lâm sàng) cập nhật rẻ hơn, nhưng cơ chế cập nhật cục bộ theo khoảng cách ngữ nghĩa mới chỉ là hướng đề xuất cho tương lai; (4) Đánh giá con người mới dừng ở cỡ mẫu nhỏ (120 câu MultiMedQA và 50 câu DiverseHealth), và nhiều lựa chọn thiết kế (số đoạn văn trong cửa sổ khi phân đoạn, dữ liệu RAG thay thế, prompt dựng đồ thị) được chọn theo kinh nghiệm trên dữ liệu hạn chế.
 
-\textbf{Định vị trên Tam giác Trilemma (He và cộng sự, 2025~\cite{He2025}):} MedGraphRAG nằm ở đỉnh \textbf{Chiều sâu suy luận rất cao} nhờ đồ thị ba tầng và tinh chỉnh U-Retrieval hai chiều; đánh đổi bằng \textbf{Tốc độ thấp / Độ trễ và chi phí cao}; và đạt mức \textbf{Quyền riêng tư khá tốt} về mặt kiến trúc (tách riêng Tầng 1 cho dữ liệu mật MIMIC-IV và hỗ trợ chạy mô hình mở như Llama3-70B nội bộ), dù cấu hình đạt SOTA cao nhất vẫn sử dụng API thương mại (GPT-4 và OpenAI \texttt{text-embedding-3-large}).
+\textbf{Hạn chế nhóm bổ sung:} (1) Dữ liệu RAG chỉ là MIMIC-IV, trong khi tập kiểm thử là các bộ trắc nghiệm MultiMedQA vốn không xoay quanh bệnh án; bài không phân tích câu trả lời đúng nhờ thông tin từ Tầng 1 hay từ Tầng 2--3, nên lợi ích của việc ``tích hợp dữ liệu riêng tư'' chưa được đo trực tiếp; (2) Không có khoảng tin cậy hay kiểm định thống kê cho các chênh lệch trong Bảng 1, trong khi một số chênh lệch giữa GraphRAG và MedGraphRAG ở mô hình lớn chỉ khoảng 1--3 điểm phần trăm (ví dụ GPT-4 trên MMLU Pro-Med: $94{,}8\%$ so với $95{,}8\%$; trên MedQA: $88{,}9\%$ so với $91{,}3\%$); (3) Một vài số liệu trong bài không khớp nhau (PubMedQA $83{,}3\%$ so với $83{,}8\%$ ở Bảng 4; đỉnh của 120 thực thể ở 4-hop trong văn bản so với 8-hop trên Hình 4).
+
+\textbf{Định vị trên Tam giác đánh đổi (He và cộng sự, 2025~\cite{He2025}):} MedGraphRAG nằm ở đỉnh \textbf{chiều sâu suy luận} nhờ đồ thị ba tầng và U-Retrieval hai chiều; đánh đổi bằng \textbf{tốc độ thấp, độ trễ và chi phí cao}; và đạt mức \textbf{quyền riêng tư khá tốt} xét về kiến trúc (Tầng 1 tách riêng cho dữ liệu mật, đồ thị do Llama3-70B dựng và có thể dùng Llama3-70B làm mô hình sinh). Tuy vậy, cấu hình cho kết quả cao nhất vẫn gửi dữ liệu ra API đám mây (GPT-4 làm mô hình sinh), và mọi cấu hình trong bài đều dùng hàm nhúng \texttt{text-embedding-3-large} của OpenAI. Bảng~\ref{tab:medgraphrag_trilemma} tóm tắt chấm điểm định tính của nhóm theo thang 1--5 (điểm cao là tốt), dùng chung với phần định vị bốn phương pháp ở Mục~\ref{sec:ch6_trilemma}.
+
+\begin{table}[!htb]
+	\centering
+	\caption{Vị trí của MedGraphRAG trên Tam giác đánh đổi, thang 1--5, điểm cao là tốt (đánh giá của nhóm).}
+	\label{tab:medgraphrag_trilemma}
+	\small
+	\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} c >{\raggedright\arraybackslash}X}
+		\toprule
+		\textbf{Trục} & \textbf{Điểm} & \textbf{Căn cứ} \\
+		\midrule
+		Chiều sâu suy luận & 5/5 & Đồ thị ba tầng liên kết dữ liệu người dùng với y văn và UMLS; U-Retrieval đi xuống để định vị tiểu đồ thị rồi đi ngược lên 4--5 tầng tóm tắt để tinh chỉnh câu trả lời; suy luận được qua chuỗi quan hệ nhiều bước như ở ca COPD kèm suy tim. \\
+		Độ trễ thấp và chi phí thấp & 1/5 & Khoảng $70$ giây mỗi câu với GPT-4 ở tầng 4; dựng đồ thị đòi hỏi dùng LLM trích xuất thực thể, sinh mô tả ngữ cảnh rồi nhúng cho cả kho tham chiếu (MedC-K gồm 4,8 triệu bài báo và 30.000 sách). \\
+		Quyền riêng tư và triển khai tại chỗ & 4/5 & Kiến trúc tách riêng Tầng 1 cho dữ liệu mật; dựng đồ thị bằng Llama3-70B và có thể sinh bằng Llama3-70B ($83{,}8\%$ trên PubMedQA). Chưa đạt 5 vì cấu hình tốt nhất dùng GPT-4 qua API đám mây và bài chỉ thử nghiệm hàm nhúng của OpenAI; nếu chấm theo cấu hình GPT-4, điểm này chỉ còn khoảng 2. \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+\FloatBarrier
 
 % ==============================================================================
 % MỤC 5.2: PUBMED REASONER (NGƯỜI 5)
 % ==============================================================================
 \section{PubMed Reasoner: Tác tử suy luận động với tự phê bình truy vấn trên PubMed}
-\label{sec:pubmedreasoner}
+\label{sec:ch5_pubmedreasoner}
 
-\subsection{Đặt vấn đề và cầu nối với MedGraphRAG (Mục 5.1)}
+\subsection{Đặt vấn đề và cầu nối với MedGraphRAG}
 \label{subsec:pubmedreasoner_problem}
 
-Nếu MedGraphRAG (Mục~\ref{sec:medgraphrag}) và KG-RAG (Chương 4) chọn cách \emph{kiểm soát nguồn tri thức trước khi chạy} bằng việc dựng và bảo trì một kho đồ thị riêng, thì PubMed Reasoner của Zhang và cộng sự (2026)~\cite{Zhang2026} đi theo hướng ngược lại: không xây kho tri thức nào, mà \emph{kiểm soát quy trình lúc đang chạy} bằng một tác tử (agent) khai thác trực tiếp công cụ tìm kiếm PubMed. Bài báo xuất phát từ ba điểm yếu của các hệ thống hỏi đáp y sinh hiện có:
+Nếu MedGraphRAG (Mục~\ref{sec:ch5_medgraphrag}) và KG-RAG (Mục~\ref{sec:ch4_kgrag}) chọn cách \emph{kiểm soát nguồn tri thức trước khi chạy} bằng việc dựng và bảo trì một kho đồ thị riêng, thì PubMed Reasoner của Zhang và cộng sự (2026)~\cite{Zhang2026} đi theo hướng ngược lại: không xây kho tri thức nào, mà \emph{kiểm soát quy trình lúc đang chạy} bằng một tác tử (agent) khai thác trực tiếp công cụ tìm kiếm PubMed. Bài báo xuất phát từ ba điểm yếu của các hệ thống hỏi đáp y sinh hiện có:
 
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
@@ -262,6 +282,8 @@ Nếu MedGraphRAG (Mục~\ref{sec:medgraphrag}) và KG-RAG (Chương 4) chọn c
 \vspace{0.2cm}
 
 Mục tiêu đặt ra là câu trả lời phải đúng, đồng thời mỗi khẳng định phải truy vết được về một bài báo PubMed cụ thể thông qua mã PMID.
+
+\textit{Về phiên bản tài liệu.} Bài báo có hai phiên bản: bản hội nghị ACL 2026 (11 trang, không có phụ lục)~\cite{Zhang2026} và bản arXiv v1 dài 20 trang (arXiv:2603.27335)~\cite{Zhang2026arxiv} có thêm các Phụ lục A--L (thuật toán, cấu hình, prompt, kết quả Qwen2.5, độ sâu đủ bằng chứng, phân tích lỗi). Báo cáo lấy bản ACL làm nguồn chính; nội dung chỉ có trong bản arXiv được trích dẫn riêng bằng~\cite{Zhang2026arxiv}. Bảng 1--5 và Hình 1--2 trùng nhau ở hai bản, nhưng từ Bảng 6 trở đi đánh số khác nhau: thí nghiệm cắt bỏ trích xuất phản tư là Bảng 7 ở bản ACL và Bảng 6 ở bản arXiv; thí nghiệm ngữ cảnh rút gọn là Bảng 6 ở bản ACL và Bảng 9 ở bản arXiv. Mặt khác, bản ACL bổ sung một nghiên cứu đối chiếu với đánh giá của chuyên gia mà bản arXiv không có.
 
 \subsection{Ý tưởng cốt lõi và kiến trúc tổng thể}
 \label{subsec:pubmedreasoner_idea}
@@ -280,8 +302,55 @@ Toàn bộ cơ chế dựa trên prompt và \textbf{không cần huấn luyện}
 
 \begin{figure}[!htb]
 	\centering
-	\includegraphics[width=0.96\linewidth]{figures/fig5_6_pubmed_pipeline.png}
-	\caption{Ba giai đoạn của PubMed Reasoner: (1) tìm kiếm với tự phê bình truy vấn, (2) truy xuất bài báo phản tư có dừng sớm, (3) sinh câu trả lời có căn cứ bằng chứng. (Nguồn: Zhang và cộng sự, 2026~\cite{Zhang2026}, Hình 2).}
+	\definecolor{prS1}{HTML}{257DE0}
+	\definecolor{prS2}{HTML}{00A888}
+	\definecolor{prS3}{HTML}{F47230}
+	\begin{tikzpicture}[
+		font=\scriptsize,
+		prstep/.style={draw=black!60, rounded corners=2pt, fill=white, text width=3.3cm, align=center, minimum height=1.5cm, inner sep=2.5pt},
+		prdec/.style={draw=black!70, chamfered rectangle, chamfered rectangle xsep=4pt, fill=yellow!12, text width=3.1cm, align=center, minimum height=1.5cm, inner sep=2.5pt},
+		arr/.style={-stealth, semithick},
+		lbl/.style={font=\scriptsize\itshape, inner sep=1.5pt},
+		stagebox/.style={rounded corners=5pt, inner sep=4pt},
+		prtitle/.style={font=\footnotesize\bfseries, anchor=south west, inner sep=1pt}
+		]
+		% ---------- Giai đoạn 1 (trái sang phải) ----------
+		\node[prstep] (a1) at (0,0) {Từ $Q$ (và $C$): sinh MeSH ứng viên kèm lý giải, chọn tập con, ghép Boolean thành $q_0$};
+		\node[prstep] (a2) at (3.95,0) {Gửi $q_{t-1}$ lên PubMed, chỉ lấy siêu dữ liệu $S_t$ (tiêu đề, tóm tắt)};
+		\node[prstep] (a3) at (7.9,0) {Tự phê bình từng MeSH theo \mbox{\textit{Coverage},} \mbox{\textit{Alignment},} \mbox{\textit{Redundancy}} (Có/Không, kèm lý giải)};
+		\node[prstep] (a4) at (11.85,0) {Cập nhật tập MeSH, soạn truy vấn mới theo lịch sử $H$, chuẩn hóa cú pháp thành $q_t$};
+		\draw[arr] (a1) -- (a2);
+		\draw[arr] (a2) -- (a3);
+		\draw[arr] (a3) -- (a4);
+		\draw[arr] (a4.north) -- ++(0,0.3) -| node[lbl, pos=0.25, above] {lặp đến khi hội tụ hoặc hết ngân sách} (a2.north);
+		\node[prtitle, text=prS1!70!black] (t1) at ($(a1.north west)+(-0.05,0.8)$) {Giai đoạn 1 --- Tìm kiếm với tự phê bình truy vấn};
+		% ---------- Giai đoạn 2 (phải sang trái) ----------
+		\node[prstep] (b1) at (11.85,-3.4) {Tìm PubMed với $q^{*}$; lọc thô tối đa $M_{\max}=20$ bài đầu theo tiêu đề, tóm tắt};
+		\node[prstep] (b2) at (7.9,-3.4) {Trích bằng chứng theo lô $m=5$ bài; chỉ giữ đoạn trả lời trực tiếp $Q$, kèm PMID};
+		\node[prstep] (b3) at (3.95,-3.4) {Cộng dồn vào kho bằng chứng $E^{(b)}$};
+		\node[prdec] (b4) at (0,-3.4) {Kiểm tra độ bao phủ:\\bằng chứng đã đủ chưa?};
+		\draw[arr] (a4) -- node[lbl, right] {$q^{*}$} (b1);
+		\draw[arr] (b1) -- (b2);
+		\draw[arr] (b2) -- (b3);
+		\draw[arr] (b3) -- (b4);
+		\draw[arr] (b4.north) -- ++(0,0.3) -| node[lbl, pos=0.25, above] {chưa đủ: đọc lô tiếp theo (tối đa 4 lô)} (b2.north);
+		\node[prtitle, text=prS2!70!black] (t2) at ($(b4.north west)+(-0.05,0.8)$) {Giai đoạn 2 --- Truy xuất bài báo phản tư, dừng sớm};
+		% ---------- Giai đoạn 3 (trái sang phải) ----------
+		\node[prstep] (c1) at (0,-6.5) {Nhóm bằng chứng theo bài, nén thành bản tóm tắt bằng chứng (SoE), giữ \texttt{[PMID]}};
+		\node[prstep] (c2) at (3.95,-6.5) {Sinh câu trả lời $R$ từ $Q$, $T$, $C$ và SoE};
+		\node[prstep, text width=7.25cm] (c3) at (9.875,-6.5) {Đầu ra: đáp án theo yêu cầu $T$ (ví dụ Có/Không) kèm giải thích; mỗi khẳng định gắn trích dẫn PMID};
+		\draw[arr] (b4) -- node[lbl, right] {đủ, hoặc hết lô / hết ngân sách token} (c1);
+		\draw[arr] (c1) -- (c2);
+		\draw[arr] (c2) -- (c3);
+		\node[prtitle, anchor=south east, text=prS3!70!black] (t3) at ($(c3.north east)+(0.05,0.25)$) {Giai đoạn 3 --- Sinh câu trả lời có căn cứ bằng chứng};
+		% ---------- Khung giai đoạn ----------
+		\begin{scope}[on background layer]
+			\node[stagebox, fill=prS1!7, draw=prS1!55, fit=(t1)(a1)(a2)(a3)(a4)] {};
+			\node[stagebox, fill=prS2!7, draw=prS2!55, fit=(t2)(b1)(b2)(b3)(b4)] {};
+			\node[stagebox, fill=prS3!7, draw=prS3!55, fit=(t3)(c1)(c2)(c3)] {};
+		\end{scope}
+	\end{tikzpicture}
+	\caption{Ba giai đoạn của PubMed Reasoner: (1) tìm kiếm với tự phê bình truy vấn MeSH trên siêu dữ liệu, (2) truy xuất bài báo phản tư theo lô có dừng sớm, (3) sinh câu trả lời có căn cứ bằng chứng kèm trích dẫn PMID. (Nhóm vẽ lại dựa trên Zhang và cộng sự, 2026~\cite{Zhang2026}, Hình 2 và Mục 3).}
 	\label{fig:pubmedreasoner_pipeline}
 \end{figure}
 \FloatBarrier
@@ -289,7 +358,7 @@ Toàn bộ cơ chế dựa trên prompt và \textbf{không cần huấn luyện}
 \subsection{Quy trình hoạt động chi tiết}
 \label{subsec:pubmedreasoner_pipeline}
 
-Ký hiệu: $Q$ là câu hỏi, $C$ là ngữ cảnh tùy chọn, $T$ là yêu cầu tác vụ (ví dụ trả lời có/không hoặc trắc nghiệm).
+Ký hiệu: $Q$ là câu hỏi, $C$ là ngữ cảnh tùy chọn, $T$ là yêu cầu tác vụ (ví dụ ``trả lời có/không kèm giải thích''), $B_{\text{tok}}$ là ngân sách token của bước truy xuất. Bài gốc dùng cùng chữ $T$ cho yêu cầu tác vụ, cho số vòng tinh chỉnh tối đa (Thuật toán 1) và cho ngân sách token (Thuật toán 2 trong bản arXiv~\cite{Zhang2026arxiv}); báo cáo chỉ giữ $T$ cho nghĩa thứ nhất để tránh nhầm.
 
 \subsubsection{Giai đoạn 1: Search with Self-Critic Query Refinement (Tìm kiếm với tinh chỉnh truy vấn bằng tự phê bình)}
 
@@ -301,7 +370,7 @@ Ký hiệu: $Q$ là câu hỏi, $C$ là ngữ cảnh tùy chọn, $T$ là yêu c
 		q_0 \leftarrow \mathrm{LLM}_{\text{query\_gen}}(M'_0, Q, C).
 	\end{gather}
 	\item \textbf{Tự phê bình trên siêu dữ liệu:} Ở mỗi vòng $t$, hệ thống gửi $q_{t-1}$ lên PubMed và chỉ lấy siêu dữ liệu $S_t = \{(\text{title}_i, \text{abstract}_i)\}$ để tiết kiệm token (không đọc toàn văn ở bước này). Bộ tự phê bình chấm từng thuật ngữ theo ba tín hiệu nhị phân kèm lý giải: \textit{Coverage} (khái niệm của thuật ngữ có xuất hiện trong kết quả không), \textit{Alignment} (các bài gắn với thuật ngữ có liên quan đến $Q$ không) và \textit{Redundancy} (thuật ngữ có trùng lặp với thuật ngữ khác hoặc nối AND/OR sai không).
-	\item \textbf{Cập nhật MeSH và chuẩn hóa truy vấn:} LLM cập nhật tập MeSH, soạn truy vấn mới có tham chiếu lịch sử truy vấn $H$, rồi một bộ chuẩn hóa dựa trên luật sửa cú pháp (thẻ trường \texttt{[mesh]}, dấu ngoặc, thứ tự toán tử):
+	\item \textbf{Cập nhật MeSH và chuẩn hóa truy vấn:} LLM cập nhật tập MeSH, soạn truy vấn mới có tham chiếu lịch sử truy vấn $H$, rồi một bộ chuẩn hóa dựa trên luật bảo đảm truy vấn hợp lệ về cú pháp PubMed (các prompt ở Phụ lục E bản arXiv quy định thẻ trường \texttt{[mesh]}, thẻ \texttt{[pdat]} cho khoảng thời gian và dấu ngoặc cho nhóm OR):
 	\begin{gather}
 		M_t \leftarrow \mathrm{LLM}_{\text{update}}(M'_{t-1}, Q, C, S_t, \mathrm{Cvg}_t, \mathrm{Align}_t, \mathrm{Redun}_t), \\
 		q_t \leftarrow \mathrm{QueryNormalize}\big(\mathrm{LLM}_{\text{refine}}(M_t, S_t, H, Q, C)\big).
@@ -318,7 +387,7 @@ Ký hiệu: $Q$ là câu hỏi, $C$ là ngữ cảnh tùy chọn, $T$ là yêu c
 	\begin{equation}
 		\text{is\_sufficient} \leftarrow \mathrm{LLM}_{\text{CoverageCheck}}\big(E^{(b)}, Q\big).
 	\end{equation}
-	Truy xuất dừng khi đủ, khi lợi ích biên của lô mới không đáng kể, hoặc khi vượt ngân sách token $T$.
+	Truy xuất dừng khi đủ, khi lợi ích biên của lô mới không đáng kể, hoặc khi vượt ngân sách token $B_{\text{tok}}$.
 \end{enumerate}
 
 \subsubsection{Giai đoạn 3: Evidence-Grounded Response Generation (Sinh câu trả lời có căn cứ bằng chứng)}
@@ -328,7 +397,7 @@ Bằng chứng được nhóm theo bài báo và nén thành bản tóm tắt b�
 	\mathrm{SoE} \leftarrow \mathrm{LLM}_{\text{summary}}(E, Q), \qquad
 	R \leftarrow \mathrm{LLM}_{\text{response}}(Q, T, C, \mathrm{SoE}).
 \end{equation}
-Một chi tiết đáng lưu ý: prompt trả lời câu hỏi trong bài (Phụ lục E) cho phép mô hình \emph{bổ sung bằng tri thức riêng} khi nguồn không đủ, nên câu trả lời không hoàn toàn bị ràng buộc vào bằng chứng truy xuất. Điểm này sẽ được bàn lại khi phê bình độ tin cậy bằng chứng ở Chương 6.
+Một chi tiết đáng lưu ý: prompt trả lời câu hỏi (\textit{Question Answering Prompt}, Phụ lục E bản arXiv~\cite{Zhang2026arxiv}) yêu cầu mô hình dựa chủ yếu vào nguồn được cung cấp nhưng cho phép \emph{bổ sung bằng tri thức riêng} khi nguồn không đủ, nên câu trả lời không hoàn toàn bị ràng buộc vào bằng chứng truy xuất. Điểm này được bàn lại khi phê bình độ tin cậy bằng chứng ở Chương 6.
 
 \subsection{Thiết lập và kết quả thực nghiệm}
 \label{subsec:pubmedreasoner_results}
@@ -337,21 +406,21 @@ Một chi tiết đáng lưu ý: prompt trả lời câu hỏi trong bài (Phụ
 
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
-	\item \textit{Tập kiểm thử}: \textbf{PubMedQA} (câu hỏi có/không/có thể) và \textbf{MMLU Clinical Knowledge} (MMLU-CK, trắc nghiệm; bài trích dẫn theo Wang và cộng sự, 2024, tức bản MMLU-Pro). Kích thước tập kiểm thử không được nêu rõ.
-	\item \textit{Nguồn tri thức}: Công cụ tìm kiếm PubMed trực tuyến. Với PubMedQA, truy xuất bị giới hạn trong khoảng năm xuất bản của bộ dữ liệu bằng thẻ \texttt{[pdat]}.
-	\item \textit{Mô hình nền và cấu hình}: \texttt{GPT-4o} ($t = 0$); cấu hình lai \texttt{Gemini-2.5 Pro} ($t = 0{,}8$) cho tự phê bình và trích xuất phản tư, \texttt{Gemini-2.5 Flash} ($t = 0$) cho các lời gọi cần nhanh; \texttt{Qwen2.5} 1.5B/7B/72B ($t = 0$). Lô $m = 5$; tối đa $M_{\max} = 20$ bài (4 lô); ngân sách token $T = \infty$ khi chạy benchmark.
-	\item \textit{Phương pháp cơ sở}: LLM không truy xuất (số của GPT-4o lấy từ bảng xếp hạng PubMedQA); mức người ($78{,}0\%$, bảng xếp hạng PubMedQA); RAG một truy vấn; tác tử tự phản tư (\textit{self-reflection agent}). RAG và tự phản tư dùng chung prompt và mô hình nền với PubMed Reasoner.
-	\item \textit{Độ đo}: Accuracy; chất lượng giải thích do LLM chấm (tỷ lệ thắng/hòa/thua và Likert 1--5 trên bốn trục: \textit{Reasoning Soundness}, \textit{Evidence Grounding}, \textit{Clinical Relevance}, \textit{Trustworthiness}, theo giao thức HealthBench); chi phí (token vào/ra, số lần gọi LLM, số lần gọi tìm kiếm); precision/recall của MeSH so với MeSH chuẩn của bài nguồn; tỷ lệ câu trả lời có căn cứ bằng chứng (\textit{Evidence-Grounded Response Rate} --- EGR); độ sâu đủ bằng chứng (\textit{Evidence Sufficiency Depth} --- ESD).
+	\item \textit{Tập kiểm thử}: \textbf{PubMedQA} (câu hỏi có/không/có thể) và \textbf{MMLU Clinical Knowledge} (MMLU-CK, trắc nghiệm; bài dẫn nguồn bộ này bằng công trình MMLU-Pro của Wang và cộng sự, 2024). Kích thước tập kiểm thử không được nêu.
+	\item \textit{Nguồn tri thức}: Công cụ tìm kiếm PubMed trực tuyến. Với PubMedQA, truy xuất bị giới hạn trong khoảng năm xuất bản chính thức của bộ dữ liệu; theo các prompt ở Phụ lục E bản arXiv~\cite{Zhang2026arxiv}, khoảng thời gian được ghi bằng thẻ \texttt{[pdat]} (dạng \texttt{YYYY:YYYY[pdat]}).
+	\item \textit{Mô hình nền và cấu hình} (Phụ lục C bản arXiv~\cite{Zhang2026arxiv}): \texttt{GPT-4o} ($t = 0$); cấu hình lai \texttt{Gemini-2.5 Pro} ($t = 0{,}8$) chủ yếu cho tự phê bình và trích xuất phản tư, \texttt{Gemini-2.5 Flash} ($t = 0$) cho các lời gọi cần hiệu quả; ba cỡ \texttt{Qwen2.5} (1.5B, 7B, 72B; $t = 0$). Lô $m = 5$; tối đa $M_{\max} = 20$ bài (tức tối đa 4 lô); ngân sách token $B_{\text{tok}} = \infty$ khi chạy benchmark.
+	\item \textit{Phương pháp cơ sở}: LLM không truy xuất (số của GPT-4o trên PubMedQA lấy từ bài nộp chính thức trên bảng xếp hạng); mức người ($78{,}0\%$, bảng xếp hạng PubMedQA); RAG một truy vấn trên PubMed; tác tử tự phản tư (\textit{self-reflection agent}). RAG và tự phản tư dùng chung các prompt sinh truy vấn, truy xuất, tóm tắt và trả lời với PubMed Reasoner; tác tử tự phản tư có thêm một prompt phản tư và, theo Phụ lục D bản arXiv, dùng nhiệt độ cao hơn ở bước này (GPT $t = 1{,}0$, Gemini $t = 0{,}8$).
+	\item \textit{Độ đo}: Accuracy; chất lượng giải thích (tỷ lệ thắng/hòa/thua khi so cặp và điểm Likert 1--5 trên bốn trục \textit{Reasoning Soundness}, \textit{Evidence Grounding}, \textit{Clinical Relevance}, \textit{Trustworthiness}), do GPT-4 chấm theo giao thức điều chỉnh từ HealthBench và chỉ trên các câu cả hai hệ thống cùng trả lời đúng (Phụ lục B bản arXiv); chi phí (token vào/ra, số lần gọi LLM, số lần gọi tìm kiếm); precision/recall của MeSH trong truy vấn cuối so với MeSH chuẩn của bài nguồn; tỷ lệ câu trả lời có căn cứ bằng chứng (\textit{Evidence-Grounded Response Rate} --- EGR); độ sâu đủ bằng chứng (\textit{Evidence Sufficiency Depth} --- ESD, chỉ báo cáo trong bản arXiv).
 \end{itemize}
 \vspace{0.2cm}
 
 \subsubsection{Kết quả độ chính xác}
 
-Bảng~\ref{tab:pubmedreasoner_main} tổng hợp kết quả từ Bảng 1 và Bảng 7 của bài báo gốc. PubMed Reasoner với GPT-4o đạt kết quả cao nhất trên cả hai bộ dữ liệu: $78{,}32\%$ trên PubMedQA (tăng $3{,}12$ điểm phần trăm so với GPT-4o không truy xuất) và $63{,}21\%$ trên MMLU-CK. Tuy nhiên, so với tác tử tự phản tư, mức tăng chỉ từ $0{,}18$ đến $1{,}20$ điểm.
+Bảng~\ref{tab:pubmedreasoner_main} tổng hợp kết quả từ Bảng 1 (giống nhau ở hai phiên bản) và Bảng 7 của bản arXiv~\cite{Zhang2026arxiv} (kết quả Qwen2.5, Phụ lục F; bản ACL không có). PubMed Reasoner với GPT-4o đạt kết quả cao nhất trên cả hai bộ dữ liệu: $78{,}32\%$ trên PubMedQA (tăng $3{,}12$ điểm phần trăm so với GPT-4o không truy xuất) và $63{,}21\%$ trên MMLU-CK (tăng $2{,}57$ điểm phần trăm). Tuy nhiên, so với tác tử tự phản tư dùng cùng mô hình nền, mức tăng nhỏ: trên PubMedQA chỉ $0{,}18$ điểm (Gemini) và $1{,}20$ điểm (GPT), trên MMLU-CK là $0{,}69$ điểm (Gemini) và $2{,}42$ điểm (GPT).
 
 \begin{table}[!htb]
 	\centering
-	\caption{Độ chính xác (\%) trên PubMedQA và MMLU-CK, rút từ Bảng 1 và Bảng 7 của Zhang và cộng sự (2026)~\cite{Zhang2026}.}
+	\caption{Độ chính xác (\%) trên PubMedQA và MMLU-CK: các dòng GPT, Gemini và mức người rút từ Bảng 1 của Zhang và cộng sự (2026)~\cite{Zhang2026}; các dòng Qwen2.5 rút từ Bảng 7 bản arXiv~\cite{Zhang2026arxiv} (số in đậm: cao nhất trong từng nhóm Qwen2.5 và cao nhất toàn bảng ở phần GPT/Gemini).}
 	\label{tab:pubmedreasoner_main}
 	\small
 	\begin{tabular}{l l cc}
@@ -375,34 +444,45 @@ Bảng~\ref{tab:pubmedreasoner_main} tổng hợp kết quả từ Bảng 1 và 
 		& Gemini & 77,26 & 61,36 \\
 		& GPT    & \textbf{78,32} & \textbf{63,21} \\
 		\midrule
-		\multirow{3}{*}{PubMed Reasoner (Qwen2.5)}
-		& 1.5B & 67,24 & 51,42 \\
-		& 7B   & 71,08 & 56,09 \\
-		& 72B  & 76,42 & 60,95 \\
+		\multirow{3}{*}{Qwen2.5-1.5B}
+		& Không truy xuất   & \textbf{68,08} & \textbf{55,67} \\
+		& Tác tử tự phản tư & 68,06 & 51,44 \\
+		& PubMed Reasoner   & 67,24 & 51,42 \\
+		\midrule
+		\multirow{3}{*}{Qwen2.5-7B}
+		& Không truy xuất   & 70,20 & \textbf{56,64} \\
+		& Tác tử tự phản tư & \textbf{71,12} & 56,11 \\
+		& PubMed Reasoner   & 71,08 & 56,09 \\
+		\midrule
+		\multirow{3}{*}{Qwen2.5-72B}
+		& Không truy xuất   & 74,89 & 58,36 \\
+		& Tác tử tự phản tư & 76,22 & 59,67 \\
+		& PubMed Reasoner   & \textbf{76,42} & \textbf{60,95} \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 \FloatBarrier
 
-Ba quan sát đáng chú ý từ Bảng~\ref{tab:pubmedreasoner_main}:
+Một số quan sát đáng chú ý từ Bảng~\ref{tab:pubmedreasoner_main}:
 
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
 	\item \textit{RAG một lượt kém hơn LLM không truy xuất} ở cả hai bộ dữ liệu, ủng hộ luận điểm rằng truy vấn chưa tinh chỉnh đưa nhiễu vào ngữ cảnh.
-	\item \textit{Lợi ích phụ thuộc vào sức mạnh mô hình nền}: Với Qwen, lợi ích rõ rệt chỉ xuất hiện ở bản 72B ($74{,}89\% \rightarrow 76{,}42\%$ trên PubMedQA). Bản 7B tăng nhẹ trên PubMedQA ($70{,}20\% \rightarrow 71{,}08\%$) nhưng giảm nhẹ trên MMLU-CK ($56{,}64\% \rightarrow 56{,}09\%$); bản 1.5B còn kém bản không truy xuất $0{,}84$ điểm trên PubMedQA và $4{,}25$ điểm trên MMLU-CK. Cơ chế tự phê bình đòi hỏi mô hình đủ mạnh để đọc và đánh giá siêu dữ liệu.
-	\item \textit{``Vượt mức người'' chỉ là $0{,}32$ điểm}: $78{,}32\%$ so với $78{,}0\%$, không có khoảng tin cậy hay kiểm định thống kê. Chương 6 sẽ phân tích vì sao không nên diễn giải đây là ``vượt chuyên gia''.
+	\item \textit{Lợi ích phụ thuộc vào sức mạnh mô hình nền}: Với Qwen2.5, lợi ích rõ rệt chỉ xuất hiện ở bản 72B ($74{,}89\% \rightarrow 76{,}42\%$ trên PubMedQA, $58{,}36\% \rightarrow 60{,}95\%$ trên MMLU-CK), và ngay cả ở đây PubMed Reasoner chỉ hơn tác tử tự phản tư $0{,}20$ điểm trên PubMedQA. Bản 7B tăng nhẹ trên PubMedQA ($70{,}20\% \rightarrow 71{,}08\%$, thấp hơn tự phản tư $0{,}04$ điểm) nhưng giảm nhẹ trên MMLU-CK ($56{,}64\% \rightarrow 56{,}09\%$); bản 1.5B còn kém bản không truy xuất $0{,}84$ điểm trên PubMedQA và $4{,}25$ điểm trên MMLU-CK. Có thể hiểu là cơ chế tự phê bình đòi hỏi mô hình đủ mạnh để đọc và đánh giá siêu dữ liệu.
+	\item \textit{``Vượt mức người'' chỉ là $0{,}32$ điểm}: $78{,}32\%$ so với $78{,}0\%$, không có khoảng tin cậy hay kiểm định thống kê. Chương 6 phân tích vì sao không nên diễn giải đây là ``vượt chuyên gia''.
+	\item \textit{Một chỗ lệch số liệu trong văn bản}: Mục 4.4 của bài ghi PubMed Reasoner tăng $1{,}11\%$ so với Gemini-2.5 Pro và $2{,}69\%$ so với GPT-4o trên MMLU-CK, nhưng hiệu số tính từ Bảng 1 là $0{,}84$ và $2{,}57$ điểm phần trăm (tính theo tỷ lệ tương đối cũng không ra hai con số này).
 \end{itemize}
 \vspace{0.2cm}
 
 \subsubsection{Chất lượng giải thích và chi phí}
 
-Theo LLM giám khảo (GPT-4, Bảng 2 bài gốc), PubMed Reasoner (Gemini) thắng Gemini-2.5 Pro trên cả bốn trục. Trên PubMedQA, tỷ lệ thắng nằm trong khoảng $53{,}4$--$55{,}9\%$, tỷ lệ thua $38{,}7$--$40{,}8\%$, điểm Likert trung bình tăng $0{,}146$--$0{,}180$. Trên MMLU-CK, chênh lệch lớn nhất nằm ở trục căn cứ bằng chứng: thắng $64{,}1\%$, thua $25{,}2\%$.
+Theo LLM giám khảo (GPT-4, Bảng 2 ở cả hai phiên bản), PubMed Reasoner (Gemini) thắng Gemini-2.5 Pro không truy xuất trên cả bốn trục. Trên PubMedQA, tỷ lệ thắng nằm trong khoảng $53{,}4$--$55{,}9\%$, tỷ lệ thua $38{,}7$--$40{,}8\%$, điểm Likert trung bình tăng $0{,}146$--$0{,}180$. Trên MMLU-CK, chênh lệch lớn nhất nằm ở trục căn cứ bằng chứng (thắng $64{,}1\%$, thua $25{,}2\%$), còn ở trục chặt chẽ suy luận thì gần như ngang nhau (thắng $45{,}2\%$, thua $44{,}0\%$). Để kiểm tra LLM giám khảo, bản ACL~\cite{Zhang2026} (Mục 4.5) bổ sung một nghiên cứu nhỏ với người: chọn ngẫu nhiên $39$ trường hợp, ẩn danh và xáo thứ tự hai câu trả lời rồi cho ba chuyên gia chọn câu tốt hơn; sau khi gộp ``hòa'' và ``thua'' thành ``không thắng'', mức đồng thuận giữa đa số chuyên gia và LLM giám khảo đạt Cohen's $\kappa = 0{,}448$, tức chỉ ở mức trung bình. Bản arXiv không có nghiên cứu này.
 
-Về chi phí, Bảng~\ref{tab:pubmedreasoner_cost} so sánh bốn phương pháp trên cùng mô hình nền GPT. PubMed Reasoner tiêu tốn chưa đến một nửa token đầu vào so với tác tử tự phản tư ($\times 97{,}25$ so với $\times 225{,}27$) và giảm số lượt gọi LLM từ $13{,}08$ xuống $7{,}61$. Tuy vậy, nó vẫn tốn gần 100 lần token đầu vào và 7,6 lần gọi LLM so với hỏi trực tiếp; đây là cái giá phải trả cho câu trả lời có trích dẫn kiểm chứng được. Bài báo không báo cáo thời gian phản hồi thực tế.
+Về chi phí, Bảng~\ref{tab:pubmedreasoner_cost} so sánh bốn phương pháp trên cùng mô hình nền GPT. PubMed Reasoner tiêu tốn chưa đến một nửa token đầu vào so với tác tử tự phản tư ($\times 97{,}25$ so với $\times 225{,}27$), giảm số lượt gọi LLM từ $13{,}08$ xuống $7{,}61$ và số lượt tìm PubMed từ $3{,}52$ xuống $2{,}49$. Văn bản bài gốc (Mục 4.3) quy đổi thành mức giảm $55{,}34\%$ token đầu vào, $41{,}82\%$ lượt gọi LLM và $41{,}36\%$ lượt tìm PubMed; tính lại từ Bảng 3 thì con số thứ hai khớp, nhưng token đầu vào giảm $56{,}83\%$ và lượt tìm PubMed chỉ giảm $29{,}26\%$. Dù vậy, PubMed Reasoner vẫn tốn gần 100 lần token đầu vào và 7,6 lần gọi LLM so với hỏi trực tiếp; đây là cái giá phải trả cho câu trả lời có trích dẫn kiểm chứng được. Trên MMLU-CK, xu hướng tương tự ($\times 1098{,}26$ so với $\times 1914{,}53$ token đầu vào; $10{,}72$ so với $14{,}61$ lượt gọi LLM; $3{,}59$ so với $4{,}77$ lượt tìm PubMed). Bài báo không báo cáo thời gian phản hồi thực tế.
 
 \begin{table}[!htb]
 	\centering
-	\caption{Chi phí trên PubMedQA với mô hình nền GPT (Bảng 3, Zhang và cộng sự, 2026~\cite{Zhang2026}). Token tính theo bội số so với LLM trực tiếp (542,7 token vào, 144,9 token ra).}
+	\caption{Chi phí trung bình mỗi câu trên PubMedQA với mô hình nền GPT (Bảng 3, giống nhau ở hai phiên bản; Zhang và cộng sự, 2026~\cite{Zhang2026}). Token tính theo bội số so với LLM trực tiếp ($542{,}7$ token vào, $144{,}9$ token ra).}
 	\label{tab:pubmedreasoner_cost}
 	\small
 	\begin{tabular}{l cccc}
@@ -420,12 +500,47 @@ Về chi phí, Bảng~\ref{tab:pubmedreasoner_cost} so sánh bốn phương phá
 
 \subsubsection{Chất lượng truy vấn và độ sâu truy xuất}
 
-Bảng 4 bài gốc cho thấy tự phê bình nâng recall của tập MeSH so với MeSH chuẩn từ $0{,}7052$ lên $0{,}8532$ với GPT-4o và từ $0{,}6848$ lên $0{,}8025$ với Gemini, trong khi precision giữ ở mức khoảng $0{,}98$. Về độ sâu đủ bằng chứng, Hình~\ref{fig:pubmedreasoner_esd} cho thấy khoảng $65\%$ câu hỏi PubMedQA đạt đủ bằng chứng ngay trong 5 bài đầu tiên và khoảng $80\%$ cần không quá 10 bài; trên MMLU-CK phân bố trải rộng hơn (chỉ $42$--$46\%$ dừng ở lô đầu), cho thấy câu hỏi kiến thức lâm sàng tổng quát khó ``khớp'' với một vài bài báo hơn câu hỏi nghiên cứu của PubMedQA.
+Bảng 4 (giống nhau ở hai phiên bản) cho thấy tự phê bình nâng recall của tập MeSH trong truy vấn cuối so với MeSH chuẩn của bài nguồn: từ $0{,}7052$ lên $0{,}8532$ với GPT-4o và từ $0{,}6848$ lên $0{,}8025$ với Gemini (cao hơn cả tác tử tự phản tư: $0{,}7928$ và $0{,}7900$). Precision vẫn cao: với GPT-4o gần như không đổi ($0{,}9874 \rightarrow 0{,}9868$), còn với Gemini tăng từ $0{,}9422$ lên $0{,}9826$. MMLU-CK không có MeSH chuẩn nên không đánh giá được chỉ số này.
+
+Về độ sâu đủ bằng chứng (chỉ có trong Phụ lục I và Hình 3 của bản arXiv~\cite{Zhang2026arxiv}), Hình~\ref{fig:pubmedreasoner_esd} cho thấy trên PubMedQA, $65{,}8\%$ (GPT) và $65{,}2\%$ (Gemini) số câu hỏi đạt đủ bằng chứng ngay trong 5 bài đầu tiên; cộng thêm lô thứ hai thì được $79{,}4\%$ và $80{,}9\%$. Trên MMLU-CK, phân bố trải rộng hơn: chỉ $42{,}5\%$ (GPT) và $45{,}6\%$ (Gemini) dừng ở lô đầu, $68{,}2\%$ và $69{,}3\%$ dừng trong 10 bài đầu, và khoảng $19$--$20\%$ rơi vào khoảng 16--20 bài (lô cuối trong ngân sách $M_{\max}$). Theo nhóm, điều này gợi ý rằng câu hỏi kiến thức lâm sàng tổng quát khó ``khớp'' với một vài bài báo hơn câu hỏi nghiên cứu của PubMedQA. Lưu ý rằng văn bản Phụ lục I ghi ``hơn $80\%$'' (PubMedQA) và ``hơn $70\%$'' (MMLU-CK) số câu cần không quá 10 bài, hơi cao hơn tổng tính từ chính Hình 3.
 
 \begin{figure}[!htb]
 	\centering
-	\includegraphics[width=0.8\linewidth]{figures/fig5_7_pubmed_esd.png}
-	\caption{Phân bố số bài báo cần đọc trước khi bằng chứng được đánh giá là đủ (ESD) trên PubMedQA và MMLU-CK. (Nguồn: Zhang và cộng sự, 2026~\cite{Zhang2026}, Hình 3).}
+	\definecolor{esdGPT}{HTML}{257DE0}
+	\definecolor{esdGem}{HTML}{F47230}
+	\begin{tikzpicture}
+		\pgfplotsset{
+			esdaxis/.style={
+				ybar=2pt, bar width=10pt, scale only axis, width=6.1cm, height=4.4cm,
+				ymin=0, ymax=88, ytick={0,20,40,60,80}, enlarge x limits=0.15,
+				symbolic x coords={k1,k2,k3,k4},
+				xtick=data,
+				xticklabels={{[1, 5]},{[6, 10]},{[11, 15]},{[16, 20]}},
+				ylabel={Tỷ lệ câu hỏi (\%)}, xlabel={Số bài báo đã đọc khi dừng},
+				ylabel style={font=\footnotesize}, xlabel style={font=\footnotesize},
+				tick label style={font=\footnotesize},
+				title style={font=\small\bfseries, text depth=0.4ex},
+				axis x line*=bottom, axis y line*=left,
+				ymajorgrids, grid style={black!12},
+				nodes near coords={\pgfmathprintnumber[fixed, precision=1, use comma]{\pgfplotspointmeta}},
+				every node near coord/.append style={font=\scriptsize, color=black!80, rotate=90, anchor=west, inner sep=2pt},
+				legend style={font=\footnotesize, draw=none, legend columns=2, /tikz/every even column/.append style={column sep=8pt}},
+				legend image code/.code={\draw[#1, draw=none] (0cm,-0.1cm) rectangle (0.3cm,0.12cm);},
+			}
+		}
+		\begin{axis}[esdaxis, title={PubMedQA}, name=left,
+			legend to name=esdlegend]
+			\addplot[fill=esdGPT, draw=none] coordinates {(k1,65.8) (k2,13.6) (k3,5.7) (k4,14.9)};
+			\addplot[fill=esdGem, draw=none] coordinates {(k1,65.2) (k2,15.7) (k3,8.6) (k4,10.5)};
+			\legend{PubMed Reasoner (GPT-4o), PubMed Reasoner (Gemini)}
+		\end{axis}
+		\begin{axis}[esdaxis, title={MMLU-CK}, name=right, at={($(left.south east)+(1.1cm,0)$)}, anchor=south west, ylabel={}]
+			\addplot[fill=esdGPT, draw=none] coordinates {(k1,42.5) (k2,25.7) (k3,12.9) (k4,18.9)};
+			\addplot[fill=esdGem, draw=none] coordinates {(k1,45.6) (k2,23.7) (k3,10.6) (k4,20.1)};
+		\end{axis}
+		\node[anchor=north] at ($(left.outer south)!0.5!(right.outer south)+(0,-0.1cm)$) {\pgfplotslegendfromname{esdlegend}};
+	\end{tikzpicture}
+	\caption{Phân bố độ sâu đủ bằng chứng (ESD): tỷ lệ câu hỏi theo số bài báo đã đọc trước khi bước kiểm tra độ bao phủ kết luận bằng chứng là đủ, trên PubMedQA và MMLU-CK. Nhóm vẽ lại từ số liệu ghi trên Hình 3 của bản arXiv. (Nguồn: Zhang và cộng sự, 2026~\cite{Zhang2026arxiv}, Hình 3).}
 	\label{fig:pubmedreasoner_esd}
 \end{figure}
 \FloatBarrier
@@ -433,22 +548,28 @@ Bảng 4 bài gốc cho thấy tự phê bình nâng recall của tập MeSH so 
 \subsection{Thực nghiệm khảo sát thành phần (Ablation Study)}
 \label{subsec:pubmedreasoner_ablation}
 
-Mọi thí nghiệm cắt bỏ dùng biến thể Gemini trên PubMedQA (Bảng~\ref{tab:pubmedreasoner_ablation}, rút từ Bảng 5, 6 và 9 của bài báo gốc). Tự phê bình truy vấn là thành phần đóng góp rõ nhất: bỏ nó làm EGR giảm từ $82{,}64\%$ xuống $64{,}46\%$ ($-18{,}18$ điểm) và accuracy giảm $1{,}66$ điểm. Trích xuất phản tư gần như không ảnh hưởng accuracy ($77{,}24\%$ so với $77{,}26\%$) mà chủ yếu ảnh hưởng chất lượng giải thích, và ảnh hưởng này không cùng chiều trên mọi trục: bỏ trích xuất phản tư làm giảm tính chặt chẽ ($3{,}554 \rightarrow 3{,}422$) và liên quan lâm sàng ($3{,}573 \rightarrow 3{,}443$), nhưng lại làm \emph{tăng} điểm căn cứ bằng chứng ($3{,}427 \rightarrow 3{,}554$), điều bài báo không giải thích. Thay cơ chế đọc theo lô có dừng sớm bằng ngữ cảnh rút gọn làm accuracy giảm mạnh ($67{,}20\%$ nếu chỉ dùng tóm tắt của 20 bài, $64{,}12\%$ nếu dùng bản tóm lược từng bài), cho thấy bằng chứng cần được cung cấp ở mức chi tiết phù hợp. Cần lưu ý thí nghiệm này so sánh với \emph{ngữ cảnh rút gọn} chứ không so với việc đọc đủ cả 20 bài, nên chưa tách riêng được tác dụng của việc dừng sớm.
+Mọi thí nghiệm cắt bỏ dùng biến thể Gemini trên PubMedQA (Bảng~\ref{tab:pubmedreasoner_ablation}). Số bảng nguồn khác nhau giữa hai phiên bản: tự phê bình là Bảng 5 ở cả hai bản; trích xuất phản tư là Bảng 7 bản ACL~\cite{Zhang2026} (Bảng 6 và Bảng 8 ở Phụ lục K bản arXiv~\cite{Zhang2026arxiv}); ngữ cảnh rút gọn là Bảng 6 bản ACL (Bảng 9 ở Phụ lục L bản arXiv).
+
+Tự phê bình truy vấn là thành phần đóng góp rõ nhất: bỏ nó làm EGR giảm từ $82{,}64\%$ xuống $64{,}46\%$ ($18{,}18$ điểm phần trăm; bài gốc ghi ``giảm $28{,}20\%$'', tức tính tương đối so với giá trị sau khi bỏ) và accuracy giảm $1{,}66$ điểm phần trăm (bài ghi $2{,}2\%$, cũng là tỷ lệ tương đối).
+
+Trích xuất phản tư gần như không ảnh hưởng accuracy ($77{,}24\%$ khi bỏ so với $77{,}26\%$ khi giữ) mà chủ yếu làm thay đổi chất lượng giải thích, và không cùng chiều trên mọi trục. Khi giữ trích xuất phản tư, điểm Likert tăng ở trục chặt chẽ suy luận ($3{,}422 \rightarrow 3{,}554$) và liên quan lâm sàng ($3{,}443 \rightarrow 3{,}573$), nhưng \emph{giảm} ở trục căn cứ bằng chứng ($3{,}554 \rightarrow 3{,}427$), còn độ tin cậy giữ nguyên ($3{,}432$). Các tác giả giải thích rằng tích hợp phản tư cải thiện tính chặt chẽ và mức liên quan lâm sàng, trong khi việc đưa vào bằng chứng đa dạng hơn làm giảm nhẹ độ chính xác của việc bám bằng chứng. Phụ lục K bản arXiv bổ sung kết quả so cặp do GPT-4.1 chấm: bản đầy đủ thắng $76{,}4\%$ ở trục chặt chẽ và $58{,}6\%$ ở trục liên quan lâm sàng, nhưng ở trục căn cứ bằng chứng chỉ thắng $19{,}4\%$, thua $26{,}2\%$ (hòa $54{,}3\%$).
+
+Thí nghiệm cuối kiểm tra cơ chế đọc theo lô có dừng sớm. Vì giới hạn độ dài ngữ cảnh không cho phép đưa toàn văn cả 20 bài vào cùng lúc, các tác giả thay nó bằng hai phương án ngữ cảnh rút gọn: chỉ dùng tóm tắt (siêu dữ liệu) của từng bài ($67{,}20\%$), hoặc ghép bản tóm lược của từng bài ($64{,}12\%$). Cả hai đều kém xa bản đầy đủ ($77{,}26\%$), cho thấy bằng chứng cần được cung cấp ở mức chi tiết phù hợp. Cần lưu ý thí nghiệm này so sánh với \emph{ngữ cảnh rút gọn} chứ không so với việc đọc đủ 20 bài không dừng sớm, nên chưa tách riêng được tác dụng của việc dừng sớm.
 
 \begin{table}[!htb]
 	\centering
-	\caption{Kết quả khảo sát thành phần của PubMed Reasoner (Gemini) trên PubMedQA (Bảng 5, 6 và 9, Zhang và cộng sự, 2026~\cite{Zhang2026}).}
+	\caption{Kết quả khảo sát thành phần của PubMed Reasoner (Gemini) trên PubMedQA. Nguồn: Bảng 5, 6 và 7 bản ACL~\cite{Zhang2026}, tương ứng Bảng 5, 9 và 6 bản arXiv~\cite{Zhang2026arxiv}.}
 	\label{tab:pubmedreasoner_ablation}
 	\small
 	\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm} c >{\raggedright\arraybackslash}X}
 		\toprule
 		\textbf{Cấu hình} & \textbf{Accuracy (\%)} & \textbf{Chỉ số phụ và diễn giải} \\
 		\midrule
-		Đầy đủ                                     & \textbf{77,26} & EGR $82{,}64\%$ (mốc so sánh). \\
-		Bỏ tự phê bình truy vấn                    & 75,60 & EGR $64{,}46\%$: giảm $18{,}18$ điểm, thành phần quan trọng nhất. \\
-		Bỏ trích xuất phản tư (tóm tắt mọi bài)    & 77,24 & Likert: chặt chẽ $3{,}554 \rightarrow 3{,}422$; liên quan lâm sàng $3{,}573 \rightarrow 3{,}443$; căn cứ bằng chứng $3{,}427 \rightarrow 3{,}554$; độ tin cậy giữ nguyên $3{,}432$. \\
-		Thay dừng sớm bằng tóm tắt 20 bài          & 67,20 & Mất $10$ điểm: tóm tắt không đủ chi tiết. \\
-		Thay dừng sớm bằng bản tóm lược từng bài   & 64,12 & Mất $13$ điểm. \\
+		Đầy đủ                                     & \textbf{77,26} & EGR $82{,}64\%$ (mốc so sánh). Likert: chặt chẽ $3{,}554$; căn cứ bằng chứng $3{,}427$; liên quan lâm sàng $3{,}573$; độ tin cậy $3{,}432$. \\
+		Bỏ tự phê bình truy vấn                    & 75,60 & EGR $64{,}46\%$: giảm $18{,}18$ điểm phần trăm, thành phần quan trọng nhất. \\
+		Bỏ trích xuất phản tư (tóm tắt mọi bài đã truy xuất) & 77,24 & Likert: chặt chẽ $3{,}422$; căn cứ bằng chứng $3{,}554$ (\emph{cao hơn} bản đầy đủ); liên quan lâm sàng $3{,}443$; độ tin cậy $3{,}432$ (bằng bản đầy đủ). \\
+		Thay đọc theo lô bằng tóm tắt (abstract) của 20 bài & 67,20 & Kém $10{,}06$ điểm: tóm tắt không đủ chi tiết. \\
+		Thay đọc theo lô bằng bản tóm lược từng bài & 64,12 & Kém $13{,}14$ điểm. \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
@@ -457,7 +578,7 @@ Mọi thí nghiệm cắt bỏ dùng biến thể Gemini trên PubMedQA (Bảng~
 \subsection{Minh họa trên ca lâm sàng COPD kèm suy tim}
 \label{subsec:pubmedreasoner_casestudy}
 
-Khác với MedGraphRAG, bài báo PubMed Reasoner không chạy ca bệnh này, nên phần dưới đây là \emph{minh họa của nhóm} nhằm giải thích cơ chế hoạt động trên cùng câu hỏi ở Mục 1.4 (\textit{``Ở bệnh nhân mắc đồng thời bệnh phổi tắc nghẽn mạn tính (COPD) và suy tim, làm thế nào để cải thiện chức năng phổi?''}), không phải kết quả chạy thật và không có PMID cụ thể nào được nêu.
+Khác với MedGraphRAG, bài báo PubMed Reasoner không chạy ca bệnh này. Phần dưới đây là \emph{minh họa do nhóm tự xây dựng} để giải thích cơ chế hoạt động trên ca bệnh xuyên suốt của báo cáo (Mục~\ref{sec:ch1_case}), với câu hỏi gộp cả hai ý ở Mục~\ref{subsec:medgraphrag_casestudy}: \textit{``Ở bệnh nhân mắc đồng thời COPD và suy tim, có nên dùng thuốc chẹn beta chọn lọc tim không, và làm thế nào để cải thiện chức năng phổi?''}. Đây không phải kết quả chạy thật; các thuật ngữ MeSH và truy vấn chỉ mang tính minh họa, và không có PMID cụ thể nào được nêu.
 
 \begin{enumerate}[1.]
 	\item \textbf{Sinh truy vấn ban đầu:} LLM đề xuất các MeSH sau và truy vấn $q_0$ nối chúng bằng AND:
@@ -488,7 +609,7 @@ Ca minh họa cũng bộc lộ hai rủi ro thực tế của phương pháp:
 
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
-	\item \textit{Truy vấn quá hẹp}: Nếu tự phê bình thêm cả \texttt{Bisoprolol} AND \texttt{Forced Expiratory Volume} AND \texttt{Stroke Volume}, PubMed có thể trả về 0 kết quả. Đây chính là loại lỗi chiếm $54{,}1\%$ số câu sai trong phân tích lỗi của bài báo.
+	\item \textit{Truy vấn quá hẹp}: Nếu tự phê bình thêm cả \texttt{Bisoprolol} AND \texttt{Forced Expiratory Volume} AND \texttt{Stroke Volume}, PubMed có thể trả về 0 kết quả. Đây chính là loại lỗi chiếm $54{,}1\%$ số câu sai trong phân tích lỗi ở Phụ lục J bản arXiv~\cite{Zhang2026arxiv}.
 	\item \textit{Quyền riêng tư}: Nếu bác sĩ dán thêm bệnh sử của bệnh nhân vào ngữ cảnh $C$, thông tin này đi qua API LLM đám mây và truy vấn đi tới PubMed công khai, trái ngược với Tầng 1 tách riêng cho dữ liệu mật của MedGraphRAG.
 \end{itemize}
 \vspace{0.2cm}
@@ -496,11 +617,11 @@ Ca minh họa cũng bộc lộ hai rủi ro thực tế của phương pháp:
 \subsection{Hạn chế và định vị trên Tam giác đánh đổi (Trilemma)}
 \label{subsec:pubmedreasoner_trilemma}
 
-\textbf{Hạn chế do tác giả tự nêu:} (1) Tự phê bình vẫn mang tính kinh nghiệm và thừa hưởng thiên lệch của LLM nền; (2) Truy xuất phản tư có thể bỏ sót bài xếp hạng thấp, bất lợi cho chủ đề hiếm; (3) Quy trình tuyến tính, không quay lại sửa truy vấn khi phát hiện mâu thuẫn ở bước sau.
+\textbf{Hạn chế do tác giả tự nêu} (các mục Ethical Considerations và Impact Statement bản ACL; ba ý đầu cũng có trong mục Limitations bản arXiv): (1) Tự phê bình vẫn mang tính kinh nghiệm và có thể thừa hưởng thiên lệch của LLM nền, nhất là ở các phân ngành ít dữ liệu; (2) Truy xuất phản tư có thể bỏ sót bài xếp hạng thấp nhưng liên quan, bất lợi cho chủ đề hiếm; (3) Quy trình về cơ bản là tuyến tính: khi đã sang giai đoạn sau thì không quay lại sửa truy vấn hay bổ sung bằng chứng khi phát hiện mâu thuẫn; (4) Đánh giá bằng LLM giám khảo có thể không hoàn toàn khớp với đánh giá của con người.
 
-\textbf{Hạn chế nhóm bổ sung, dựa trên phân tích lỗi của bài (Phụ lục J):} (1) \emph{Truy vấn quá hẹp là lỗi chủ đạo}: trong số câu trả lời sai, $54{,}1\%$ là do không truy xuất được bài nào, thường vì tự phê bình thêm thuật ngữ quá cụ thể, và thêm $29{,}3\%$ do bỏ sót khái niệm then chốt; cơ chế được thiết kế để tăng độ phủ lại chính là nguồn lỗi lớn nhất; (2) \emph{Phụ thuộc hạ tầng bên ngoài}: $16{,}6\%$ lỗi đến từ hết thời gian chờ, giới hạn tần suất gọi API và lỗi máy chủ PubMed; (3) \emph{Không phải câu trả lời nào cũng có căn cứ}: EGR $82{,}64\%$ nghĩa là khoảng $17\%$ câu trả lời không trích dẫn được bằng chứng đạt chuẩn, khi đó mô hình được phép dùng tri thức riêng; (4) \emph{Chỉ dựa vào tóm tắt}: bài không làm rõ có đọc toàn văn hay không, trong khi phần lớn PubMed chỉ cung cấp tóm tắt nên bằng chứng có thể thiếu chi tiết về phương pháp và cỡ mẫu; (5) \emph{Chỉ tiếng Anh và câu hỏi đóng}: hai benchmark đều là có/không/có thể hoặc trắc nghiệm, chưa phản ánh câu hỏi lâm sàng mở; (6) \emph{Đánh giá chất lượng chỉ bằng LLM giám khảo}, không có bác sĩ thẩm định lại.
+\textbf{Hạn chế nhóm bổ sung}, phần lớn dựa trên phân tích lỗi ở Phụ lục J bản arXiv~\cite{Zhang2026arxiv} (các câu PubMed Reasoner (GPT) trả lời sai trên PubMedQA): (1) \emph{Truy vấn quá hẹp là lỗi chủ đạo}: $54{,}1\%$ số câu sai là do không truy xuất được bài nào, thường vì bước tinh chỉnh thêm thuật ngữ MeSH quá cụ thể, và thêm $29{,}3\%$ do truy vấn bỏ sót khái niệm then chốt; như vậy chính cơ chế được thiết kế để tăng độ phủ lại là nguồn lỗi lớn nhất; (2) \emph{Phụ thuộc hạ tầng bên ngoài}: $16{,}6\%$ số câu sai thuộc nhóm lỗi khác, gồm hết thời gian chờ, giới hạn tần suất gọi API và lỗi máy chủ hoặc kết nối; (3) \emph{Không phải câu trả lời nào cũng có căn cứ}: EGR $82{,}64\%$ (biến thể Gemini) nghĩa là khoảng $17\%$ câu trả lời không trích dẫn được bằng chứng nào qua kiểm tra độ bao phủ và mức liên quan, và prompt trả lời cho phép mô hình dùng tri thức riêng; (4) \emph{Mức chi tiết của bằng chứng chưa rõ}: bài không nêu rõ bước trích xuất đọc toàn văn hay chỉ tóm tắt (thí nghiệm ngữ cảnh rút gọn chỉ cho biết không thể đưa toàn văn 20 bài vào cùng lúc), trong khi bản thân PubMed chỉ lưu thông tin thư mục và tóm tắt, toàn văn nằm ở PMC hoặc trang của nhà xuất bản (nhận xét của nhóm); (5) \emph{Chỉ tiếng Anh và câu hỏi đóng}: hai benchmark đều là có/không/có thể hoặc trắc nghiệm, kích thước tập kiểm thử không được nêu và không có khoảng tin cậy, nên chưa phản ánh câu hỏi lâm sàng mở; (6) \emph{Kiểm chứng của con người còn mỏng}: chất lượng giải thích chủ yếu do LLM giám khảo (GPT-4) chấm; bản ACL chỉ đối chiếu với ba chuyên gia trên $39$ trường hợp và mức đồng thuận chỉ ở mức trung bình (Cohen's $\kappa = 0{,}448$), còn bản arXiv hoàn toàn không có đánh giá của người. Ngoài ra, văn bản bài có vài con số không khớp với bảng của chính nó (mức giảm lượt tìm PubMed $41{,}36\%$ so với $29{,}26\%$ tính từ Bảng 3; mức tăng trên MMLU-CK; ngưỡng ``hơn $80\%$'' và ``hơn $70\%$'' của ESD).
 
-\textbf{Định vị trên Tam giác Trilemma (He và cộng sự, 2025~\cite{He2025}):} PubMed Reasoner nghiêng hẳn về đỉnh \textbf{Chiều sâu suy luận cao} nhờ lặp nhiều vòng truy vấn, đọc theo lô và tổng hợp có trích dẫn, dù chưa đạt mức tối đa vì quy trình tuyến tính không quay lui; đánh đổi bằng \textbf{Độ trễ và chi phí cao} (trung bình $7{,}61$ lượt gọi LLM và $2{,}49$ lượt gọi PubMed mỗi câu, tốt hơn tự phản tư nhưng xa mức RAG một lượt; không báo cáo thời gian chạy); và \textbf{Quyền riêng tư thấp} ở cấu hình tốt nhất (API đám mây GPT-4o/Gemini, truy vấn gửi lên PubMed công khai), chỉ có thể chạy cục bộ với Qwen2.5-72B ($76{,}42\%$) trong khi mô hình nhỏ không hưởng lợi. Bảng~\ref{tab:pubmedreasoner_trilemma} tóm tắt chấm điểm định tính của nhóm theo thang 1--5 (điểm cao là tốt), dùng chung với ma trận ở Chương 6.
+\textbf{Định vị trên Tam giác đánh đổi (He và cộng sự, 2025~\cite{He2025}):} PubMed Reasoner nghiêng về đỉnh \textbf{chiều sâu suy luận} nhờ lặp nhiều vòng truy vấn, đọc theo lô và tổng hợp có trích dẫn, dù chưa đạt mức tối đa vì quy trình tuyến tính không quay lui; đánh đổi bằng \textbf{độ trễ và chi phí cao} (trung bình $7{,}61$ lượt gọi LLM và $2{,}49$ lượt tìm PubMed mỗi câu trên PubMedQA, tốt hơn tự phản tư nhưng xa mức RAG một lượt; bài không báo cáo thời gian chạy); và \textbf{quyền riêng tư thấp} ở cấu hình tốt nhất (API đám mây GPT-4o hoặc Gemini, truy vấn gửi lên PubMed công khai). Mô hình LLM có thể chạy cục bộ với Qwen2.5-72B ($76{,}42\%$ trên PubMedQA, theo bản arXiv), nhưng các mô hình nhỏ hơn không hưởng lợi và truy vấn vẫn phải gửi ra PubMed. Bảng~\ref{tab:pubmedreasoner_trilemma} tóm tắt chấm điểm định tính của nhóm theo thang 1--5 (điểm cao là tốt), dùng chung với phần định vị bốn phương pháp ở Mục~\ref{sec:ch6_trilemma}.
 
 \begin{table}[!htb]
 	\centering
@@ -512,8 +633,8 @@ Ca minh họa cũng bộc lộ hai rủi ro thực tế của phương pháp:
 		\textbf{Trục} & \textbf{Điểm} & \textbf{Căn cứ} \\
 		\midrule
 		Chiều sâu suy luận & 4/5 & Lặp nhiều vòng truy vấn, đọc theo lô, tổng hợp có trích dẫn. Chưa đạt 5 vì quy trình tuyến tính, không quay lui. \\
-		Độ trễ thấp và chi phí thấp & 2/5 & $7{,}61$ lượt gọi LLM và $2{,}49$ lượt gọi PubMed mỗi câu, khoảng 97 lần token vào so với hỏi trực tiếp. Tốt hơn tự phản tư nhưng xa mức RAG một lượt. \\
-		Quyền riêng tư và triển khai tại chỗ & 2/5 & Cấu hình tốt nhất dùng API đám mây; truy vấn gửi lên PubMed công khai. Có thể chạy cục bộ với Qwen2.5-72B nhưng mô hình nhỏ không hưởng lợi. \\
+		Độ trễ thấp và chi phí thấp & 2/5 & $7{,}61$ lượt gọi LLM và $2{,}49$ lượt tìm PubMed mỗi câu, khoảng 97 lần token vào so với hỏi trực tiếp (PubMedQA, GPT-4o). Tốt hơn tự phản tư nhưng xa mức RAG một lượt. Không tốn chi phí dựng kho. \\
+		Quyền riêng tư và triển khai tại chỗ & 2/5 & Cấu hình tốt nhất dùng API đám mây; truy vấn luôn gửi lên PubMed công khai. LLM có thể chạy cục bộ với Qwen2.5-72B nhưng mô hình nhỏ không hưởng lợi. \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
@@ -525,7 +646,7 @@ Ca minh họa cũng bộc lộ hai rủi ro thực tế của phương pháp:
 \section{Tiểu kết: Kiểm soát tri thức trước khi chạy và kiểm soát quy trình lúc đang chạy}
 \label{sec:ch5_summary}
 
-Chương 5 đã trình bày hai hướng tiếp cận tiên phong (Emerging SOTA) trong RAG y sinh, đại diện cho hai triết lý thiết kế đối lập nhau nhưng cùng hướng tới mục tiêu trả lời có bằng chứng xác thực: \textbf{MedGraphRAG} (Wu và cộng sự, ACL 2025)~\cite{Wu2025} và \textbf{PubMed Reasoner} (Zhang và cộng sự, ACL 2026)~\cite{Zhang2026}. Bảng~\ref{tab:ch5_compare} tổng hợp sự khác biệt cốt lõi giữa hai hệ thống.
+Chương 5 đã trình bày hai hướng tiếp cận mới nổi trong RAG y sinh, đại diện cho hai triết lý thiết kế đối lập nhau nhưng cùng hướng tới mục tiêu trả lời có bằng chứng xác thực: \textbf{MedGraphRAG} (Wu và cộng sự, ACL 2025)~\cite{Wu2025} và \textbf{PubMed Reasoner} (Zhang và cộng sự, ACL 2026)~\cite{Zhang2026}. Bảng~\ref{tab:ch5_compare} tổng hợp sự khác biệt cốt lõi giữa hai hệ thống.
 
 \begin{table}[!htb]
 	\centering
@@ -538,18 +659,18 @@ Chương 5 đã trình bày hai hướng tiếp cận tiên phong (Emerging SOTA
 		\midrule
 		\textbf{Thời điểm kiểm soát} & \textbf{Trước khi chạy (Offline):} Đầu tư mạnh vào chuẩn hóa và liên kết tri thức trước khi nhận câu hỏi. & \textbf{Lúc đang chạy (Online):} Để tác tử LLM tự lập kế hoạch, phê bình truy vấn và đọc tài liệu theo vòng lặp. \\
 		\textbf{Kho tri thức \& EHR nội bộ} & Tích hợp tự nhiên dữ liệu riêng tư (MIMIC-IV, \texttt{UUID}) với sách báo (MedC-K, \texttt{DOI}) và UMLS (\texttt{CUI}). & Truy vấn trực tiếp kho PubMed công khai ($>35$ triệu bài báo) qua thẻ MeSH; không duy trì kho đồ thị riêng. \\
-		\textbf{Khả năng cập nhật} & Chậm ở tầng dưới; tầng trên nhẹ hơn nhưng vẫn tốn công tái lập chỉ mục nếu thiếu cơ chế cập nhật cục bộ. & Tức thời theo thời gian thực ngay khi PubMed có công bố mới (có hỗ trợ lọc theo mốc thời gian). \\
-		\textbf{Phân bổ chi phí} & Chi phí dựng đồ thị ban đầu cực lớn; suy luận mất $\approx 70$s/câu (GPT-4) qua 4 tầng Bottom-up. & Không tốn phí dựng kho; chi phí nằm ở 7,61--10,72 lượt gọi LLM và 2,49--3,59 lượt tìm PubMed mỗi câu (GPT-4o). \\
-		\textbf{Truy vết \& Kiểm chứng} & Trích dẫn nguồn + giải thích thuật ngữ y khoa chuẩn UMLS ngay trong câu trả lời. & Tóm tắt bằng chứng (\textit{Summary-of-Evidence}) gắn PMID trực tiếp; đo bằng tỷ lệ EGR ($82{,}64\%$ trên Gemini + PubMedQA). \\
-		\textbf{Rủi ro chính} & Nhiễu ngữ cảnh khi $N_u$/tầng quá lớn; nặng khâu bảo trì đồ thị. & Phụ thuộc bộ máy tìm kiếm PubMed; chuỗi xử lý tuyến tính dễ lan truyền lỗi từ bước đầu sang bước sau. \\
-		\textbf{Bối cảnh phù hợp} & Bệnh viện có kho EHR nội bộ cần bảo mật, hỏi đáp ca bệnh đồng mắc phức tạp bất đồng bộ. & Nghiên cứu y sinh học, tổng hợp y văn mới nhất trên PubMed khi không có hạ tầng lưu trữ đồ thị lớn. \\
+		\textbf{Khả năng cập nhật} & Chậm ở tầng dưới; tầng trên nhẹ hơn nhưng vẫn tốn công tái lập chỉ mục nếu thiếu cơ chế cập nhật cục bộ. & Gần như tức thời: dùng được ngay các bài mới khi PubMed đã lập chỉ mục (có thể lọc theo khoảng thời gian xuất bản). \\
+		\textbf{Phân bổ chi phí} & Chi phí dựng đồ thị ban đầu rất lớn; suy luận mất khoảng $70$ giây/câu (GPT-4, 4 tầng tinh chỉnh từ dưới lên). & Không tốn phí dựng kho; chi phí nằm ở $7{,}61$--$10{,}72$ lượt gọi LLM và $2{,}49$--$3{,}59$ lượt tìm PubMed mỗi câu (GPT-4o; PubMedQA và MMLU-CK). \\
+		\textbf{Truy vết \& Kiểm chứng} & Trích dẫn nguồn và giải thích thuật ngữ theo UMLS ngay trong câu trả lời. & Tóm tắt bằng chứng (\textit{Summary-of-Evidence}) gắn PMID trực tiếp; đo bằng tỷ lệ EGR ($82{,}64\%$ với biến thể Gemini trên PubMedQA). \\
+		\textbf{Rủi ro chính} & Nhiễu ngữ cảnh khi lấy quá nhiều thực thể hoặc quá nhiều tầng; nặng khâu dựng và bảo trì đồ thị. & Phụ thuộc máy tìm kiếm PubMed (truy vấn quá hẹp trả về 0 kết quả, lỗi API); chuỗi xử lý tuyến tính dễ lan truyền lỗi từ bước đầu sang bước sau. \\
+		\textbf{Bối cảnh phù hợp} & Bệnh viện có kho EHR nội bộ cần bảo mật, hỏi đáp ca bệnh đồng mắc phức tạp, chấp nhận độ trễ cao. & Nghiên cứu y sinh học, tổng hợp y văn mới nhất trên PubMed khi không có hạ tầng lưu trữ đồ thị lớn. \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
 \FloatBarrier
 
-Về bản chất, \textbf{MedGraphRAG} chọn chiến lược \emph{``cấu trúc hóa tri thức trước''}: bằng cách trả giá đắt ở giai đoạn tiền xử lý (Triple Graph Construction), hệ thống biến tập hợp rời rạc giữa bệnh án mật và y văn thành một mạng lưới ngữ nghĩa có khả năng suy luận và giải thích sâu tới cấp độ cơ chế dược lý (như phân biệt tác động trên thụ thể $\beta_1/\beta_2$ ở ca COPD kèm suy tim). Ngược lại, \textbf{PubMed Reasoner} chọn chiến lược \emph{``tinh gọn quy trình lúc suy luận''}: loại bỏ hoàn toàn gánh nặng lưu trữ và bảo trì đồ thị tĩnh, thay bằng cơ chế tự phê bình truy vấn MeSH (\textit{Coverage, Alignment, Redundancy}) trên metadata và đọc bài báo theo lô có dừng sớm (\textit{early stopping}), giúp giảm khoảng $55$--$57\%$ token đầu vào và $41{,}82\%$ lượt gọi LLM trên PubMedQA so với tác tử tự phản chiếu truyền thống (bài báo nêu $55{,}34\%$ ở Mục 4.3, tính lại từ Bảng 3 của bài là $56{,}83\%$; Zhang và cộng sự~\cite{Zhang2026}). Tuy nhiên, kết quả với Qwen2.5 cho thấy cơ chế tự phê bình chỉ phát huy ở mô hình nền đủ lớn (bản 72B đạt $76{,}42\%$, bản 1.5B còn kém LLM không truy xuất), nên lợi thế không cần kho tri thức riêng đi kèm sự phụ thuộc vào API thương mại hoặc hạ tầng chạy mô hình lớn tại chỗ.
+Về bản chất, \textbf{MedGraphRAG} chọn chiến lược \emph{``cấu trúc hóa tri thức trước''}: bằng cách trả giá đắt ở giai đoạn tiền xử lý (Triple Graph Construction), hệ thống biến tập hợp rời rạc giữa bệnh án mật và y văn thành một mạng lưới ngữ nghĩa có khả năng suy luận và giải thích sâu tới cấp độ cơ chế dược lý (như phân biệt tác động trên thụ thể $\beta_1/\beta_2$ ở ca COPD kèm suy tim). Ngược lại, \textbf{PubMed Reasoner} chọn chiến lược \emph{``tinh gọn quy trình lúc suy luận''}: loại bỏ hoàn toàn gánh nặng lưu trữ và bảo trì đồ thị tĩnh, thay bằng cơ chế tự phê bình truy vấn MeSH (\textit{Coverage, Alignment, Redundancy}) trên metadata và đọc bài báo theo lô có dừng sớm (\textit{early stopping}), giúp giảm khoảng $55$--$57\%$ token đầu vào và $41{,}82\%$ lượt gọi LLM trên PubMedQA so với tác tử tự phản tư (bài báo nêu $55{,}34\%$ ở Mục 4.3, tính lại từ Bảng 3 của bài là $56{,}83\%$; Zhang và cộng sự~\cite{Zhang2026}), trong khi độ chính xác chỉ hơn tác tử này $0{,}18$--$2{,}42$ điểm phần trăm. Kết quả với Qwen2.5 (bản arXiv~\cite{Zhang2026arxiv}) cho thấy cơ chế tự phê bình chỉ phát huy ở mô hình nền đủ lớn (bản 72B đạt $76{,}42\%$, bản 1.5B còn kém LLM không truy xuất), nên lợi thế không cần kho tri thức riêng đi kèm sự phụ thuộc vào API thương mại hoặc hạ tầng chạy mô hình lớn tại chỗ.
 
 \vspace{0.3cm}
 
-Hai triết lý này không triệt tiêu lẫn nhau mà bổ trợ tự nhiên cho nhau: đồ thị phân tầng giải quyết bài toán \emph{dữ liệu riêng tư và suy luận đa bước sâu}, còn tác tử suy luận động giải quyết bài toán \emph{cập nhật tri thức mới và loại bỏ chi phí bảo trì kho lưu trữ}. Sự phân tách rạch ròi này là tiền đề trực tiếp để Chương 6 đặt cả bốn phương pháp lên cùng một hệ quy chiếu tiến hóa và tam giác đánh đổi.
+Hai triết lý này không triệt tiêu lẫn nhau mà bổ trợ tự nhiên cho nhau: đồ thị phân tầng giải quyết bài toán \emph{dữ liệu riêng tư và suy luận đa bước sâu}, còn tác tử suy luận động giải quyết bài toán \emph{cập nhật tri thức mới và loại bỏ chi phí bảo trì kho lưu trữ}. Sự khác biệt này là tiền đề để Chương 6 đặt cả bốn phương pháp lên cùng một hệ quy chiếu tiến hóa và tam giác đánh đổi.
