@@ -5,36 +5,41 @@
 \chapter*{Mở đầu}
 \noindent{\Large \textbf{Lý do chọn đề tài}}
 
+Các mô hình ngôn ngữ lớn (LLM) ngày càng được thử nghiệm trong y sinh, từ hỏi đáp kiến thức y khoa đến hỗ trợ ra quyết định lâm sàng. Tuy nhiên, tri thức của LLM bị ``đóng băng'' tại thời điểm huấn luyện, và mô hình có thể sinh ra câu trả lời nghe hợp lý nhưng sai (ảo giác). Trong y khoa, đây là rủi ro khó chấp nhận. Sinh tăng cường truy xuất (\textit{Retrieval-Augmented Generation} --- RAG) giải quyết một phần vấn đề này bằng cách cho mô hình tra cứu nguồn tri thức bên ngoài trước khi trả lời, đồng thời mở ra khả năng trích dẫn nguồn để người dùng kiểm chứng.
 
-Bối cảnh (ví dụ: sự phát triển của trí tuệ nhân tạo?)
+Chỉ trong vài năm, RAG y sinh đã phát triển thành nhiều hướng khác nhau: học bộ truy xuất theo tín hiệu từ LLM, truy xuất trên đồ thị tri thức, dựng đồ thị nhiều tầng có truy vết nguồn, hay để một tác tử tự lập kế hoạch tìm kiếm. Mỗi hướng công bố những con số ấn tượng trên các bộ dữ liệu và thiết lập khác nhau, nên rất khó trả lời câu hỏi thực tế: \textit{phương pháp nào phù hợp với bối cảnh nào, và các con số đó đáng tin đến đâu?} Đó là lý do nhóm chọn khảo sát có hệ thống một nhóm bài báo tiêu biểu, đặt chúng lên cùng một hệ quy chiếu và đọc chúng với con mắt phê bình.
 
-Các hạn chế của các nền tảng hiện tại?
-
-Sự cần thiết của một hệ thống hỗ trợ triển khai mô hình học máy trên hạ tầng tại chỗ?
-
-
-\noindent{\Large \textbf{Đóng góp của đề tài}}
-
-Trong khóa luận này, tôi tập trung nghiên cứu, thiết kế..... .  Hệ thống gồm các tính năng nổi bật:
-
-\renewcommand{\labelitemi}{$-$}
-\begin{itemize}
-	\item Tính năng 1
-	\item Tính năng 2
-	\item ....
-\end{itemize}
 \vspace{0.3cm}
+\noindent{\Large \textbf{Mục tiêu và phạm vi}}
 
-\noindent{\Large \textbf{Bố cục của khóa luận}}
-% \vspace{0.5cm}
-
-Nội dung của khóa luận được trình bày như sau:
-
+Báo cáo dựa trên sáu bài báo: một bài tổng quan về RAG y sinh của He và cộng sự~\cite{He2025}, bộ dữ liệu chuẩn PubMedQA~\cite{Jin2019}, và bốn phương pháp KG-RAG~\cite{Soman2024}, BiomedRAG~\cite{Li2025}, MedGraphRAG~\cite{Wu2025} và PubMed Reasoner~\cite{Zhang2026}. Nhóm đặt ra ba câu hỏi nghiên cứu (trình bày chi tiết ở Mục~\ref{sec:ch1_rq}):
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
-	\item \textit{Mở đầu}: Trình bày mục đích, nội dung và bố cục của khóa luận.
-	\item \textit{Chương 1. Tên chương 1}: Trong chương này, khóa luận tốt nghiệp sẽ giới thiệu ....
-	\item \textit{Chương 2. Tên chương 2}: Trong chương này, khóa luận tốt nghiệp sẽ giới thiệu ....
-	\item \textit{Chương 3. Tên chương 3}: Trong chương này, khóa luận tốt nghiệp sẽ giới thiệu ....
-	\item \textit{Kết luận}: Đưa ra kết luận về việc xây dựng hệ thống ....
-\end{itemize} 
+	\item \textbf{RQ1 (kiến trúc):} bốn phương pháp tổ chức việc truy xuất và nguồn tri thức khác nhau như thế nào?
+	\item \textbf{RQ2 (bằng chứng):} các kết quả thực nghiệm được công bố đáng tin đến đâu và có so sánh trực tiếp được không?
+	\item \textbf{RQ3 (đánh đổi):} mỗi phương pháp đánh đổi giữa chiều sâu suy luận, tốc độ -- chi phí và quyền riêng tư ra sao?
+\end{itemize}
+Báo cáo là một khảo sát dựa trên tài liệu: nhóm không tái lập thực nghiệm. Mọi số liệu được lấy và đối chiếu trực tiếp với bài báo gốc; các điểm số định tính, ca lâm sàng minh họa và nhận xét phê bình là đánh giá của nhóm và được ghi rõ như vậy.
+
+\vspace{0.3cm}
+\noindent{\Large \textbf{Đóng góp của báo cáo}}
+
+\begin{itemize}
+	\item Hệ thống hóa nền tảng lý thuyết RAG y sinh (mô hình xác suất, phân loại Naive / Advanced / Modular, các thành phần truy xuất -- xếp hạng lại -- sinh) và các bộ dữ liệu, độ đo được dùng trong năm bài phương pháp.
+	\item Phân tích bốn phương pháp theo cùng một khuôn bảy bước (vấn đề, ý tưởng, quy trình, thiết lập, kết quả, khảo sát thành phần, hạn chế), kèm một ca lâm sàng minh họa xuyên suốt.
+	\item Xây dựng ma trận đối sánh và chấm điểm bốn phương pháp trên Tam giác đánh đổi theo một thang chấm được mô tả rõ ràng.
+	\item Phê bình độ tin cậy của bằng chứng: chỉ ra các thiết lập không so sánh được, giới hạn của mốc ``ngang mức con người'' trên PubMedQA và một số số liệu không nhất quán ngay trong các bài báo gốc.
+\end{itemize}
+
+\vspace{0.3cm}
+\noindent{\Large \textbf{Bố cục của báo cáo}}
+
+\begin{itemize}
+	\item \textit{Chương 1. Đặt vấn đề}: hạn chế của LLM trong y khoa, câu hỏi nghiên cứu, vai trò của sáu bài báo, bộ dữ liệu PubMedQA và ca lâm sàng minh họa.
+	\item \textit{Chương 2. Cơ sở lý thuyết}: mô hình hóa RAG y sinh, khung phân loại, các thành phần kỹ thuật và Tam giác đánh đổi theo He và cộng sự.
+	\item \textit{Chương 3. Dữ liệu và độ đo}: các bộ dữ liệu và độ đo thực sự được dùng trong các bài báo, cùng một số độ đo mở rộng.
+	\item \textit{Chương 4. Các phương pháp cải tiến truy xuất}: BiomedRAG và KG-RAG.
+	\item \textit{Chương 5. Các hướng mới nổi}: MedGraphRAG (đồ thị tri thức nhiều tầng) và PubMed Reasoner (tác tử suy luận động).
+	\item \textit{Chương 6. Đối sánh và phê bình}: ma trận đối sánh, phân tích đánh đổi và độ tin cậy của bằng chứng.
+	\item \textit{Chương 7. Kết luận và triển vọng ứng dụng}: trả lời các câu hỏi nghiên cứu, hạn chế và hướng phát triển.
+\end{itemize}
