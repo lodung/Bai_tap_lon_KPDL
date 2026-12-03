@@ -1,386 +1,363 @@
-\chapter{DỮ LIỆU VÀ ĐỘ ĐO ĐÁNH GIÁ RAG Y SINH}
+\clearpage
+\phantomsection
 
-Chương này trình bày các tập dữ liệu và độ đo đánh giá được sử dụng trong những nghiên cứu về RAG y sinh được khảo sát. Nội dung tập trung vào đặc điểm của dữ liệu, cách thức xây dựng và gán nhãn, cũng như các phương pháp đánh giá hiệu quả của mô hình.
+\setcounter{chapter}{2}
+\chapter[{DỮ LIỆU VÀ ĐỘ ĐO ĐÁNH GIÁ}]{Dữ liệu và độ đo đánh giá RAG y sinh}
 
-Trong số các nghiên cứu được khảo sát, bài báo \textit{PubMedQA: A Dataset for Biomedical Research Question Answering} của Jin và cộng sự (2019) tập trung xây dựng một bộ dữ liệu hỏi đáp y sinh yêu cầu khả năng suy luận trên nội dung các bài báo khoa học. Do đó, bài báo cung cấp thông tin chi tiết về cấu trúc dữ liệu, quy trình thu thập, gán nhãn, đặc điểm suy luận và các độ đo đánh giá Accuracy, Macro-F1. Đây cũng là nội dung chính được trình bày chi tiết trong chương này.
+Muốn đọc đúng các con số hiệu năng ở Chương 4, 5 và 6, trước hết cần biết mỗi bài báo đã đánh giá \emph{trên dữ liệu nào} và \emph{bằng thước đo nào}. Chương này tổng hợp hai nội dung đó cho sáu bài báo trong phạm vi khảo sát: bài tổng quan của He và cộng sự~\cite{He2025}, bộ dữ liệu PubMedQA~\cite{Jin2019} và bốn phương pháp KG-RAG~\cite{Soman2024}, BiomedRAG~\cite{Li2025}, MedGraphRAG~\cite{Wu2025}, PubMed Reasoner~\cite{Zhang2026}. Mục~\ref{sec:ch3_datasets} trình bày các tập dữ liệu; Mục~\ref{sec:ch3_metrics} trình bày các độ đo mà các bài thực sự sử dụng; Mục~\ref{sec:ch3_extended} giới thiệu các độ đo mà bài tổng quan đề cập nhưng chưa bài nào trong nhóm sử dụng; Mục~\ref{sec:ch3_summary} tổng hợp tất cả trong một bảng. Mọi số liệu trong chương được lấy từ chính các bài báo gốc; nhận xét nào là của nhóm thực hiện sẽ được ghi rõ.
 
-\section{Các tập dữ liệu được sử dụng trong những nghiên cứu}
+% ==============================================================================
+\section{Các tập dữ liệu được sử dụng trong sáu bài báo}
+\label{sec:ch3_datasets}
+
+He và cộng sự~\cite{He2025} (Mục 6) chia dữ liệu dùng trong RAG y sinh thành hai loại: \emph{dữ liệu nguồn tri thức} (\textit{knowledge source datasets}) --- kho mà bộ truy xuất tìm kiếm trong đó, và \emph{dữ liệu tác vụ} (\textit{medical task datasets}) --- các benchmark dùng để chấm điểm hệ thống. Cách phân biệt này rất quan trọng khi đọc các bài báo, vì cùng một tập dữ liệu có thể đóng vai trò khác nhau ở những bài khác nhau. Ví dụ, MIMIC-IV trong MedGraphRAG là dữ liệu để truy xuất chứ không phải tập kiểm thử (Mục~\ref{subsec:ch3_medgraphrag_data}). Các mục dưới đây trình bày lần lượt dữ liệu của từng bài theo hai vai trò này.
+
+\subsection{Dữ liệu trong bài tổng quan của He và cộng sự}
+\label{subsec:ch3_survey_data}
+
+Bài tổng quan không tự chạy thực nghiệm, nhưng liệt kê các tập dữ liệu tiêu biểu được dùng trong các hệ thống RAG y sinh (Bảng 8 và 9, trang 20--22; danh sách đầy đủ ở Bảng A3, A4 của phụ lục). Bảng~\ref{tab:ch3_survey_datasets} trích một số tập có liên quan trực tiếp đến bốn phương pháp trong báo cáo.
+
+\begin{table}[!htb]
+	\centering
+	\caption{Một số tập dữ liệu tiêu biểu trong RAG y sinh theo bài tổng quan (Nguồn: He và cộng sự, 2025~\cite{He2025}, Bảng 8 và 9).}
+	\label{tab:ch3_survey_datasets}
+	\linespread{1}\small
+	\renewcommand{\arraystretch}{1.15}
+	\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.2cm}}
+		\toprule
+		\textbf{Tập dữ liệu} & \textbf{Loại / tác vụ} & \textbf{Quy mô (theo bài tổng quan)} & \textbf{Bài trong nhóm dùng} \\
+		\midrule
+		\multicolumn{4}{l}{\textit{Dữ liệu nguồn tri thức}} \\
+		MIMIC-IV & Hồ sơ bệnh án điện tử & $300$K bệnh nhân / $430$K lượt nhập viện (2008--2019) & MedGraphRAG (dữ liệu RAG) \\
+		PubMed & Y văn & $36$ triệu trích dẫn / $4{,}5$ tỷ từ & PubMed Reasoner (tìm trực tuyến) \\
+		UMLS & Cơ sở tri thức thuật ngữ & $2$ triệu thực thể / $900$K khái niệm & MedGraphRAG; BiomedRAG (tác vụ dự đoán liên kết) \\
+		SPOKE & Đồ thị tri thức & tích hợp hơn $40$ cơ sở dữ liệu & KG-RAG \\
+		\midrule
+		\multicolumn{4}{l}{\textit{Dữ liệu tác vụ}} \\
+		MedQA & Trắc nghiệm & $61.097$ câu hỏi & MedGraphRAG \\
+		PubMedQA & Hỏi đáp yes/no/maybe & $273{,}5$K mẫu ($1$K gán nhãn chuyên gia, $61{,}2$K chưa gán nhãn, $211{,}3$K sinh tự động) & MedGraphRAG, PubMed Reasoner \\
+		MMLU & Trắc nghiệm & $15.908$ câu hỏi thuộc $57$ chủ đề & MedGraphRAG (6 chủ đề y khoa), PubMed Reasoner (Clinical Knowledge) \\
+		ChemProt & Trích xuất thông tin & $2.432$ bản tóm tắt & BiomedRAG \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+Bài tổng quan nêu hai cảnh báo về dữ liệu, cần ghi nhớ khi đọc kết quả của các phương pháp:
+
+\begin{itemize}
+	\item \textbf{Thiên lệch về dân số và ngôn ngữ} (trang 20): RAG lâm sàng phụ thuộc nhiều vào MIMIC-IV, vốn chỉ đại diện cho dân số của một khu vực địa lý duy nhất (Boston, Hoa Kỳ); các nguồn như PubMed và UMLS chủ yếu bằng tiếng Anh, nên hiệu năng có thể giảm với truy vấn không phải tiếng Anh.
+	\item \textbf{Rò rỉ tập kiểm thử} (\textit{test set contamination}, trang 21): MedQA và PubMedQA thường đã nằm trong dữ liệu tiền huấn luyện của các mô hình nền lớn như GPT-4 hay Llama 3. Khi đó khó phân biệt một câu trả lời đúng là nhờ truy xuất hay nhờ mô hình đã ``nhớ'' đáp án. Các tác giả khuyến nghị dùng tập đánh giá động, ví dụ ca bệnh riêng của bệnh viện hoặc hướng dẫn điều trị công bố sau thời điểm cắt dữ liệu huấn luyện.
+\end{itemize}
 
 \subsection{PubMedQA}
+\label{subsec:ch3_pubmedqa}
 
-\textit{PubMedQA} được giới thiệu bởi Jin và cộng sự (2019), nhằm xây dựng một bộ dữ liệu phục vụ bài toán hỏi đáp trên các nghiên cứu y sinh. Bộ dữ liệu được thu thập từ các bài báo khoa học trên PubMed, trong đó mô hình cần trả lời các câu hỏi nghiên cứu dựa trên nội dung tóm tắt tương ứng.
-
-Khác với những bộ dữ liệu hỏi đáp chỉ yêu cầu trích xuất thông tin trực tiếp từ văn bản, PubMedQA tập trung vào các câu hỏi cần suy luận trên nội dung nghiên cứu, đặc biệt là các thông tin định lượng. Mỗi câu hỏi có ba nhãn trả lời: \textit{yes}, \textit{no} và \textit{maybe}.
-
-\textbf{Cấu trúc của một mẫu dữ liệu}
-
-Mỗi mẫu dữ liệu PubMedQA bao gồm bốn thành phần:
+PubMedQA~\cite{Jin2019} là tập dữ liệu tác vụ duy nhất chắc chắn được hai phương pháp trong nhóm cùng sử dụng (MedGraphRAG và PubMed Reasoner). Mô tả đầy đủ về cấu trúc, quy trình gán nhãn và đặc điểm suy luận của bộ dữ liệu đã được trình bày ở Mục~\ref{sec:ch1_pubmedqa}; ở đây chỉ tóm tắt những điểm cần cho việc đánh giá.
 
 \begin{itemize}
-    \item \textbf{Question:} Câu hỏi nghiên cứu, thường được lấy từ tiêu đề của một bài báo khoa học hoặc được chuyển đổi từ tiêu đề bài báo.
-    \item \textbf{Context:} Nội dung tóm tắt của bài báo tương ứng, trong đó phần kết luận được loại bỏ.
-    \item \textbf{Long Answer:} Phần kết luận của tóm tắt bài báo, được sử dụng làm câu trả lời dài và cung cấp thông tin bổ sung cho quá trình huấn luyện.
-    \item \textbf{Answer:} Nhãn trả lời thuộc một trong ba lớp \textit{yes}, \textit{no} hoặc \textit{maybe}.
+	\item \textbf{Tác vụ:} cho một câu hỏi nghiên cứu (thường là tiêu đề bài báo PubMed) và phần tóm tắt đã bỏ đoạn kết luận, mô hình chọn một trong ba nhãn \textit{yes}, \textit{no}, \textit{maybe}.
+	\item \textbf{Ba tập con:} PQA-L gồm $1.000$ mẫu do hai người gán nhãn là sinh viên y khoa (\textit{M.D. candidates}) gán nhãn thủ công, với phân bố $55{,}2\%$ \textit{yes}, $33{,}8\%$ \textit{no}, $11{,}0\%$ \textit{maybe}; PQA-U gồm $61.200$ mẫu không có nhãn; PQA-A gồm $211.300$ mẫu được sinh tự động bằng heuristic và chỉ có hai nhãn \textit{yes}/\textit{no} ($92{,}8\%$ \textit{yes}).
+	\item \textbf{Tập kiểm thử chuẩn:} $500$ mẫu của PQA-L; $500$ mẫu còn lại dùng cho kiểm định chéo 10 phần (\textit{10-fold cross-validation}).
+	\item \textbf{Độ đo chính thức:} Accuracy và Macro-F1 trên tập kiểm thử PQA-L, trong thiết lập \textit{reasoning-required} (đầu vào chỉ gồm câu hỏi và ngữ cảnh). Lý do cần Macro-F1 được giải thích ở Mục~\ref{subsec:ch3_f1}.
+	\item \textbf{Mốc tham chiếu} (thiết lập \textit{reasoning-required}): một người gán nhãn đơn lẻ đạt $78{,}00\%$ Accuracy và $72{,}19\%$ Macro-F1; mô hình tốt nhất của bài gốc là BioBERT tinh chỉnh nhiều giai đoạn, đạt $68{,}08\%$ và $52{,}72\%$.
 \end{itemize}
 
-Với cấu trúc này, mô hình cần sử dụng thông tin trong phần Context để đưa ra câu trả lời, thay vì chỉ dựa vào việc khớp từ khóa giữa câu hỏi và văn bản. Phần Long Answer được sử dụng như một nguồn giám sát bổ sung trong quá trình huấn luyện.
+Khi được dùng trong các hệ thống RAG, PubMedQA bị biến đổi theo những cách khác nhau. PubMed Reasoner không đưa sẵn ngữ cảnh mà để tác tử tự tìm trên PubMed, chỉ giới hạn trong khoảng năm xuất bản của bộ dữ liệu; MedGraphRAG dùng tập kiểm thử trong bộ MultiMedQA. Do đó, điểm Accuracy trên ``PubMedQA'' của các bài RAG không còn cùng điều kiện với các mốc tham chiếu của Jin và cộng sự (xem thêm Mục~\ref{subsec:ch6_cross_compare}).
 
-\textbf{Ba tập dữ liệu thành phần}
+\subsection{KG-RAG: bộ câu hỏi tự xây trên đồ thị SPOKE}
+\label{subsec:ch3_kgrag_data}
 
-PubMedQA được chia thành ba tập dữ liệu chính:
+KG-RAG~\cite{Soman2024} không dùng benchmark hỏi đáp chuẩn nào. Nguồn tri thức là đồ thị \textbf{SPOKE}, gồm khoảng $42$ triệu nút thuộc $28$ loại và $160$ triệu cạnh thuộc $91$ loại, tích hợp từ $41$ cơ sở dữ liệu y sinh. Để đánh giá, các tác giả tự xây bốn bộ câu hỏi:
 
 \begin{itemize}
-    \item \textbf{PQA-L (PQA-Labeled):} Gồm 1.000 mẫu được gán nhãn bởi con người. Đây là tập dữ liệu có nhãn chuyên gia, được sử dụng cho quá trình kiểm thử và đánh giá mô hình.
-    \item \textbf{PQA-U (PQA-Unlabeled):} Gồm 61.200 mẫu chưa được gán nhãn. Tập dữ liệu này được sử dụng trong quá trình học bán giám sát và tạo nhãn giả.
-    \item \textbf{PQA-A (PQA-Artificial):} Gồm 211.300 mẫu được tạo tự động và gán nhãn bằng phương pháp heuristic. Tập dữ liệu này chủ yếu được sử dụng để tiền huấn luyện mô hình.
+	\item \textbf{Bộ chọn siêu tham số} ($165$ câu): $75$ câu nhắc đến một bệnh và $90$ câu nhắc đến hai bệnh, dùng GPT-4 trả lời ở định dạng JSON để chọn mô hình nhúng ngữ cảnh và ``khối lượng ngữ cảnh'' (\textit{context volume}).
+	\item \textbf{Bộ True/False} ($311$ câu): xây từ DisGeNET (gene--bệnh), MONDO (phân loại bệnh) và SemMedDB (thuốc--bệnh).
+	\item \textbf{Bộ trắc nghiệm MCQ} ($306$ câu, mỗi câu $5$ lựa chọn, một đáp án đúng): xây từ Monarch Initiative và ROBOKOP.
+	\item \textbf{Bộ so sánh RAG} ($100$ câu): xây từ các liên kết bệnh--gene trích ra từ SPOKE, dùng để so khả năng truy xuất của KG-RAG với Cypher-RAG và chỉ mục toàn văn (\textit{full-text index}).
 \end{itemize}
 
-Đối với PQA-L, 500 mẫu được sử dụng cho kiểm định chéo 10 lần (10-fold cross-validation), trong khi 500 mẫu còn lại được sử dụng làm tập kiểm thử. Đối với PQA-A, 200.000 mẫu được lấy ngẫu nhiên để huấn luyện và 11.300 mẫu còn lại được sử dụng để kiểm định.
+Hai bộ True/False và MCQ được chuyên gia trong lĩnh vực rà soát để loại các mẫu dương tính giả. Các mô hình được đánh giá là Llama-2-13b, GPT-3.5-Turbo (phiên bản 0613) và GPT-4, tất cả với nhiệt độ bằng $0$. Vì toàn bộ dữ liệu được tự xây quanh thực thể bệnh và các nguồn đã tích hợp vào SPOKE, kết quả của KG-RAG không so sánh trực tiếp được với các bài còn lại.
 
-\begin{table}[htbp]
-\centering
-\caption{Thống kê các tập dữ liệu thành phần của PubMedQA}
-\label{tab:pubmedqa_statistics}
-\begin{tabular}{|l|r|r|r|}
-\hline
-\textbf{Đặc điểm} & \textbf{PQA-L} & \textbf{PQA-U} & \textbf{PQA-A} \\
-\hline
-Số lượng cặp hỏi đáp & 1.000 & 61.200 & 211.300 \\
-\hline
-Tỷ lệ nhãn Yes (\%) & 55,2 & -- & 92,8 \\
-\hline
-Tỷ lệ nhãn No (\%) & 33,8 & -- & 7,2 \\
-\hline
-Tỷ lệ nhãn Maybe (\%) & 11,0 & -- & 0,0 \\
-\hline
-Độ dài câu hỏi trung bình & 14,4 & 15,0 & 16,3 \\
-\hline
-Độ dài ngữ cảnh trung bình & 238,9 & 237,3 & 238,0 \\
-\hline
-Độ dài câu trả lời dài trung bình & 43,2 & 45,9 & 41,0 \\
-\hline
-\end{tabular}
+\subsection{BiomedRAG: tám tập dữ liệu cho bốn tác vụ trích xuất và phân loại}
+\label{subsec:ch3_biomedrag_data}
+
+BiomedRAG~\cite{Li2025} không đánh giá trên hỏi đáp mà trên bốn tác vụ có đầu ra cấu trúc, với tám tập dữ liệu (Bảng~\ref{tab:ch3_biomedrag_datasets}). Một điểm đặc thù là \emph{nguồn tri thức để truy xuất được dựng từ tập kiểm định (validation) của chính tập dữ liệu đó}: bộ nhớ khóa--giá trị RKVM lưu các cặp (chunk, nhãn) cắt từ câu trong tập kiểm định. BiomedRAG vì thế không truy xuất y văn bên ngoài.
+
+\begin{table}[!htb]
+	\centering
+	\caption{Tám tập dữ liệu của BiomedRAG (Nguồn: Li và cộng sự, 2025~\cite{Li2025}, Mục 3.1).}
+	\label{tab:ch3_biomedrag_datasets}
+	\linespread{1}\small
+	\renewcommand{\arraystretch}{1.15}
+	\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X}
+		\toprule
+		\textbf{Tác vụ} & \textbf{Tập dữ liệu} & \textbf{Mô tả theo bài báo} \\
+		\midrule
+		\multirow{3}{2.8cm}{\raggedright Trích xuất bộ ba (\textit{triple extraction})}
+		& GIT & Bộ ba về liệu pháp không dùng thuốc, $22$ loại quan hệ lấy từ SemMedDB. \\
+		& ChemProt & $2.432$ bản tóm tắt PubMed về tương tác hóa chất--protein; chỉ xét mức câu và năm loại CPR3, CPR4, CPR5, CPR6, CPR9. \\
+		& DDI & SemEval 2013: $233$ văn bản Medline và $792$ văn bản DrugBank; bốn loại tương tác thuốc--thuốc. \\
+		\midrule
+		Trích xuất quan hệ & GIT-RE & Chuyển từ GIT: cho câu, thực thể đầu và thực thể đuôi, dự đoán quan hệ. \\
+		\midrule
+		\multirow{2}{2.8cm}{\raggedright Phân loại văn bản}
+		& ade-corpus-v2 & Câu có liên quan đến phản ứng có hại của thuốc hay không; các tác giả lấy ngẫu nhiên $4.000$ mẫu huấn luyện, $500$ kiểm thử, $500$ kiểm định. \\
+		& MTsample & Văn bản ghi chép y khoa, hơn $40$ lớp. \\
+		\midrule
+		\multirow{2}{2.8cm}{\raggedright Dự đoán liên kết}
+		& UMLS & $6.529$ bộ ba ($5.216$ huấn luyện, $652$ kiểm định, $661$ kiểm thử). \\
+		& ADInt & Can thiệp dược lý mới cho bệnh Alzheimer; lấy $6.000$ mẫu huấn luyện, $720$ kiểm thử, $720$ kiểm định. \\
+		\bottomrule
+	\end{tabularx}
 \end{table}
 
-\textit{Nguồn: Jin và cộng sự (2019), Table 1. Độ dài được tính theo số từ trong bài báo gốc.}
+Các mô hình nền gồm MedLLaMA 13B, LLaMA2 13B, LLaMA-3.1-8B (đều được tinh chỉnh) và GPT-4 (\texttt{gpt-4-0613}, zero-shot). Ba tập GIT, ChemProt và DDI thường được nhắc tới cùng các benchmark y sinh khác đều thuộc bài này; ngược lại, MedQA, FakeHealth, PubHealth và MIMIC-IV \emph{không} được BiomedRAG sử dụng.
 
-\textbf{Quy trình thu thập và gán nhãn}
+\subsection{MedGraphRAG: phân biệt dữ liệu kiểm thử và dữ liệu để truy xuất}
+\label{subsec:ch3_medgraphrag_data}
 
-Đối với PQA-L và PQA-U, các tác giả lựa chọn những bài báo PubMed có tiêu đề chứa dấu hỏi và có phần tóm tắt được cấu trúc, bao gồm phần kết luận. Mỗi mẫu dữ liệu được xây dựng từ tiêu đề bài báo, phần tóm tắt không bao gồm kết luận và chính phần kết luận đó.
-
-Hai người gán nhãn là các ứng viên có bằng cấp y khoa thực hiện đánh giá trên các mẫu được lựa chọn để xây dựng PQA-L. Quá trình gán nhãn được thực hiện theo hai thiết lập:
-
-\begin{itemize}
-    \item \textbf{Reasoning-free:} Người gán nhãn được cung cấp câu hỏi, ngữ cảnh và phần kết luận. Do phần kết luận thường thể hiện trực tiếp câu trả lời của nghiên cứu, nhiệm vụ này không yêu cầu nhiều suy luận từ ngữ cảnh.
-    \item \textbf{Reasoning-required:} Người gán nhãn chỉ được cung cấp câu hỏi và ngữ cảnh, không được xem phần kết luận. Vì vậy, họ phải suy luận từ nội dung nghiên cứu để đưa ra câu trả lời.
-\end{itemize}
-
-Nếu hai người gán nhãn đưa ra cùng một kết quả, nhãn đó được sử dụng làm nhãn chuẩn. Nếu kết quả khác nhau, hai người sẽ thảo luận để thống nhất. Những trường hợp không thể đạt được sự đồng thuận sẽ bị loại khỏi tập dữ liệu.
-
-Đối với PQA-U, các tác giả sử dụng phương pháp dựa trên quy tắc để lựa chọn những câu hỏi có khả năng trả lời bằng \textit{yes/no/maybe}. Cụ thể, phương pháp này loại bỏ các câu hỏi bắt đầu bằng từ để hỏi (wh-words) hoặc chứa lựa chọn giữa nhiều thực thể.
-
-Đối với PQA-A, các tác giả sử dụng các tiêu đề dạng phát biểu trong bài báo PubMed và chuyển đổi chúng thành câu hỏi bằng cách đưa động từ hoặc trợ động từ lên đầu câu. Nhãn \textit{yes} hoặc \textit{no} được tạo tự động dựa trên trạng thái phủ định của động từ trong tiêu đề. Trong 211.300 mẫu được tạo ra, 200.000 mẫu được sử dụng để huấn luyện và 11.300 mẫu còn lại được sử dụng để kiểm định.
-
-\textbf{Đặc điểm suy luận của PubMedQA}
-
-Để phân tích mức độ phức tạp của bộ dữ liệu, các tác giả lấy mẫu 200 câu hỏi từ PQA-L và phân loại theo loại câu hỏi cũng như kiểu suy luận cần thiết.
-
-Các loại câu hỏi được ghi nhận bao gồm:
-
-\begin{table}[htbp]
-\centering
-\caption{Các loại câu hỏi trong PubMedQA}
-\label{tab:pubmedqa_question_types}
-\begin{tabular}{|p{0.65\textwidth}|c|}
-\hline
-\textbf{Loại câu hỏi} & \textbf{Tỷ lệ (\%)} \\
-\hline
-Một yếu tố có ảnh hưởng đến kết quả hay không? & 36,5 \\
-\hline
-Một phương pháp điều trị có tốt hoặc cần thiết hay không? & 26,0 \\
-\hline
-Một phát biểu có đúng hay không? & 18,0 \\
-\hline
-Một yếu tố có liên quan đến kết quả hay không? & 18,0 \\
-\hline
-\end{tabular}
-\end{table}
-
-Các kiểu suy luận chính được xác định bao gồm:
-
-\begin{table}[htbp]
-\centering
-\caption{Các kiểu suy luận cần thiết trong PubMedQA}
-\label{tab:pubmedqa_reasoning_types}
-\begin{tabular}{|p{0.65\textwidth}|c|}
-\hline
-\textbf{Kiểu suy luận} & \textbf{Tỷ lệ (\%)} \\
-\hline
-So sánh giữa các nhóm & 57,5 \\
-\hline
-Diễn giải số liệu của các nhóm nhỏ & 16,5 \\
-\hline
-Diễn giải số liệu của một nhóm & 16,0 \\
-\hline
-\end{tabular}
-\end{table}
-
-Đáng chú ý, 96,5\% các mẫu được phân tích yêu cầu suy luận trên nội dung định lượng. Trong đó, 75,5\% ngữ cảnh có phần diễn giải bằng văn bản cho các số liệu, 21,0\% chỉ cung cấp số liệu mà không có phần diễn giải bằng văn bản và 3,5\% không chứa số liệu.
-
-Những đặc điểm này cho thấy PubMedQA không chỉ đánh giá khả năng tìm kiếm thông tin mà còn yêu cầu mô hình hiểu và diễn giải bằng chứng nghiên cứu, đặc biệt là các kết quả thống kê và sự khác biệt giữa các nhóm đối tượng.
-
-\textbf{Vai trò của PubMedQA trong các nghiên cứu RAG}
-
-Trong phạm vi sáu nghiên cứu được khảo sát, PubMedQA đóng vai trò là bộ dữ liệu benchmark phục vụ đánh giá khả năng trả lời câu hỏi y sinh. Theo phạm vi nghiên cứu của nhóm, bộ dữ liệu này được sử dụng trong PubMed Reasoner và MedGraphRAG.
-
-Bài báo của Jin và cộng sự (2019) cung cấp nền tảng về cấu trúc và đặc điểm của PubMedQA. Các thiết lập thực nghiệm và kết quả khi sử dụng bộ dữ liệu này trong từng hệ thống RAG được trình bày tại phần phân tích các nghiên cứu tương ứng.
-
-\textbf{Ghi chú bổ sung:} Các bộ dữ liệu MedQA, MedMCQA, MMLU, FakeHealth, PubHealth, MIMIC-IV, GIT, ChemProt và DDI được trình bày theo thông tin từ các bài báo nghiên cứu tương ứng. Nội dung chi tiết về từng bộ dữ liệu do thành viên phụ trách các bài báo đó bổ sung.
-
-\subsection{Các bộ dữ liệu khác trong phạm vi khảo sát}
-
-Ngoài PubMedQA, phạm vi khảo sát của nhóm bao gồm các bộ dữ liệu sau:
+MedGraphRAG~\cite{Wu2025} dùng nhiều tập dữ liệu nhất trong nhóm, nhưng chúng thuộc hai vai trò khác hẳn nhau (Mục 3.1 của bài báo):
 
 \begin{itemize}
-    \item MedQA.
-    \item MedMCQA.
-    \item MMLU.
-    \item FakeHealth.
-    \item PubHealth.
-    \item MIMIC-IV.
-    \item GIT.
-    \item ChemProt.
-    \item DDI.
+	\item \textbf{Dữ liệu để dựng đồ thị và truy xuất} (không dùng để chấm điểm):
+	\begin{itemize}
+		\item \textit{Dữ liệu RAG} (tầng thứ nhất của đồ thị, chứa dữ liệu của người dùng): \textbf{MIMIC-IV}, bộ hồ sơ bệnh án điện tử công khai, được dùng để mô phỏng loại dữ liệu riêng tư, thường xuyên cập nhật như hồ sơ bệnh nhân của một bệnh viện.
+		\item \textit{Dữ liệu kho tham chiếu} (\textit{repository data}, hai tầng còn lại): lớp trên gồm \textbf{MedC-K} ($4{,}8$ triệu bài báo y sinh và $30.000$ sách) cùng toàn bộ tài liệu bằng chứng của FakeHealth và PubHealth; lớp dưới là đồ thị \textbf{UMLS} với từ vựng và quan hệ ngữ nghĩa chuẩn.
+	\end{itemize}
+	\item \textbf{Dữ liệu kiểm thử:}
+	\begin{itemize}
+		\item Chín tập trắc nghiệm của bộ \textbf{MultiMedQA}: MedQA (câu hỏi từ các kỳ thi y khoa), MedMCQA (trắc nghiệm y khoa đa chủ đề), PubMedQA và sáu chủ đề y khoa của MMLU, được bài báo viết tắt là Col-Med, Col-Bio, Pro-Med, Anatomy, Gene và Clinic (theo cách hiểu của nhóm, tương ứng với \textit{College Medicine, College Biology, Professional Medicine, Anatomy, Medical Genetics, Clinical Knowledge}; bài báo không ghi tên đầy đủ). Chỉ dùng phần kiểm thử, ở chế độ zero-shot; phần huấn luyện không được dùng để tinh chỉnh hay đưa vào dữ liệu truy xuất.
+		\item Hai tập kiểm chứng thông tin sức khỏe cộng đồng: \textbf{FakeHealth} (mô hình đánh giá bài tin theo các tiêu chí, trả lời \textit{Satisfactory}/\textit{Not Satisfactory}) và \textbf{PubHealth} (phân loại tuyên bố thành \textit{True}, \textit{False}, \textit{Unproven}, \textit{Mixture}).
+		\item \textbf{DiverseHealth}: $50$ câu hỏi lâm sàng thực tế do chính các tác giả thu thập, tập trung vào công bằng y tế (bệnh hiếm, sức khỏe nhóm thiểu số, bệnh đồng mắc, sử dụng thuốc, rượu, COVID-19, béo phì, tự sát, quản lý bệnh mạn tính).
+	\end{itemize}
 \end{itemize}
 
-\textbf{Ghi chú bổ sung:} Phần này được hoàn thiện dựa trên các bài báo Survey RAG in Biomedicine, KG-RAG/SPOKE, BiomedRAG, MedGraphRAG và PubMed Reasoner. Cần trình bày chính xác tên bộ dữ liệu, đặc điểm, quy mô và vai trò của từng bộ dữ liệu theo nội dung bài báo tương ứng.
+Như vậy, MIMIC-IV, MedC-K và UMLS là dữ liệu để truy xuất, \emph{không} phải tập kiểm thử. Bài báo cũng không báo cáo kết quả định lượng nào trên MIMIC-IV. Các mô hình nền gồm Llama2 (13B, 70B), Llama3 (8B, 70B), Gemini-pro (\texttt{gemini-1.0-pro}) và GPT-4 (\texttt{gpt-4-0613}); đồ thị được dựng bằng Llama3-70B.
 
-\section{Các độ đo đánh giá được sử dụng trong những nghiên cứu}
+\subsection{PubMed Reasoner: hai benchmark và nguồn tri thức trực tuyến}
+\label{subsec:ch3_pubmedreasoner_data}
+
+PubMed Reasoner~\cite{Zhang2026} chỉ đánh giá trên hai tập: \textbf{PubMedQA} và \textbf{MMLU Clinical Knowledge} (MMLU-CK). Nguồn tri thức không phải một kho dựng sẵn mà là \emph{công cụ tìm kiếm PubMed trực tuyến}: tác tử sinh truy vấn MeSH, gọi PubMed và đọc các bài trả về. Với PubMedQA, việc truy xuất bị giới hạn trong khoảng năm xuất bản mà bộ dữ liệu quy định. Bài báo không nêu kích thước tập kiểm thử đã chạy (Mục~\ref{subsec:ch6_cross_compare} phân tích hệ quả của điểm này). Các mô hình nền là GPT-4o và Gemini-2.5 Pro/Flash; bản arXiv~\cite{Zhang2026arxiv} bổ sung kết quả với Qwen2.5 (1.5B, 7B, 72B).
+
+\subsection{Nhận xét chung về dữ liệu}
+\label{subsec:ch3_data_remarks}
+
+Các tên thường được nhắc tới nhất (PubMedQA, MedQA, MedMCQA, MMLU, FakeHealth, PubHealth, GIT, ChemProt, DDI) chỉ là một phần dữ liệu của nhóm bài báo. Bên cạnh đó còn có GIT-RE, ade-corpus-v2, MTsample, UMLS, ADInt (BiomedRAG), DiverseHealth (MedGraphRAG), MMLU-CK (PubMed Reasoner) và bốn bộ câu hỏi tự xây của KG-RAG. Còn MIMIC-IV, dù hay được nhắc cùng các benchmark, trong nhóm bài này chỉ đóng vai dữ liệu truy xuất. Sau khi đối chiếu, nhóm rút ra ba nhận xét:
+
+\begin{enumerate}
+	\item \textbf{Không có tập dữ liệu chung cho cả bốn phương pháp.} Chỉ MedGraphRAG và PubMed Reasoner cùng dùng PubMedQA. ``MMLU-Clinic'' của MedGraphRAG nhiều khả năng cũng là chủ đề \textit{Clinical Knowledge} mà PubMed Reasoner gọi là MMLU-CK, nhưng hai bài không nêu số câu hay phiên bản, nên chưa thể khẳng định đây là cùng một tập câu hỏi.
+	\item \textbf{Phần lớn benchmark là câu hỏi đóng} (trắc nghiệm, yes/no/maybe, True/False) hoặc tác vụ có nhãn cấu trúc. Chỉ DiverseHealth ($50$ câu) và phần đánh giá dạng trả lời dài của MedGraphRAG, PubMed Reasoner là xét câu trả lời tự do.
+	\item \textbf{Nguy cơ rò rỉ tập kiểm thử} mà bài tổng quan cảnh báo áp dụng trực tiếp cho MedQA và PubMedQA, là những tập mà MedGraphRAG và PubMed Reasoner dùng với GPT-4, GPT-4o và Llama3. Không bài nào trong nhóm kiểm tra riêng nguy cơ này.
+\end{enumerate}
+
+% ==============================================================================
+\section{Các độ đo được sử dụng trong các bài báo}
+\label{sec:ch3_metrics}
+
+Mục này trình bày các độ đo mà các bài trong nhóm thực sự báo cáo, chia thành năm nhóm: độ đo trên nhãn (Accuracy, Precision/Recall/F1), độ đo tương đồng tập hợp (Jaccard), độ đo cho bước truy xuất, đánh giá bởi con người và LLM, và chi phí vận hành. Bảng~\ref{tab:ch3_summary} ở Mục~\ref{sec:ch3_summary} cho biết bài nào dùng độ đo nào.
 
 \subsection{Accuracy}
+\label{subsec:ch3_accuracy}
 
-Accuracy (độ chính xác) đo lường tỷ lệ dự đoán đúng trên tổng số mẫu được đánh giá. Đây là một trong hai độ đo chính được sử dụng trong bài báo PubMedQA để đánh giá khả năng dự đoán nhãn \textit{yes/no/maybe}.
-
+Accuracy là tỷ lệ mẫu được dự đoán đúng trên tổng số mẫu đánh giá:
 \[
-\mathrm{Accuracy}
-=
-\frac{\text{Số dự đoán đúng}}
-{\text{Tổng số mẫu}}
+\mathrm{Accuracy} = \frac{\text{Số mẫu dự đoán đúng}}{\text{Tổng số mẫu}}.
 \]
+Đây là độ đo chung của mọi bài có tác vụ hỏi đáp: PubMedQA (cùng với Macro-F1), KG-RAG (True/False và MCQ), MedGraphRAG (MultiMedQA, FakeHealth, PubHealth) và PubMed Reasoner (PubMedQA, MMLU-CK). Một mẫu được tính đúng khi nhãn hoặc phương án mô hình chọn trùng với đáp án chuẩn. MedGraphRAG lấy câu trả lời bằng \textit{5-shot response ensemble}, tức tổng hợp từ $5$ lần sinh; PubMed Reasoner sinh một lượt.
 
-Trong PubMedQA, một dự đoán được tính là đúng khi nhãn mà mô hình đưa ra trùng với nhãn chuẩn do con người gán.
+\textbf{Accuracy dạng bootstrap trong KG-RAG.} Thay vì báo cáo một con số duy nhất, Soman và cộng sự~\cite{Soman2024} lấy ngẫu nhiên có hoàn lại $150$ câu hỏi, lặp lại $1000$ lần, tính Accuracy cho mỗi lần lấy mẫu rồi báo cáo trung bình $\pm$ độ lệch chuẩn của phân phối thu được (ví dụ Llama-2-13b trên MCQ tăng từ $0{,}31 \pm 0{,}03$ lên $0{,}53 \pm 0{,}03$ khi dùng KG-RAG). Khi cần so hai mô hình, các tác giả dùng T-test trên hai phân phối này (ví dụ GPT-3.5-Turbo so với GPT-4 trên MCQ: $P < 0{,}0001$, $N = 1000$). Đây là bài duy nhất trong nhóm báo cáo độ dao động của Accuracy; các bài còn lại chỉ đưa ra một giá trị điểm.
 
-Tuy nhiên, Accuracy có thể chưa phản ánh đầy đủ hiệu quả của mô hình khi dữ liệu mất cân bằng. Ví dụ, trong PQA-A, tỷ lệ nhãn \textit{yes} chiếm 92,8\%. Một mô hình luôn dự đoán \textit{yes} vẫn đạt Accuracy cao dù không nhận diện tốt các lớp còn lại. Vì vậy, bài báo sử dụng thêm Macro-F1 để đánh giá.
+\subsection{Precision, Recall, F1: Macro-F1 và Micro-F1}
+\label{subsec:ch3_f1}
 
-\subsection{F1-score và Macro-F1}
-
-F1-score là trung bình điều hòa giữa Precision và Recall, giúp đánh giá sự cân bằng giữa khả năng dự đoán đúng các mẫu thuộc một lớp và khả năng tìm ra các mẫu thực sự thuộc lớp đó.
-
+Với một lớp (hoặc một loại đối tượng cần trích xuất) đang xét, gọi $TP$ là số dự đoán đúng thuộc lớp đó, $FP$ là số dự đoán nhầm vào lớp đó, $FN$ là số mẫu thực sự thuộc lớp đó nhưng bị bỏ sót. Khi đó:
 \[
-\mathrm{Precision}
-=
-\frac{TP}{TP+FP}
+\mathrm{Precision} = \frac{TP}{TP+FP}, \qquad
+\mathrm{Recall} = \frac{TP}{TP+FN}, \qquad
+\mathrm{F1} = \frac{2 \cdot \mathrm{Precision} \cdot \mathrm{Recall}}{\mathrm{Precision} + \mathrm{Recall}}.
 \]
-
+Khi có $K$ lớp, có hai cách gộp:
 \[
-\mathrm{Recall}
-=
-\frac{TP}{TP+FN}
+\mathrm{Macro\text{-}F1} = \frac{1}{K}\sum_{c=1}^{K} \mathrm{F1}_c, \qquad
+\mathrm{Micro\text{-}F1} = \frac{2 P_{\mu} R_{\mu}}{P_{\mu} + R_{\mu}},
 \]
-
+với
 \[
-\mathrm{F1}
-=
-2 \times
-\frac{\mathrm{Precision}\times\mathrm{Recall}}
-{\mathrm{Precision}+\mathrm{Recall}}
+P_{\mu} = \frac{\sum_c TP_c}{\sum_c (TP_c + FP_c)}, \qquad
+R_{\mu} = \frac{\sum_c TP_c}{\sum_c (TP_c + FN_c)}.
 \]
+Macro-F1 cho mỗi lớp trọng số như nhau, nên lớp hiếm có ảnh hưởng ngang lớp phổ biến. Micro-F1 cộng dồn trên toàn bộ dự đoán, nên bị chi phối bởi các lớp nhiều mẫu.
 
-Trong đó:
+\textbf{Vì sao PubMedQA cần Macro-F1.} Nhãn trong tập kiểm thử PQA-L mất cân bằng: \textit{yes} chiếm khoảng $55{,}2\%$. Mô hình ``đa số'' (\textit{majority baseline}) luôn trả lời \textit{yes} mà không đọc câu hỏi vẫn đạt Accuracy $55{,}20\%$. Tuy nhiên, với mô hình này, lớp \textit{yes} có Precision $= 0{,}552$, Recall $= 1$, nên $\mathrm{F1}_{yes} = 2 \cdot 0{,}552 / 1{,}552 \approx 0{,}711$, còn hai lớp \textit{no} và \textit{maybe} có F1 bằng $0$. Do đó Macro-F1 $\approx 0{,}711/3 \approx 23{,}7\%$, khớp với giá trị $23{,}71\%$ mà Jin và cộng sự~\cite{Jin2019} báo cáo (Bảng 5). Accuracy làm mô hình không học gì trông như đạt hơn một nửa số điểm, trong khi Macro-F1 phản ánh đúng rằng mô hình bỏ qua hoàn toàn lớp \textit{no} và \textit{maybe}. Vì vậy, các bài RAG chỉ báo cáo Accuracy trên PubMedQA (MedGraphRAG, PubMed Reasoner) cung cấp ít thông tin hơn so với thiết lập đánh giá gốc của bộ dữ liệu.
+
+\textbf{Micro Precision/Recall/F1 trong BiomedRAG.} Li và cộng sự~\cite{Li2025} báo cáo Micro Precision, Recall và F1 cho cả bốn tác vụ. Với trích xuất bộ ba, một bộ ba $\langle$thực thể đầu, quan hệ, thực thể đuôi$\rangle$ chỉ được tính đúng khi \emph{cả ba} thành phần đều đúng; con số này gọi là \textit{Triple-F1}. Bài báo còn tách riêng F1 cho thực thể, cho quan hệ và cho bộ ba (Bảng 4) để chỉ ra mô hình sai ở khâu nào. Trích xuất quan hệ, phân loại văn bản và dự đoán liên kết dùng cùng cách tính. Cần lưu ý rằng với tác vụ mà mỗi mẫu có đúng một nhãn dự đoán và một nhãn chuẩn (như phân loại văn bản), Micro-F1 về mặt toán học bằng chính Accuracy.
+
+\subsection{Độ tương đồng Jaccard}
+\label{subsec:ch3_jaccard}
+
+Với hai tập hợp $A$ (các thực thể mô hình trả về) và $B$ (các thực thể chuẩn), độ tương đồng Jaccard là
+\[
+J(A, B) = \frac{|A \cap B|}{|A \cup B|} \in [0, 1].
+\]
+KG-RAG dùng Jaccard trên bộ $165$ câu chọn siêu tham số: GPT-4 trả lời ở dạng JSON, các tác giả phân tích JSON thành tập thực thể rồi so với đáp án chuẩn. Kết quả cho thấy mô hình nhúng PubMedBert cho Jaccard trung bình cao hơn MiniLM khoảng $10\%$ với câu một bệnh ($0{,}67$ so với $0{,}61$) và $8{,}1\%$ với câu hai bệnh ($0{,}4$ so với $0{,}37$), nên PubMedBert được chọn. Jaccard ở đây chỉ phục vụ việc chọn cấu hình, không phải độ đo hiệu năng cuối cùng.
+
+\subsection{Độ đo cho bước truy xuất và mức bám bằng chứng}
+\label{subsec:ch3_retrieval_metrics}
+
+Không bài nào trong nhóm dùng các độ đo xếp hạng chuẩn của truy xuất thông tin (Mục~\ref{sec:ch3_extended}). Thay vào đó, mỗi bài tự định nghĩa độ đo riêng cho bước truy xuất:
 
 \begin{itemize}
-    \item $TP$: Số mẫu được dự đoán đúng là thuộc lớp đang xét.
-    \item $FP$: Số mẫu bị dự đoán nhầm là thuộc lớp đang xét.
-    \item $FN$: Số mẫu thực sự thuộc lớp đang xét nhưng bị dự đoán sang lớp khác.
+	\item \textbf{Retrieval accuracy và độ bền (KG-RAG).} Trên bộ $100$ câu so sánh RAG, độ đo này là tỷ lệ câu hỏi mà phương pháp lấy được đúng ngữ cảnh bệnh--gene cần thiết từ SPOKE: chỉ mục toàn văn đạt $61\%$, Cypher-RAG $75\%$, KG-RAG $97\%$. Độ bền (\textit{robustness}) được đo bằng cách chuyển tên thực thể sang chữ thường rồi đo lại. Khi đó Cypher-RAG giảm còn $0\%$, chỉ mục toàn văn còn $58\%$, còn KG-RAG giữ ở $97\%$.
+	\item \textbf{Precision và Recall của thuật ngữ MeSH} (PubMed Reasoner). Tập thuật ngữ MeSH trong truy vấn cuối cùng được so với tập MeSH chuẩn mà PubMedQA cung cấp kèm mỗi bài báo. Vì MMLU không có nhãn MeSH, độ đo này chỉ tính được trên PubMedQA.
+	\item \textbf{EGR --- \textit{Evidence-Grounded Response Rate} (PubMed Reasoner).} EGR là tỷ lệ câu hỏi có câu trả lời cuối cùng trích dẫn ít nhất một phát hiện (\textit{finding}) đã vượt qua kiểm tra độ bao phủ và độ phù hợp ở bước truy xuất phản chiếu:
+	\[
+	\mathrm{EGR} = \frac{\#\{\text{câu trả lời trích dẫn} \geq 1 \text{ phát hiện đạt kiểm tra}\}}{\#\{\text{câu hỏi}\}}.
+	\]
+	EGR được dùng trong thí nghiệm loại bỏ thành phần (\textit{ablation}): bỏ mô-đun tự phê bình làm EGR giảm từ $82{,}64\%$ xuống $64{,}46\%$. Cần lưu ý rằng EGR chỉ kiểm tra câu trả lời \emph{có trích dẫn} bằng chứng đạt chuẩn hay không, không kiểm tra từng khẳng định trong câu trả lời có thực sự được bằng chứng đó hỗ trợ.
+	\item \textbf{ESD --- \textit{Evidence Sufficiency Depth} (PubMed Reasoner, bản arXiv~\cite{Zhang2026arxiv}).} ESD là số bài báo được đọc trước khi tiêu chí dừng sớm được thỏa mãn; giá trị càng nhỏ nghĩa là bằng chứng đủ được tìm thấy càng sớm. Trên PubMedQA, khoảng $65\%$ câu hỏi đạt đủ bằng chứng trong $5$ bài đầu tiên ($65{,}8\%$ với GPT và $65{,}2\%$ với Gemini). Bản ACL chỉ nhắc tên độ đo này mà không trình bày kết quả.
 \end{itemize}
 
-Đối với bài toán phân loại nhiều lớp, Macro-F1 được tính bằng cách lấy trung bình F1-score của từng lớp, trong đó mỗi lớp có trọng số như nhau:
+\subsection{Đánh giá bởi con người và LLM-as-a-judge}
+\label{subsec:ch3_human_llm_eval}
 
-\[
-\mathrm{Macro\text{-}F1}
-=
-\frac{1}{K}
-\sum_{i=1}^{K} F1_i
-\]
+Accuracy chỉ chấm nhãn cuối cùng, không cho biết lời giải thích và trích dẫn có đúng hay không. Hai bài sinh câu trả lời dài là MedGraphRAG và PubMed Reasoner bổ sung đánh giá chất lượng theo hai cách khác nhau.
 
-Trong đó $K$ là số lượng lớp và $F1_i$ là F1-score của lớp thứ $i$.
-
-PubMedQA có ba lớp \textit{yes}, \textit{no} và \textit{maybe}. Do đó, Macro-F1 giúp đánh giá hiệu quả dự đoán trên cả ba lớp, tránh việc kết quả đánh giá bị chi phối quá nhiều bởi lớp chiếm đa số.
-
-\subsection{Kết quả đánh giá trên PubMedQA}
-
-Bài báo của Jin và cộng sự (2019) sử dụng Accuracy và Macro-F1 để đánh giá hiệu quả của các mô hình trên tập kiểm thử PQA-L. Tác giả cũng đo lường hiệu suất của con người để tạo ra một mốc tham chiếu cho bài toán.
-
-\begin{table}[htbp]
-\centering
-\caption{Hiệu suất của con người trên tập kiểm thử PQA-L}
-\label{tab:pubmedqa_human}
-\begin{tabular}{|l|c|c|}
-\hline
-\textbf{Thiết lập đánh giá} & \textbf{Accuracy (\%)} & \textbf{Macro-F1 (\%)} \\
-\hline
-Reasoning-free & 90,40 & 84,18 \\
-\hline
-Reasoning-required & 78,00 & 72,19 \\
-\hline
-\end{tabular}
-\end{table}
-
-Kết quả cho thấy hiệu suất của người gán nhãn giảm khi không được cung cấp phần kết luận và phải tự suy luận từ ngữ cảnh. Cụ thể, Accuracy giảm từ 90,40\% xuống 78,00\%, còn Macro-F1 giảm từ 84,18\% xuống 72,19\%. Điều này phản ánh mức độ khó của thiết lập reasoning-required, trong đó câu trả lời không được thể hiện trực tiếp trong đầu vào.
-
-Trong thiết lập reasoning-required, kết quả tốt nhất của mô hình BioBERT với huấn luyện nhiều giai đoạn và giám sát bổ sung đạt Accuracy 68,08\% và Macro-F1 52,72\%.
-
-\begin{table}[htbp]
-\centering
-\caption{Một số kết quả đánh giá mô hình trên PQA-L trong thiết lập reasoning-required}
-\label{tab:pubmedqa_model_results}
-\begin{tabular}{|l|c|c|}
-\hline
-\textbf{Mô hình/Phương pháp} & \textbf{Accuracy (\%)} & \textbf{Macro-F1 (\%)} \\
-\hline
-Majority baseline & 55,20 & 23,71 \\
-\hline
-Human (single annotator) & 78,00 & 72,19 \\
-\hline
-BioBERT (multi-phase, không giám sát bổ sung) & 67,66 & 52,41 \\
-\hline
-BioBERT (multi-phase, có giám sát bổ sung) & 68,08 & 52,72 \\
-\hline
-\end{tabular}
-\end{table}
-
-\textit{Nguồn: Jin và cộng sự (2019), Table 4 và Table 5.}
-
-Kết quả cho thấy BioBERT với huấn luyện nhiều giai đoạn và giám sát bổ sung đạt kết quả tốt nhất trong các mô hình được so sánh. Tuy nhiên, hiệu suất này vẫn thấp hơn kết quả của một người gán nhãn đơn lẻ trong thiết lập reasoning-required.
-
-\textbf{Lưu ý:} Các kết quả trên là kết quả đánh giá mô hình hỏi đáp trên bộ dữ liệu PubMedQA, không phải kết quả đánh giá trực tiếp một hệ thống RAG.
-
-\subsection{Các độ đo khác trong phạm vi khảo sát}
-
-Ngoài Accuracy và Macro-F1, các nghiên cứu còn lại trong phạm vi khảo sát sử dụng những độ đo khác nhau để đánh giá chất lượng câu trả lời, khả năng truy xuất bằng chứng và hiệu quả vận hành của hệ thống.
-
-\textbf{Ghi chú bổ sung:} Các nội dung dưới đây cần được trình bày dựa trên định nghĩa và cách sử dụng trong từng bài báo tương ứng. Bài báo PubMedQA không cung cấp các độ đo này.
+\textbf{MedGraphRAG: chấm điểm bởi con người.} Hội đồng gồm $7$ bác sĩ có chứng chỉ hành nghề và $5$ người dùng phổ thông chấm câu trả lời trên $120$ câu MultiMedQA và $50$ câu DiverseHealth, theo thang $5$ mức, trên năm tiêu chí:
 
 \begin{itemize}
-    \item \textbf{Triple-F1:} Ghi chú: bổ sung theo bài báo sử dụng độ đo này.
-    \item \textbf{Citation Precision và Citation Recall:} Ghi chú: bổ sung theo bài báo sử dụng các độ đo đánh giá trích dẫn nguồn.
-    \item \textbf{Likert:} Ghi chú: bổ sung theo bài báo sử dụng đánh giá bằng thang Likert, bao gồm đánh giá bởi con người hoặc LLM-judge.
-    \item \textbf{EGR:} Ghi chú: bổ sung tên đầy đủ, định nghĩa và cách tính theo bài báo gốc.
-    \item \textbf{Jaccard:} Ghi chú: bổ sung định nghĩa và cách áp dụng theo bài báo sử dụng độ đo này.
-    \item \textbf{Token consumption:} Ghi chú: bổ sung số liệu và cách đo mức tiêu thụ token theo bài báo tương ứng.
-    \item \textbf{Số lần gọi API:} Ghi chú: bổ sung cách thống kê số lần gọi API theo bài báo tương ứng.
-    \item \textbf{Latency:} Ghi chú: bổ sung cách đo độ trễ và kết quả thực nghiệm theo bài báo tương ứng.
+	\item \textit{Pertinence} (mức độ liên quan đến câu hỏi);
+	\item \textit{Correctness} (tính đúng đắn);
+	\item \textit{Citation Precision} (CP --- các trích dẫn đưa ra có chính xác, đúng nguồn hay không);
+	\item \textit{Citation Recall} (CR --- các khẳng định cần dẫn chứng có được trích dẫn đầy đủ hay không);
+	\item \textit{Understandability} (mức dễ hiểu, kể cả với người không chuyên).
 \end{itemize}
 
-\section{Các độ đo mở rộng từ Survey}
+Cần nhấn mạnh rằng Citation Precision và Citation Recall ở đây là \emph{điểm do người chấm cho}, không phải độ đo tự động tính theo công thức Precision và Recall ở Mục~\ref{subsec:ch3_f1}. Bảng 2 của bài báo báo cáo điểm tổng hợp (ví dụ MedGraphRAG đạt CP $92$, CR $86$ trên MultiMedQA), nhưng bài không giải thích cách quy đổi từ thang $5$ mức sang các con số này, cũng không báo cáo độ đồng thuận giữa người chấm.
 
-Ngoài các độ đo được sử dụng trong những nghiên cứu cụ thể, bài Survey về RAG trong lĩnh vực y sinh còn đề cập đến các hướng đánh giá mở rộng nhằm xem xét chất lượng và độ tin cậy của câu trả lời trong bối cảnh y tế.
+\textbf{PubMed Reasoner: LLM làm giám khảo, có kiểm tra lại bằng con người.} Chất lượng giải thích được chấm theo bốn trục:
 
-Theo phạm vi đề cương, hai độ đo được lựa chọn để trình bày là RaTEScore và Faithfulness.
+\begin{itemize}
+	\item \textit{Reasoning Soundness}: chuỗi lập luận mạch lạc, nhất quán;
+	\item \textit{Evidence Grounding}: các khẳng định được y văn hỗ trợ rõ ràng;
+	\item \textit{Clinical Relevance}: trả lời đúng trọng tâm câu hỏi y sinh, không chung chung;
+	\item \textit{Trustworthiness}: phù hợp với tri thức y sinh đã được xác lập, không gây hiểu lầm.
+\end{itemize}
+
+GPT-4 đóng vai giám khảo (\textit{LLM-as-a-judge}) theo hai hình thức: so sánh từng cặp câu trả lời và báo cáo tỷ lệ thắng/hòa/thua (\textit{Win/Tie/Loss}), và chấm điểm Likert từ $1$ đến $5$ cho từng trục. Để kiểm tra giám khảo LLM, bản ACL bổ sung một nghiên cứu ưu tiên của con người trên $39$ mẫu ngẫu nhiên: $3$ chuyên gia xem các câu trả lời đã ẩn danh, xếp theo thứ tự ngẫu nhiên, và chọn câu mình ưa thích hơn. Sau khi gộp kết quả thành hai loại \textit{Win} và \textit{Non-win} (gộp hòa và thua), mức đồng thuận giữa giám khảo LLM và lựa chọn đa số của chuyên gia được đo bằng hệ số Cohen's $\kappa$:
+\[
+\kappa = \frac{p_o - p_e}{1 - p_e},
+\]
+trong đó $p_o$ là tỷ lệ trường hợp hai bên đồng ý và $p_e$ là tỷ lệ đồng ý kỳ vọng nếu hai bên chọn ngẫu nhiên theo phân bố nhãn của mỗi bên. Kết quả $\kappa = 0{,}448$, được các tác giả đánh giá là đồng thuận ở mức trung bình (\textit{moderate}). Với chỉ $39$ mẫu, ước lượng này còn nhiều bất định.
+
+\subsection{Chi phí và độ trễ}
+\label{subsec:ch3_cost}
+
+Ba đại lượng vận hành thường được quan tâm là số token, số lần gọi API và độ trễ. Mỗi bài chỉ báo cáo một phần trong số đó:
+
+\begin{itemize}
+	\item \textbf{Số token.} KG-RAG đo tổng số token trung bình mỗi câu trên bộ $100$ câu so sánh RAG: $3.693$ token so với $8.006$ của Cypher-RAG và $10.590$ của chỉ mục toàn văn, tức giảm $53{,}9\%$ và $65{,}1\%$. PubMed Reasoner tách riêng token đầu vào và token đầu ra (Bảng 3, dùng chung mô hình nền GPT-4 cho mọi phương pháp).
+	\item \textbf{Số lần gọi.} PubMed Reasoner là bài duy nhất đếm số lần gọi API của LLM và số lần gọi tìm kiếm PubMed cho mỗi câu hỏi.
+	\item \textbf{Độ trễ.} Không bài nào đo độ trễ một cách hệ thống. MedGraphRAG chỉ nêu ở phần hạn chế rằng mỗi câu hỏi mất khoảng $70$ giây ở bước truy xuất và trả lời, còn Hình 5 của bài biểu diễn thời gian xử lý và Accuracy trên MedQA theo số tầng U-Retrieval (từ $0$ đến $9$ tầng). Bài không có bảng so sánh độ trễ với RAG thường hay GraphRAG. PubMed Reasoner đo chi phí bằng token và số lần gọi, không đo thời gian. BiomedRAG chỉ nhận xét định tính rằng chunk lớn làm tăng thời gian huấn luyện và suy luận; bài không đo chi phí hay thời gian.
+\end{itemize}
+
+Do mỗi bài đo chi phí theo một đơn vị khác nhau và trên mô hình nền khác nhau, các con số chi phí không so sánh được giữa các bài; Chương~6 chỉ so sánh chúng ở mức định tính.
+
+% ==============================================================================
+\section{Các độ đo mở rộng từ bài tổng quan}
+\label{sec:ch3_extended}
+
+Mục 6.3 trong bài tổng quan của He và cộng sự~\cite{He2025} (trang 22--24) hệ thống hóa các độ đo đánh giá RAG y sinh theo ba bước của quy trình: truy xuất, xếp hạng lại và sinh câu trả lời, cùng một nhóm độ đo theo tác vụ. Thông điệp chính của mục này là việc đánh giá đang dịch chuyển từ so khớp n-gram sang kiểm tra theo thực thể y khoa. Lý do là các độ đo bề mặt có thể cho điểm cao một câu trả lời sai về lâm sàng, chẳng hạn nhầm \textit{hypotension} (hạ huyết áp) với \textit{hypertension} (tăng huyết áp), hoặc bỏ sót một từ phủ định (``bệnh nhân \emph{không} bị viêm phổi''). Bảng~\ref{tab:ch3_survey_metrics} đối chiếu danh sách đó với sáu bài trong nhóm.
+
+\begin{table}[!htb]
+	\centering
+	\caption{Các độ đo đánh giá trong bài tổng quan và mức độ sử dụng trong các bài của nhóm (Nguồn danh sách độ đo: He và cộng sự, 2025~\cite{He2025}, Mục 6.3; cột cuối do nhóm đối chiếu).}
+	\label{tab:ch3_survey_metrics}
+	\linespread{1}\small
+	\renewcommand{\arraystretch}{1.15}
+	\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.3cm}}
+		\toprule
+		\textbf{Bước / nhóm} & \textbf{Độ đo} & \textbf{Ý tưởng} & \textbf{Bài trong nhóm dùng} \\
+		\midrule
+		Truy xuất & Precision@$k$, Recall@$k$, MAP@$k$, nDCG@$k$ & Tỷ lệ tài liệu liên quan trong top-$k$; mức tìm đủ; thứ hạng của tài liệu liên quan; mức liên quan có phân cấp. & Không bài nào \\
+		Xếp hạng lại & Chênh lệch (delta) các độ đo trên trước và sau bộ xếp hạng lại & Khả năng loại tài liệu gây nhiễu, với ngưỡng $k$ nhỏ hơn. & Không bài nào \\
+		Sinh --- bề mặt & ROUGE-N/L, BLEU & Trùng lặp n-gram với văn bản tham chiếu. & Không bài nào \\
+		Sinh --- ngữ nghĩa & BERTScore, BLEURT & So khớp embedding; mô hình học để mô phỏng điểm của người chấm. & Không bài nào \\
+		Sinh --- thực thể & RaTEScore & F1 trên các thực thể và quan hệ y khoa trích ra. & Không bài nào \\
+		Theo tác vụ & Accuracy, Macro-F1, AUROC & Phân loại; Macro-F1 để tránh thiên lệch về lớp đa số. & Accuracy: Jin, KG-RAG, MedGraphRAG, PubMed Reasoner; Macro-F1: chỉ Jin; AUROC: không bài nào \\
+		 & F1 mức thực thể & Nhận dạng thực thể, yêu cầu khớp chính xác ranh giới. & BiomedRAG (F1 thực thể ở Bảng 4, dạng micro, trong tác vụ trích xuất bộ ba) \\
+		 & Tỷ lệ hoàn thành tác vụ, điểm an toàn & Đánh giá hội thoại lâm sàng, thường cần LLM giám khảo hoặc chuyên gia. & Không có tác vụ hội thoại; LLM giám khảo và chuyên gia được dùng cho câu trả lời dài (MedGraphRAG, PubMed Reasoner) \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+Đối chiếu này cho thấy các bài trong nhóm gần như không dùng bộ độ đo chuẩn mà bài tổng quan đề xuất: không bài nào đo chất lượng xếp hạng của bộ truy xuất bằng Precision@$k$ hay nDCG@$k$, và không bài nào dùng độ đo tự động cho văn bản sinh ra. Hai mục dưới đây trình bày kỹ hơn hai độ đo đáng chú ý nhất cho hướng phát triển tiếp theo của RAG y sinh.
 
 \subsection{RaTEScore}
+\label{subsec:ch3_ratescore}
 
-\textbf{Ghi chú bổ sung:} Trình bày khái niệm, mục đích, phương pháp tính và ý nghĩa của RaTEScore theo bài Survey và tài liệu gốc được Survey trích dẫn.
+RaTEScore~\cite{Zhao2024RaTE} được bài tổng quan xếp vào nhóm độ đo ``mức lâm sàng'' dựa trên thực thể (He và cộng sự~\cite{He2025}, Mục 6.3.3, trang 24). Cách hoạt động như sau:
 
-\textbf{Đóng góp từ PubMedQA:} Không có. Jin và cộng sự (2019) không sử dụng hoặc báo cáo RaTEScore.
+\begin{enumerate}
+	\item Trích các thực thể y khoa (ví dụ bệnh, vị trí giải phẫu) và quan hệ giữa chúng từ cả văn bản do mô hình sinh ra và văn bản tham chiếu.
+	\item So khớp hai tập ``sự kiện'' (\textit{fact}) thu được, thay vì so khớp từ ngữ.
+	\item Tính F1 trên các sự kiện khớp nhau.
+\end{enumerate}
+
+Nhờ so trên thực thể và quan hệ, RaTEScore phân biệt được những câu gần giống nhau về từ ngữ nhưng trái nghĩa về lâm sàng, vốn là điểm yếu của BLEU và ROUGE. Theo bài tổng quan, đây là độ đo hiện đại nhất để kiểm định báo cáo chẩn đoán hình ảnh và ghi chép lâm sàng.
+
+\textbf{Mức độ sử dụng trong nhóm:} không bài nào trong năm bài báo phương pháp và dữ liệu (PubMedQA, KG-RAG, BiomedRAG, MedGraphRAG, PubMed Reasoner) dùng RaTEScore. Điều này dễ hiểu vì RaTEScore cần một văn bản tham chiếu dạng tự do (như báo cáo X-quang), trong khi các bài chủ yếu đánh giá trên câu hỏi đóng. Tuy vậy, nếu áp dụng cho phần trả lời dài của MedGraphRAG hay PubMed Reasoner, RaTEScore có thể bổ sung một thước đo tự động, lặp lại được, cho tiêu chí ``đúng đắn'' hiện đang phải dựa vào người chấm hoặc GPT-4. Đây là nhận định của nhóm.
 
 \subsection{Faithfulness}
+\label{subsec:ch3_faithfulness}
 
-\textbf{Ghi chú bổ sung:} Trình bày khái niệm, mục đích đánh giá và cách xác định Faithfulness theo bài Survey và tài liệu gốc được Survey trích dẫn.
+Bài tổng quan \emph{không} định nghĩa độ đo Faithfulness. Thuật ngữ gần nhất trong bài chỉ là một nhận xét về hệ thống NetMe 2.0, rằng nội dung do LLM sinh ra cần ``bám sát cấu trúc đồ thị được truy xuất'' (trang 16). Ở Mục 8.2, bài tổng quan nêu vấn đề \textit{citation hallucination}: hệ thống đưa ra khẳng định y khoa đúng nhưng gắn với tài liệu không liên quan, và khuyến nghị bổ sung mô-đun kiểm chứng trích dẫn. Faithfulness là độ đo được dùng rộng rãi để định lượng đúng vấn đề này trong RAG nói chung, nên nhóm trình bày ở đây như một độ đo bổ sung \emph{từ ngoài bài tổng quan}.
 
-\textbf{Đóng góp từ PubMedQA:} Không có. Bài báo PubMedQA đánh giá khả năng phân loại câu trả lời thành ba nhãn bằng Accuracy và Macro-F1, không đánh giá tính trung thực của câu trả lời được sinh ra so với tài liệu truy xuất.
+Theo khung đánh giá RAGAS của Es và cộng sự~\cite{Es2024}, một câu trả lời $a$ được coi là trung thực (\textit{faithful}) với ngữ cảnh truy xuất $c$ nếu mọi khẳng định trong $a$ đều suy ra được từ $c$. Cách tính: dùng LLM tách $a$ thành tập khẳng định $S$, kiểm tra từng khẳng định có được $c$ hỗ trợ hay không, gọi $V \subseteq S$ là các khẳng định được hỗ trợ; khi đó
+\[
+\mathrm{Faithfulness} = \frac{|V|}{|S|}.
+\]
+Độ đo này khác EGR của PubMed Reasoner: EGR chỉ yêu cầu câu trả lời trích dẫn ít nhất một bằng chứng đạt chuẩn, còn Faithfulness kiểm tra \emph{từng} khẳng định. Nó cũng khác Citation Precision/Recall của MedGraphRAG ở chỗ được tính tự động, nên có thể áp dụng trên toàn bộ tập kiểm thử thay vì $170$ câu do người chấm.
 
-\section{Bảng tổng hợp tập dữ liệu và độ đo theo từng nghiên cứu}
+\textbf{Mức độ sử dụng trong nhóm:} không bài nào trong nhóm báo cáo Faithfulness. PubMedQA chỉ đánh giá nhãn phân loại bằng Accuracy và Macro-F1. Gần nhất với Faithfulness là tiêu chí \textit{Evidence Grounding} do GPT-4 chấm theo thang Likert trong PubMed Reasoner, nhưng đó là điểm tổng thể cho cả câu trả lời chứ không phải tỷ lệ khẳng định được hỗ trợ.
 
-Bảng dưới đây tổng hợp các tập dữ liệu và độ đo đánh giá theo sáu nghiên cứu được lựa chọn. Thông tin về PubMedQA được trình bày dựa trên bài báo gốc của Jin và cộng sự (2019). Các nội dung còn lại được bổ sung theo từng bài báo tương ứng.
+% ==============================================================================
+\section{Bảng tổng hợp dữ liệu và độ đo theo từng bài báo}
+\label{sec:ch3_summary}
 
-\begin{longtable}{|p{0.19\textwidth}|p{0.25\textwidth}|p{0.27\textwidth}|p{0.19\textwidth}|}
-\caption{Tổng hợp tập dữ liệu và độ đo đánh giá trong sáu nghiên cứu}
-\label{tab:dataset_metrics_summary}\\
-\hline
-\textbf{Nghiên cứu} &
-\textbf{Tập dữ liệu} &
-\textbf{Độ đo đánh giá} &
-\textbf{Ghi chú} \\
-\hline
-\endfirsthead
+Bảng~\ref{tab:ch3_summary} tổng hợp, cho từng bài, tập dữ liệu đánh giá, nguồn tri thức để truy xuất, độ đo, mô hình nền, việc có đánh giá bởi con người hay không và việc báo cáo chi phí/độ trễ.
 
-\hline
-\textbf{Nghiên cứu} &
-\textbf{Tập dữ liệu} &
-\textbf{Độ đo đánh giá} &
-\textbf{Ghi chú} \\
-\hline
-\endhead
+\begin{sidewaystable}[p]
+	\centering
+	\caption{Tổng hợp tập dữ liệu, độ đo, mô hình và hình thức đánh giá trong sáu bài báo (nhóm tổng hợp từ các bài gốc).}
+	\label{tab:ch3_summary}
+	\linespread{1}\footnotesize
+	\renewcommand{\arraystretch}{1.15}
+	\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.0cm}}
+		\toprule
+		\textbf{Bài báo} & \textbf{Tập dữ liệu đánh giá} & \textbf{Nguồn tri thức truy xuất} & \textbf{Độ đo} & \textbf{Mô hình} & \textbf{Đánh giá bởi con người} & \textbf{Chi phí / độ trễ} \\
+		\midrule
+		Survey (He và cs., 2025)~\cite{He2025} & Không chạy thực nghiệm; tổng hợp MedQA, PubMedQA, MMLU, ChemProt, MIMIC-III, BioASQ\ldots & Tổng hợp MIMIC-IV, PubMed, PMC, UMLS, SPOKE, StatPearls\ldots & Hệ thống hóa: P@$k$, R@$k$, MAP, nDCG, ROUGE, BLEU, BERTScore, BLEURT, RaTEScore, Accuracy, Macro-F1, AUROC & -- & -- & Thảo luận định tính (trilemma) \\
+		\midrule
+		PubMedQA (Jin và cs., 2019)~\cite{Jin2019} & PQA-L ($1.000$; kiểm thử $500$), PQA-U ($61.200$), PQA-A ($211.300$) & Không (ngữ cảnh cho sẵn) & Accuracy, Macro-F1 & Majority, Shallow Features, BiLSTM, ESIM + BioELMo, BioBERT & Có: $2$ sinh viên y khoa gán nhãn; đo hiệu năng một người ($78{,}00\%$) & Không \\
+		\midrule
+		KG-RAG (Soman và cs., 2024)~\cite{Soman2024} & Tự xây: $311$ True/False, $306$ MCQ, $100$ câu so sánh RAG, $165$ câu chọn siêu tham số & Đồ thị SPOKE & Accuracy (bootstrap $150 \times 1000$, trung bình $\pm$ độ lệch chuẩn, T-test), Jaccard, retrieval accuracy và độ bền & Llama-2-13b, GPT-3.5-Turbo (0613), GPT-4 & Chỉ để rà soát dữ liệu (chuyên gia loại mẫu sai); không chấm câu trả lời & Có: số token trung bình mỗi câu; không đo độ trễ \\
+		\midrule
+		BiomedRAG (Li và cs., 2025)~\cite{Li2025} & 8 tập / 4 tác vụ: GIT, ChemProt, DDI; GIT-RE; ade-corpus-v2, MTsample; UMLS, ADInt & Bộ nhớ chunk dựng từ tập kiểm định của chính tập dữ liệu & Micro Precision, Recall, F1 (Triple-F1; F1 thực thể, quan hệ, bộ ba) & MedLLaMA 13B, LLaMA2 13B, LLaMA-3.1-8B (tinh chỉnh), GPT-4 (zero-shot) & Không & Không đo (chỉ nhận xét định tính) \\
+		\midrule
+		MedGraphRAG (Wu và cs., 2025)~\cite{Wu2025} & 9 tập MultiMedQA (MedQA, MedMCQA, PubMedQA, 6 chủ đề MMLU), FakeHealth, PubHealth, DiverseHealth ($50$ câu) & MIMIC-IV (dữ liệu RAG); MedC-K, tài liệu FakeHealth/PubHealth, UMLS & Accuracy; điểm người chấm $5$ mức: Pertinence, Correctness, Citation Precision, Citation Recall, Understandability & Llama2 (13B, 70B), Llama3 (8B, 70B), Gemini-pro, GPT-4 & Có: $7$ bác sĩ + $5$ người phổ thông, $120$ câu MultiMedQA + $50$ câu DiverseHealth & Chỉ ước lượng: $\approx 70$ giây/câu; thời gian theo số tầng (Hình 5) \\
+		\midrule
+		PubMed Reasoner (Zhang và cs., 2026)~\cite{Zhang2026} & PubMedQA, MMLU-CK (không nêu kích thước tập kiểm thử) & Tìm kiếm PubMed trực tuyến (giới hạn theo năm với PubMedQA) & Accuracy; GPT-4 giám khảo: Win/Tie/Loss và Likert 1--5 (4 trục); Precision/Recall MeSH; EGR; ESD (bản arXiv) & GPT-4o, Gemini-2.5 Pro/Flash; Qwen2.5 (bản arXiv) & Có (bản ACL): $3$ chuyên gia, $39$ mẫu, Cohen's $\kappa = 0{,}448$ & Có: token đầu vào/ra, số lần gọi LLM, số lần tìm PubMed; không đo độ trễ \\
+		\bottomrule
+	\end{tabularx}
+\end{sidewaystable}
 
-Survey RAG in Biomedicine
-&
-Ghi chú: bổ sung theo Survey.
-&
-Ghi chú: bổ sung theo Survey, bao gồm RaTEScore và Faithfulness.
-&
-Nguồn tổng quan. \\
-\hline
+\textbf{Nhận xét.} Từ bảng tổng hợp, nhóm rút ra bốn điểm, làm cơ sở cho phần phê bình ở Mục~\ref{sec:ch6_critique}:
 
-PubMedQA
-&
-PQA-L, PQA-U, PQA-A.
-&
-Accuracy, Macro-F1.
-&
-Thông tin được trình bày chi tiết trong bài báo Jin và cộng sự (2019). \\
-\hline
+\begin{enumerate}
+	\item \textbf{Accuracy là độ đo chung duy nhất}, nhưng được tính trên các tập khác nhau và theo cách khác nhau (bootstrap trong KG-RAG; ensemble $5$ lần sinh trong MedGraphRAG; một lượt sinh trong PubMed Reasoner). BiomedRAG thì dùng Micro-F1 làm độ đo chính.
+	\item \textbf{Đánh giá chất lượng lập luận và trích dẫn còn mỏng}: chỉ MedGraphRAG có bác sĩ chấm ($170$ câu); PubMed Reasoner dựa chủ yếu vào GPT-4, với kiểm tra lại bằng con người trên $39$ mẫu; KG-RAG và BiomedRAG không có. Không bài nào báo cáo độ đồng thuận giữa các người chấm với nhau; PubMed Reasoner chỉ báo cáo độ đồng thuận giữa GPT-4 và chuyên gia.
+	\item \textbf{Chi phí được đo theo nhiều cách khác nhau, còn độ trễ hầu như không được đo.} Đây là khoảng trống lớn, vì độ trễ là một trục của Tam giác đánh đổi (Mục~\ref{sec:ch2_trilemma}).
+	\item \textbf{Các độ đo tự động cho văn bản sinh ra} mà bài tổng quan đề xuất, như RaTEScore hay BERTScore, cùng độ đo Faithfulness \textbf{chưa được bài nào trong nhóm sử dụng}.
+\end{enumerate}
 
-KG-RAG / SPOKE
-&
-Ghi chú: bổ sung theo bài báo Soman và cộng sự (2024).
-&
-Ghi chú: bổ sung theo bài báo Soman và cộng sự (2024).
-&
-Bài báo cải tiến RAG bằng đồ thị tri thức. \\
-\hline
-
-BiomedRAG
-&
-Ghi chú: bổ sung theo bài báo Li và cộng sự (2024).
-&
-Ghi chú: bổ sung theo bài báo Li và cộng sự (2024).
-&
-Bài báo về học bộ truy xuất ở mức chunk. \\
-\hline
-
-MedGraphRAG
-&
-Ghi chú: bổ sung theo bài báo Wu và cộng sự (2025).
-&
-Ghi chú: bổ sung theo bài báo Wu và cộng sự (2025).
-&
-Bài báo về GraphRAG trong y khoa. \\
-\hline
-
-PubMed Reasoner
-&
-Ghi chú: bổ sung theo bài báo Zhang và cộng sự (2026).
-&
-Ghi chú: bổ sung theo bài báo Zhang và cộng sự (2026).
-&
-Bài báo về tác tử suy luận động trên PubMed. \\
-\hline
-
-\end{longtable}
-
-\textbf{Nhận xét:}
-
-PubMedQA cung cấp bộ dữ liệu hỏi đáp y sinh với ba tập thành phần PQA-L, PQA-U và PQA-A, trong đó PQA-L được gán nhãn bởi con người và được sử dụng để đánh giá hiệu quả mô hình. Hai độ đo Accuracy và Macro-F1 được sử dụng để đánh giá khả năng dự đoán câu trả lời trong thiết lập reasoning-required và reasoning-free.
-
-Các độ đo còn lại trong phạm vi khảo sát hướng đến những khía cạnh khác nhau của hệ thống RAG, bao gồm chất lượng truy xuất, mức độ đầy đủ của trích dẫn, độ tin cậy của câu trả lời và hiệu quả vận hành. Những nội dung này được trình bày dựa trên các nghiên cứu tương ứng trong nhóm.
+Các nhận xét này cho thấy so sánh con số giữa các bài phải rất thận trọng. Chương~6 đi sâu vào từng điểm; chi tiết thiết lập thực nghiệm và kết quả của từng phương pháp được trình bày ở Mục~\ref{sec:ch4_biomedrag}, \ref{sec:ch4_kgrag}, \ref{sec:ch5_medgraphrag} và \ref{sec:ch5_pubmedreasoner}.
