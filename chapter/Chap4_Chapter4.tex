@@ -22,8 +22,8 @@ Theo Li và cộng sự (2025)~\cite{Li2025}, các LLM y sinh (MedLLaMA, GatorTr
 
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
-	\item \textit{Truy xuất cả câu hoặc cả đoạn đưa vào nhiều nhiễu.} Trong các tác vụ mà bài báo gọi là ``nhiều nhiễu'' (\textit{noise-intensive}) như trích xuất quan hệ mức câu hay phân loại văn bản, nhãn đầu ra thường chỉ phụ thuộc vào vài từ liên tiếp trong câu. Ví dụ, trong câu \textit{``Chitin synthetase was activated by fungal acid proteases; however, it was subsequently destroyed by proteases from both animal and plant sources''}, quan hệ \texttt{STIMULATES} giữa \textit{proteases} và \textit{synthetase} được nhận ra từ cụm \textit{``was activated by''}; phần còn lại của câu là nhiễu đối với nhãn này.
-	\item \textit{Bộ truy xuất cố định không biết LLM cần gì.} Các phương pháp trước thường dùng một bộ truy xuất cố định, chẳng hạn K láng giềng gần nhất (KNN), để lấy văn bản giống câu đầu vào nhất; không có gì bảo đảm văn bản đó thực sự giúp LLM sinh đúng đầu ra.
+	\item \textit{Chưa khai thác đầy đủ thông tin đầu vào–nhãn và nhu cầu của LLM:} nhiều phương pháp truy xuất tăng cường trước đây chủ yếu truy xuất các câu không kèm nhãn tác vụ và sử dụng bộ truy xuất cố định như KNN. Vì vậy, việc lựa chọn tài liệu chưa được điều chỉnh trực tiếp theo mức độ tài liệu đó hỗ trợ LLM dự đoán đúng đầu ra.
+	\item \textit{Nhiễu từ thông tin không liên quan đến nhãn:} trong các tác vụ mà tác giả gọi là noise-intensive, như trích xuất quan hệ mức câu và phân loại văn bản, thông tin quyết định nhãn thường tập trung ở một số cụm từ. Những từ hoặc phần ngữ cảnh không liên quan có thể ảnh hưởng đến hiệu năng.
 \end{itemize}
 \vspace{0.2cm}
 
@@ -31,19 +31,27 @@ Theo Li và cộng sự (2025)~\cite{Li2025}, các LLM y sinh (MedLLaMA, GatorTr
 \label{subsec:ch4_biomedrag_idea}
 
 BiomedRAG giải quyết hai điểm yếu trên bằng hai quyết định thiết kế:
-
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
 	\item \textit{Truy xuất ở mức chunk có nhãn.} Kho tri thức không chứa câu thô mà chứa các cặp khóa--giá trị (\textit{chunk}, nhãn) lấy từ dữ liệu đã gán nhãn. ``Chunk'' được hiểu rộng: với trích xuất quan hệ và phân loại văn bản, chunk là một đoạn gồm vài từ liên tiếp của câu; với dự đoán liên kết (\textit{link prediction}), đầu vào chỉ gồm hai thực thể nên chunk chính là cặp thực thể đó.
-	\item \textit{Học bộ chấm điểm theo phản hồi của LLM.} Một bộ chấm điểm (\textit{Tailored Chunk Scorer}) được huấn luyện để chọn, trong tập ứng viên, đúng một tài liệu giúp LLM tăng xác suất sinh ra đáp án đúng nhất. Cách dùng đầu ra của chính mô hình ngôn ngữ để cải thiện bộ truy xuất này gần với REPLUG, một công trình được bài báo điểm lại trong phần tổng quan.
+	\item \textit{Học bộ chấm điểm theo phản hồi của LLM.} Một bộ chấm điểm (\textit{Tailored Chunk Scorer}) được huấn luyện để chọn, trong tập ứng viên, đúng một tài liệu giúp LLM tăng xác suất sinh ra đáp án đúng nhất.
 \end{itemize}
 
-Hình~\ref{fig:ch4_biomedrag_overview} cho thấy ba khối của hệ thống: (a) xây dựng kho chunk đa dạng (\textit{Diverse Chunk Database}), gồm bộ nhớ khóa--giá trị quan hệ (\textit{Relational Key-Value Memory}, RKVM), bộ truy xuất chunk (\textit{Chunk Retriever}) và phép đa dạng hóa (\textit{Diversity Operation}); (b) huấn luyện \textit{Tailored Chunk Scorer} với tín hiệu từ LLM; (c) khối sinh đầu ra (\textit{Information Extractor}) ghép chỉ dẫn tác vụ, tài liệu được chấm điểm cao nhất và câu đầu vào rồi đưa vào LLM.
+Hình~\ref{fig:ch4_biomedrag_overview} cho thấy các thành phần trong hệ thống bao gồm:
+\begin{itemize}
+    \item Relational Key-Value Memory (RKVM): đây là kho chứa dữ liệu được tổ chức dưới dạng key-value, trong đó key là phân đoạn (Chunk) và value là nhãn tương ứng.
+    \item Encoder MedLLaMA 13B: thành phần để mã hóa các phân đoạn
+    \item Chunk Retriever: thành phần để trích xuất các cặp key-value có độ tương đồng cao với đầu vào.
+    \item Diversity Operation: thành phần để tạo các ứng viên riêng lẻ và các tổ hợp của thông tin đã được trích xuất.
+    \item Tailored Chunk Scorer: thành phần tính toán để xếp hạng các ứng viên dựa vào prompt đầu vào.
+    \item Large Language Model: mô hình ngôn ngữ lớn để sinh câu trả lời.
+    \item Task Instruction: hướng dẫn cụ thể cho tác vụ.
+\end{itemize}
 
 \begin{figure}[!htb]
 	\centering
 	\includegraphics[width=\linewidth]{biomed.png}
-	\caption{Tổng quan BiomedRAG gồm ba bước: (a) xây dựng kho chunk đa dạng, (b) huấn luyện bộ chấm điểm chunk, (c) sinh đầu ra. Ký hiệu $\oplus$ là phép nối hai chuỗi, ví dụ khóa ``was activated by'' $\oplus$ giá trị ``STIMULATES'' cho chuỗi ``was activated by STIMULATES''. (Nguồn: Li và cộng sự, 2025~\cite{Li2025}, Hình 1).}
+	\caption{Tổng quan BiomedRAG gồm ba bước: (a) xây dựng kho chunk đa dạng, (b) huấn luyện bộ chấm điểm chunk, (c) sinh đầu ra. Ký hiệu $\oplus$ là phép nối hai chuỗi. (Nguồn: Li và cộng sự, 2024~\cite{Li2025}, Hình 1).}
 	\label{fig:ch4_biomedrag_overview}
 \end{figure}
 
@@ -52,23 +60,35 @@ Hình~\ref{fig:ch4_biomedrag_overview} cho thấy ba khối của hệ thống: 
 
 \subsubsection{Bước 1: Xây dựng bộ nhớ khóa--giá trị RKVM}
 
-Nguồn dựng kho là tập kiểm định (\textit{validation}) đã gán nhãn của chính bộ dữ liệu đang xét, ký hiệu $D = \{(s, l_s)\}$, trong đó $s$ là câu và $l_s$ là nhãn của câu (với trích xuất quan hệ, $l_s$ là loại quan hệ giữa cặp thực thể trong câu). Mỗi câu $s$ có độ dài $w$ từ được chia thành $v$ chunk có độ dài $m = w/v$. Hệ thống tính độ tương đồng cosine giữa mô tả văn bản $T(l_s)$ của nhãn và từng chunk $C_v^s$:
-\begin{equation}
-	\text{sim}\big(T(l_s), C_v^s\big) = S\big(E(T(l_s)),\, E(C_v^s)\big),
-\end{equation}
-với $S(\cdot,\cdot)$ là độ tương đồng cosine và $E(\cdot)$ là bộ mã hóa MedLLaMA 13B (vector của câu hoặc chunk là trung bình các trạng thái ẩn ở lớp cuối). Hai chunk có điểm cao nhất được giữ làm khóa cho nhãn $l_s$, tạo thành bộ nhớ con $M^{s} = \{(C_1^s, l_s), (C_2^s, l_s)\}$; RKVM $\mathcal{M}$ là tập hợp các bộ nhớ con của mọi câu trong $D$.
+Trước tiên, hệ thống cần được xây dựng được nơi chứa dữ liệu tri thức được tổ chức dưới dạng key-value. Nguồn xây dựng là dữ liệu validation đã có gán nhãn $D = \{s, l_s\}$. Nếu tác vụ là trích xuất quan hệ mức câu và phân loại văn bản, s là một câu văn bản, còn nếu tác vụ là dự đoán quan hệ thì s là một cặp thực thể. \\
+Với s là câu văn bản, hệ thống thực hiện chia câu nguồn thành các phân đoạn nhỏ có độ dài $m = w / v$, với w là độ dài câu văn bản, v là số phân đoạn được chia từ câu đó. Còn với dự đoán quan hệ thì mỗi phân đoạn chính là một cặp thực thể luôn. \\
+Sau khi chia, hệ thống chọn những phân đoạn gần với mô tả nhãn nhất. Qúa trình này diễn ra như sau:
+\begin{itemize}
+    \item Lấy nhãn $l_s$ và mô tả của nhãn đó.
+    \item Mã hóa mô tả đó cùng với các phân đoạn thành vector, sử dụng MedLLaMA 13B.
+    \item Tính cosine similarity giữa 2 vector.
+\end{itemize}
+Sau bước này, 2 phân đoạn có điểm cao nhất sẽ được giữ lại và tạo thành một bộ nhớ con: $M_{r}^{s} = \{(C_{1}^{s}, l_{s}), (C_{2}^{s}, l_{s})\}$. Tập M chính là kho lưu trữ các cặp key-value của hệ thống dùng để đối chiếu sau này.
+\subsubsection{Bước 2: Truy xuất các phân đoạn cho câu đầu vào}
 
-\subsubsection{Bước 2: Truy xuất chunk cho câu đầu vào}
+Câu đầu vào $x$ được chia thành các phân đoạn $C_i^x$ có cùng độ dài với phân đoạn trong kho (với dự đoán liên kết, đầu vào là cặp thực thể nên không cần chia). Sau đó, hệ thống sử dụng encoder MedLLaMA 13B để mã hóa các phân đoạn $C_{i}^{x}$ này, thực hiện so sánh với các key ở trong kho dữ liệu bằng Cosine similarity và lấy ra cặp key-value có giá trị tương đồng lớn nhất cho phân đoạn $C_{i}^{x}$. Từ đó, hệ thống thu được một tập hợp $A_x$ đại diện cho các cặp key-value được trích xuất ra cho prompt đầu vào $x$: $A_x = \{a_0, a_1, \dots, a_i\}, a_i = k_i \bigoplus v_i$, trong đó $\oplus$ biểu thị phép ghép nội dung khóa và giá trị. $A_x$ được dùng để tạo kho ứng viên ở bước tiếp theo. Với dự đoán liên kết, đầu vào là cặp thực thể nên không cần chia chunk; hệ thống truy xuất top-$n$ cặp liên quan, với $n = 10$ theo mô tả của bài.
 
-Câu đầu vào $x$ được chia thành các chunk $C_i^x$ có cùng độ dài với chunk trong kho (với dự đoán liên kết, đầu vào là cặp thực thể nên không cần chia). Mỗi chunk $C_i^x$ và mỗi khóa $k$ được mã hóa bằng MedLLaMA 13B; khóa có độ tương đồng cosine cao nhất cùng giá trị của nó tạo thành cặp truy xuất được $a_i = k_i \oplus v_i$. Như vậy mỗi chunk của câu đầu vào cho đúng một cặp, và tập truy xuất của $x$ là $A_x = \{a_0, a_1, \ldots, a_i\}$.
+\subsubsection{Bước 3: Đa dạng hóa thành kho phân đoạn ứng viên}
 
-\subsubsection{Bước 3: Đa dạng hóa thành kho chunk ứng viên}
+Từ tập $A_x$ ở bước trước, những ứng viên ở đây không được đưa vào LLM ngay mà thay vào đó sẽ được đa dạng hóa. Toàn bộ các ứng viên ở tập $A_x$ sẽ được hoán vị để tạo ra nhiều các ứng viên ngữ cảnh khác đa dạng hơn, và tập hợp các ứng viên mới này được kí hiệu là $\hat{A}_x$, trong đó gồm:
+\begin{itemize}
+    \item Ứng viên toàn câu $(\hat{s}, \hat{l_s})$: đây là một câu văn bản nguyên vẹn (không bị phân đoạn) có điểm cosine similarity cao nhất với câu đầu vào $x$, kèm với nhãn của nó. Câu văn bản này được lựa chọn từ tập D = $\{s, l_s\}$ ban đầu. Ứng viên này luôn đứng độc lập và không thực hiện đảo thứ tự (hoán vị) với bất cứ phân đoạn nào khác.
+    \item Ứng viên trong tập $A_x$: toàn bộ các cặp ứng viên tìm được ở bước trước sẽ được hoán vị với nhau (ghép nối, đảo vị trí ghép nối) để tạo ra nhiều ứng viên hơn.
+    
+\end{itemize}
+Ví dụ:
+\begin{align*}
+A_x : (C_1^{s1} \bigoplus l_{s1}, C_2^{s1} \bigoplus l_{s1}) 
+&\rightarrow \hat{A}_x : \big(\overline{s} \bigoplus \overline{l_s},\; C_1^{s1} \bigoplus l_{s1},\; C_2^{s1} \bigoplus l_{s1}, \\
+&\qquad\quad C_1^{s1} \bigoplus l_{s1} \bigoplus C_2^{s1} \bigoplus l_{s1},\; C_2^{s1} \bigoplus l_{s1} \bigoplus C_1^{s1} \bigoplus l_{s1}\big)
+\end{align*}
 
-Giả định rằng tri thức đa dạng giúp LLM nhận ra đầu ra tốt hơn, các tác giả áp dụng một phép ``hoán vị'' (\textit{permutation}) lên $A_x$, thực chất là ghép nối các cặp đã truy xuất thành tổ hợp. Ví dụ trong bài: nếu $A_x = \{a_0, a_1, a_3\}$ thì sau phép đa dạng hóa ta được $\{a_0, a_1, a_3, a_0 \oplus a_1, a_2 \oplus a_3, a_0 \oplus a_1 \oplus a_3\}$.\footnote{Ví dụ được chép nguyên văn từ bài báo; phần tử $a_2 \oplus a_3$ chứa $a_2$ vốn không có trong $A_x$, nhiều khả năng là lỗi đánh máy. Hình 1 của bài còn minh họa hai ứng viên $d_3$, $d_4$ chỉ khác nhau ở thứ tự ghép. Bài không nêu quy tắc giới hạn số tổ hợp khi câu có nhiều chunk.} Kết quả được bổ sung thêm cặp (câu, nhãn) $(\bar{s}, \bar{l}_s)$ trong $D$ có độ tương đồng cosine cao nhất với $x$ để tạo thành kho chunk đa dạng:
-\begin{equation}
-	\hat{A}_x = \{\underbrace{\bar{s} \oplus \bar{l}_s}_{d_0},\; a_0,\; a_1,\; \ldots,\; \underbrace{a_{i-1} \oplus a_i}_{d_j},\; \ldots\}.
-\end{equation}
-Mỗi phần tử $d_j$ của $\hat{A}_x$ là một ``tài liệu'' ứng viên có thể dùng làm ví dụ mẫu cho LLM.
+Ở đây, khi phát hiện số lượng phân đoạn quá lớn (dẫn đến nếu thực hiện hoán vị thì số lượng phân đoạn mới tạo ra cực kì nhiều) thì hệ thống sẽ không thực hiện phép hoán vị. Lúc này, tập ứng viên sẽ bao gồm: $\hat{A}_x = \{\overline{s} \bigoplus \overline{l_s}, A_x\}.$
 
 \subsubsection{Bước 4: Chấm điểm ứng viên bằng Tailored Chunk Scorer}
 
@@ -76,15 +96,7 @@ Câu $x$ và mỗi tài liệu $d_j \in \hat{A}_x$ được mã hóa thành vect
 \begin{equation}
 	P_T(d_j \mid x) = \frac{e^{\text{sim}(x, d_j)/\eta}}{\sum_{d_j \in \hat{A}_x} e^{\text{sim}(x, d_j)/\eta}},
 \end{equation}
-trong đó $\eta$ là siêu tham số nhiệt độ của hàm softmax. Để huấn luyện bộ chấm điểm, LLM được dùng như một hàm chấm điểm: với mỗi mẫu huấn luyện có đáp án đúng $y$, hệ thống tính $P_{\text{LLM}}(y \mid d_j, x)$, tức xác suất LLM sinh ra đáp án đúng khi được cho thêm tài liệu $d_j$. Tài liệu càng làm tăng xác suất này (giảm độ hỗn loạn, \textit{perplexity}) thì càng ``đúng thứ LLM cần''. Bài báo định nghĩa
-\begin{equation}
-	P_{\text{LLM}}(d \mid x, y) = \max\big(P_{\text{LLM}}(y \mid d_1, x), \ldots, P_{\text{LLM}}(y \mid d_j, x)\big)
-\end{equation}
-và huấn luyện bộ chấm điểm bằng cách cực tiểu hóa độ chênh lệch giữa hai xác suất này trên mỗi lô $\mathcal{B}$:
-\begin{equation}
-	\mathcal{L} = \frac{1}{|\mathcal{B}|}\sum_{x \in \mathcal{B}} \big|P_T(d \mid x) - P_{\text{LLM}}(d \mid x, y)\big|.
-\end{equation}
-Khi suy luận, bộ chấm điểm đã huấn luyện chọn tài liệu có trọng số cao nhất $\bar{d}_j$ mà không cần biết đáp án.
+trong đó $\eta$ là siêu tham số nhiệt độ của hàm softmax. Để huấn luyện bộ chấm điểm, LLM được dùng như một hàm chấm điểm: với mỗi mẫu huấn luyện có đáp án đúng $y$, hệ thống tính $P_{\text{LLM}}(y \mid d_j, x)$, tức xác suất LLM sinh ra đáp án đúng khi được cho thêm tài liệu $d_j$. Tài liệu giúp LLM gán xác suất cao hơn cho đáp án đúng \(y\), tương ứng với perplexity thấp hơn, được xem là hữu ích hơn. Bộ chấm điểm được huấn luyện theo tín hiệu này để ưu tiên các tài liệu hỗ trợ LLM dự đoán đúng.
 
 \subsubsection{Bước 5: Sinh đầu ra (Information Extractor)}
 
@@ -92,7 +104,7 @@ Với mỗi tác vụ, các tác giả dựng một bộ dữ liệu dạng ch�
 \begin{equation}
 	P(t \mid x) = P(t \mid I \oplus \bar{d}_j \oplus x).
 \end{equation}
-Một điểm quan trọng dễ bị bỏ qua: \emph{LLM cũng được tinh chỉnh}. Trong pha huấn luyện, chỉ dẫn $I$, ví dụ $\bar{d}_j$, câu huấn luyện $x$ cùng đáp án đúng được đưa vào LLM để mô hình học ánh xạ từ đầu vào sang đáp án; trong pha sinh, chỉ $I$, $\bar{d}_j$ và câu kiểm thử $x$ được đưa vào. Theo bài, LLaMA2 13B, MedLLaMA 13B và LLaMA-3.1-8B đều được tinh chỉnh, riêng GPT-4 được dùng ở chế độ \textit{zero-shot}. Vì vậy BiomedRAG không phải một mô-đun ``cắm vào'' LLM có sẵn: nó gồm cả bộ chấm điểm đã huấn luyện lẫn LLM đã tinh chỉnh cho từng tác vụ.
+
 
 \subsection{Thiết lập và kết quả thực nghiệm}
 \label{subsec:ch4_biomedrag_results}
@@ -101,187 +113,441 @@ Một điểm quan trọng dễ bị bỏ qua: \emph{LLM cũng được tinh ch�
 
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
-	\item \textit{Tác vụ và dữ liệu} (4 tác vụ, 8 bộ dữ liệu): trích xuất bộ ba (thực thể đầu, quan hệ, thực thể cuối) trên GIT (22 loại quan hệ lấy từ SemMedDB), ChemProt (2.432 tóm tắt PubMed, chỉ xét 5 loại tương tác CPR3, CPR4, CPR5, CPR6, CPR9 ở mức câu) và DDI (233 văn bản Medline và 792 văn bản DrugBank, 4 loại quan hệ thuốc--thuốc); trích xuất quan hệ trên GIT-RE (dựng lại từ GIT, đầu vào gồm câu và hai thực thể đã cho); phân loại văn bản trên Ade-corpus-v2 (câu có nói về phản ứng có hại của thuốc hay không; 4.000/500/500 mẫu huấn luyện/kiểm thử/kiểm định) và MTsample (bản ghi y khoa, hơn 40 lớp); dự đoán liên kết trên UMLS (6.529 bộ ba, chia 5.216/652/661) và ADInt (can thiệp dược lý cho bệnh Alzheimer; 6.000/720/720 mẫu).
-	\item \textit{LLM nền}: MedLLaMA 13B, LLaMA2 13B, LLaMA-3.1-8B (đều tinh chỉnh) và GPT-4 (\texttt{gpt-4-0613}, \textit{zero-shot}).
-	\item \textit{Đối chứng}: các mô hình trích xuất bộ ba ``nhẹ'' UniRel, OneRel, UIE (base/large), E2H (base/large) được các tác giả tinh chỉnh lại; JBUIM và SPBERE (lấy số liệu từ bài gốc, chỉ có trên DDI và ChemProt); RT-$n$ (truy xuất kết hợp chuỗi suy luận) cho trích xuất quan hệ; BERT, BioBERT, GatorTron cho phân loại và dự đoán liên kết (BERT và BioBERT cũng được dùng cho trích xuất quan hệ); và RA-KNN-$n$, tức LLM được bổ sung $n$ cặp (câu, nhãn) lấy bằng KNN từ cùng kho truy xuất với BiomedRAG.
-	\item \textit{Độ đo}: Micro-Precision, Micro-Recall và Micro-F1 cho cả bốn tác vụ; với trích xuất bộ ba, một bộ ba chỉ được tính đúng khi cả thực thể đầu, quan hệ và thực thể cuối đều đúng. Với $C$ lớp,
-	\begin{gather}
-		\text{Micro-P} = \frac{\sum_{c=1}^{C} TP_c}{\sum_{c=1}^{C} (TP_c + FP_c)}, \qquad
-		\text{Micro-R} = \frac{\sum_{c=1}^{C} TP_c}{\sum_{c=1}^{C} (TP_c + FN_c)}, \\
-		\text{Micro-F1} = \frac{2 \cdot \text{Micro-P} \cdot \text{Micro-R}}{\text{Micro-P} + \text{Micro-R}},
-	\end{gather}
-	trong đó $TP_c$, $FP_c$, $FN_c$ là số dương tính đúng, dương tính giả và âm tính giả của lớp $c$.
+	\item \textit{Tác vụ và dữ liệu} (4 tác vụ, 8 bộ dữ liệu): trích xuất bộ ba trên GIT, ChemProt và DDI; trích xuất quan hệ trên GIT-RE; phân loại văn bản trên Ade-corpus-v2 và MTsample; dự đoán liên kết trên UMLS và ADInt.
+	\item \textit{Đối chứng}: \begin{itemize}
+		\item LLM không bổ sung truy xuất:
+		MedLLaMA 13B, LLaMA2 13B và GPT-4,
+		được sử dụng trên cả bốn tác vụ để đánh giá
+		mức cải thiện khi kết hợp BiomedRAG.
+
+		\item Các mô hình đối chứng theo tác vụ:
+			\begin{itemize}
+				\item Trích xuất bộ ba:
+				UniRel, OneRel, UIE (base/large)
+				và E2H (base/large).
+				\item Trích xuất quan hệ:
+				BERT và BioBERT.
+				\item Phân loại văn bản và dự đoán liên kết:
+				BERT, BioBERT và GatorTron.
+			\end{itemize}
+
+		\item Các phương pháp đối chứng có truy xuất:
+			\begin{itemize}
+				\item RA-KNN-$n$:
+				áp dụng trên cả bốn tác vụ.
+				Phương pháp sử dụng KNN để lấy
+				top-$n$ cặp (câu, nhãn) từ cùng
+				kho truy xuất với BiomedRAG,
+				rồi bổ sung các ví dụ này vào đầu vào LLM.
+				\item RT-$n$:
+				áp dụng cho trích xuất quan hệ,
+				kết hợp truy xuất top-$n$ tài liệu
+				với prompting chuỗi suy luận
+				(\textit{chain-of-thought}).
+			\end{itemize}
+		\end{itemize}
+
+		Ngoài ra, đối với trích xuất bộ ba trên DDI và ChemProt,
+		tác giả so sánh bổ sung với JBUIM và SPBERE bằng
+		kết quả được công bố trong các bài gốc.
+		Hai mô hình này không có kết quả so sánh trên GIT
+		do tác giả không có mã nguồn để đánh giá lại.
+	\item \textit{Độ đo}: Micro-Precision, Micro-Recall và Micro-F1 cho cả bốn tác vụ; với trích xuất bộ ba, một bộ ba chỉ được tính đúng khi cả thực thể đầu, quan hệ và thực thể cuối đều đúng.
 \end{itemize}
 \vspace{0.2cm}
 
 \subsubsection{Kết quả so với các mô hình đối chứng}
 
-Bảng~\ref{tab:ch4_biomedrag_te} và Bảng~\ref{tab:ch4_biomedrag_other} chép lại kết quả từ Bảng 2 và Bảng 3 của bài báo. Lưu ý rằng các mức ``cải thiện $x\%$'' mà bài báo nêu là hiệu số tuyệt đối giữa hai giá trị F1 (điểm phần trăm), không phải tỷ lệ tương đối.
+Bảng~\ref{tab:biomedrag_te_re} và Bảng~\ref{tab:ch4_biomedrag_other} chép lại kết quả từ Bảng 1 và Bảng 2 của bài báo. Lưu ý rằng các mức ``cải thiện $x\%$'' mà bài báo nêu là hiệu số tuyệt đối giữa hai giá trị F1 (điểm phần trăm), không phải tỷ lệ tương đối.
 
-\begin{table}[!htb]
+\begin{table}[htbp]
 	\centering
-	\caption{Kết quả trích xuất bộ ba (Micro-P, Micro-R, Micro-F1, \%) trên DDI, ChemProt và GIT. ``+BR'' là kết hợp với BiomedRAG; in đậm là F1 cao nhất mỗi cột. (Nguồn: Li và cộng sự, 2025~\cite{Li2025}, Bảng 2).}
-	\label{tab:ch4_biomedrag_te}
-	\small
+	\caption{Kết quả trích xuất bộ ba và trích xuất quan hệ
+		của các phương pháp trên bốn bộ dữ liệu.
+		BR biểu thị BiomedRAG. Các giá trị được giữ nguyên
+		theo Bảng 1 của paper.}
+	\label{tab:biomedrag_te_re}
+
+	\begingroup
 	\setlength{\tabcolsep}{3pt}
 	\resizebox{\textwidth}{!}{%
-	\begin{tabular}{l ccc ccc ccc}
+	\begin{tabular}{l ccc ccc ccc | l ccc}
 		\toprule
-		& \multicolumn{3}{c}{\textbf{DDI}} & \multicolumn{3}{c}{\textbf{ChemProt}} & \multicolumn{3}{c}{\textbf{GIT}} \\
-		\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
-		\textbf{Mô hình} & P & R & F1 & P & R & F1 & P & R & F1 \\
+		\multicolumn{10}{c}{\textbf{(1) Trích xuất bộ ba (TE)}}
+		& \multicolumn{4}{c}{\textbf{(2) Trích xuất quan hệ (RE)}} \\
+		\cmidrule(lr){1-10}
+		\cmidrule(lr){11-14}
+
+		& \multicolumn{3}{c}{\textbf{DDI}}
+		& \multicolumn{3}{c}{\textbf{ChemProt}}
+		& \multicolumn{3}{c}{\textbf{GIT}}
+		& & \multicolumn{3}{c}{\textbf{GIT-RE}} \\
+		\cmidrule(lr){2-4}
+		\cmidrule(lr){5-7}
+		\cmidrule(lr){8-10}
+		\cmidrule(lr){12-14}
+
+		\textbf{Mô hình}
+		& P & R & F1
+		& P & R & F1
+		& P & R & F1
+		& \textbf{Mô hình}
+		& P & R & F1 \\
 		\midrule
-		UniRel        & 25,59 & 21,92 & 27,13 & 29,00 & 17,45 & 21,79 & 36,36 & 12,50 & 18,60 \\
-		OneRel        & 34,72 & 81,07 & 22,09 & 44,95 & 45,22 & 44,68 & 47,97 & 52,01 & 44,52 \\
-		UIE (base)    & 30,74 & 29,07 & 29,88 & 48,15 & 44,79 & 46,41 & 34,81 & 30,59 & 32,56 \\
-		UIE (large)   & 37,50 & 35,05 & 36,24 & 49,74 & 46,27 & 47,94 & 33,99 & 29,93 & 31,83 \\
-		E2H (base)    & 34,23 & 34,25 & 34,24 & 48,92 & 46,51 & 47,68 & 31,29 & 26,68 & 28,80 \\
-		E2H (large)   & 30,24 & 30,16 & 30,20 & 49,86 & 47,78 & 48,80 & 31,47 & 26,89 & 29,00 \\
+
+		UniRel
+		& 25,59 & 21,92 & 27,13
+		& 29,00 & 17,45 & 21,79
+		& 36,36 & 12,50 & 18,60
+		& RT-10
+		& 42,80 & 43,44 & 43,12 \\
+
+		OneRel
+		& 34,72 & 81,07 & 22,09
+		& 44,95 & 45,22 & 44,68
+		& 47,97 & 52,01 & 44,52
+		& RT-5
+		& 44,91 & 46,45 & 45,67 \\
+
+		UIE (base)
+		& 30,74 & 29,07 & 29,88
+		& 48,15 & 44,79 & 46,41
+		& 34,81 & 30,59 & 32,56
+		& RT-1
+		& 44,86 & 46,02 & 45,44 \\
+
+		E2H (large)
+		& 30,24 & 30,16 & 30,20
+		& 49,86 & 47,78 & 48,80
+		& 31,47 & 26,89 & 29,00
+		& RT-20
+		& 44,94 & 45,81 & 45,37 \\
+
+		E2H (base)
+		& 34,23 & 34,25 & 34,24
+		& 48,92 & 46,51 & 47,68
+		& 31,29 & 26,68 & 28,80
+		& BERT
+		& 86,25 & 86,25 & 86,25 \\
+
+		UIE (large)
+		& 37,50 & 35,05 & 36,24
+		& 49,74 & 46,27 & 47,94
+		& 33,99 & 29,93 & 31,83
+		& BioBERT
+		& 85,43 & 85,43 & 85,43 \\
+
+		GPT-4
+		& 5,08 & 9,00 & 6,50
+		& 20,79 & 37,00 & 26,61
+		& 9,48 & 9,46 & 9,47
+		& GPT-4
+		& 48,17 & 48,17 & 48,17 \\
+
+		MedLLaMA 13B
+		& 76,63 & 76,63 & 76,63
+		& 52,10 & 49,04 & 50,52
+		& 42,60 & 41,51 & 42,05
+		& MedLLaMA 13B
+		& 67,02 & 66,88 & 66,95 \\
+
+		LLaMA2 13B
+		& 79,61 & 79,61 & 79,61
+		& 78,58 & 76,41 & 77,48
+		& 61,76 & 56,45 & 58,99
+		& LLaMA2 13B
+		& 79,43 & 78,92 & 79,18 \\
+
 		\midrule
-		GPT-4 (\textit{zero-shot}) & 16,27 & 20,65 & 18,20 & 20,79 & 37,00 & 26,61 & 9,48 & 9,46 & 9,47 \\
-		MedLLaMA 13B  & 76,63 & 76,63 & 76,63 & 52,10 & 49,04 & 50,52 & 42,60 & 41,51 & 42,05 \\
-		LLaMA2 13B    & 79,61 & 79,61 & 79,61 & 78,58 & 76,41 & 77,48 & 61,76 & 56,45 & 58,99 \\
-		LLaMA-3.1-8B  & 65,21 & 65,21 & 65,21 & 63,38 & 55,23 & 59,03 & 62,58 & 60,43 & 61,48 \\
-		\midrule
-		GPT-4 + BR        & 18,04 & 26,08 & 21,33 & 33,74 & 31,58 & 32,45 & 18,04 & 26,08 & 21,33 \\
-		MedLLaMA 13B + BR & 76,90 & 76,90 & 76,90 & 77,48 & 76,46 & 76,97 & 76,88 & 76,56 & 76,72 \\
-		LLaMA2 13B + BR   & 80,50 & 79,10 & \textbf{80,00} & 89,25 & 88,42 & \textbf{88,83} & 81,78 & 81,07 & \textbf{81,42} \\
-		LLaMA-3.1-8B + BR & 73,36 & 73,36 & 73,36 & 75,57 & 70,58 & 72,99 & 62,72 & 60,43 & 61,55 \\
+
+		MedLLaMA 13B + BR
+		& 76,90 & 76,90 & 76,90
+		& 77,48 & 76,46 & 76,97
+		& 76,88 & 76,56 & 76,72
+		& MedLLaMA 13B + BR
+		& 86,66 & 86,66 & 86,66 \\
+
+		LLaMA2 13B + BR
+		& \textbf{80,50} & \textbf{79,10} & \textbf{80,00}
+		& \textbf{89,25} & \textbf{88,42} & \textbf{88,83}
+		& \textbf{81,78} & \textbf{81,07} & \textbf{81,42}
+		& LLaMA2 13B + BR
+		& \textbf{89,03} & \textbf{89,03} & \textbf{89,03} \\
+
 		\bottomrule
-	\end{tabular}}
+	\end{tabular}%
+	}
+	\endgroup
 \end{table}
+
 
 \begin{table}[!htb]
 	\centering
-	\caption{Micro-F1 (\%) trên trích xuất quan hệ (GIT-RE), phân loại văn bản (Ade-corpus-v2, MTsample) và dự đoán liên kết (UMLS, ADInt); ``--'' là bài báo không báo cáo. In đậm là giá trị cao nhất mỗi cột. (Nguồn: Li và cộng sự, 2025~\cite{Li2025}, Bảng 2 và Bảng 3).}
+	\caption{Kết quả phân loại văn bản và dự đoán liên kết
+		(Micro-P, Micro-R, Micro-F1, \%).
+		BR biểu thị BiomedRAG; in đậm là giá trị cao nhất
+		mỗi cột. Số liệu giữ nguyên theo Bảng 2 của
+		paper.}
 	\label{tab:ch4_biomedrag_other}
-	\small
-	\begin{tabular}{l c cc cc}
+
+	\begingroup
+	\setlength{\tabcolsep}{3pt}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{l ccc ccc | ccc ccc}
 		\toprule
-		& \textbf{Quan hệ} & \multicolumn{2}{c}{\textbf{Phân loại văn bản}} & \multicolumn{2}{c}{\textbf{Dự đoán liên kết}} \\
-		\cmidrule(lr){2-2}\cmidrule(lr){3-4}\cmidrule(lr){5-6}
-		\textbf{Mô hình} & GIT-RE & Ade-corpus-v2 & MTsample & UMLS & ADInt \\
+		& \multicolumn{6}{c}{\textbf{(1) Phân loại văn bản}}
+		& \multicolumn{6}{c}{\textbf{(2) Dự đoán liên kết}} \\
+		\cmidrule(lr){2-7}
+		\cmidrule(lr){8-13}
+
+		& \multicolumn{3}{c}{\textbf{Ade-corpus-v2}}
+		& \multicolumn{3}{c}{\textbf{MTsample}}
+		& \multicolumn{3}{c}{\textbf{UMLS}}
+		& \multicolumn{3}{c}{\textbf{ADInt}} \\
+		\cmidrule(lr){2-4}
+		\cmidrule(lr){5-7}
+		\cmidrule(lr){8-10}
+		\cmidrule(lr){11-13}
+
+		\textbf{Mô hình}
+		& P & R & F1
+		& P & R & F1
+		& P & R & F1
+		& P & R & F1 \\
 		\midrule
-		RT-$n$ (tốt nhất, $n=5$) & 45,67 & -- & -- & -- & -- \\
-		BERT       & 86,25 & 96,00 & 38,00 & 57,00 & 58,15 \\
-		BioBERT    & 85,43 & 97,00 & 37,00 & 58,00 & 59,37 \\
-		GatorTron  & --    & 97,00 & 38,00 & 59,00 & 59,23 \\
+
+		BERT
+		& 95,00 & 97,00 & 96,00
+		& 38,00 & 38,00 & 38,00
+		& 57,00 & 57,00 & 57,00
+		& 58,15 & 58,15 & 58,15 \\
+
+		BioBERT
+		& 95,00 & 97,00 & 97,00
+		& 37,00 & 37,00 & 37,00
+		& 58,00 & 58,00 & 58,00
+		& 59,37 & 59,37 & 59,37 \\
+
+		GatorTron
+		& 95,00 & 98,00 & 97,00
+		& 38,00 & 38,00 & 38,00
+		& 59,00 & 59,00 & 59,00
+		& 59,23 & 59,23 & 59,23 \\
+
 		\midrule
-		GPT-4 (\textit{zero-shot}) & 47,09 & 41,00 & 41,33 & 6,00 & 33,33 \\
-		MedLLaMA 13B  & 66,95 & 95,40 & 23,69 & 33,41 & 46,25 \\
-		LLaMA2 13B    & 79,18 & 96,40 & 37,62 & 56,12 & 61,38 \\
-		LLaMA-3.1-8B  & 80,90 & 76,56 & 34,80 & 56,88 & 55,83 \\
+
+		MedLLaMA 13B
+		& 95,40 & 95,40 & 95,40
+		& 24,27 & 23,14 & 23,69
+		& 34,51 & 32,37 & 33,41
+		& 46,25 & 46,25 & 46,25 \\
+
+		LLaMA2 13B
+		& 96,40 & 96,40 & 96,40
+		& 38,49 & 36,80 & 37,62
+		& 56,12 & 56,12 & 56,12
+		& 61,38 & 61,38 & 61,38 \\
+
+		GPT-4
+		& 41,00 & 41,00 & 41,00
+		& 41,33 & 41,33 & 41,33
+		& 6,00 & 6,00 & 6,00
+		& 33,33 & 33,33 & 33,33 \\
+
 		\midrule
-		GPT-4 + BR        & 48,60 & 75,60 & 41,93 & 24,35 & 37,08 \\
-		MedLLaMA 13B + BR & 86,66 & \textbf{99,89} & 32,49 & 58,00 & 59,16 \\
-		LLaMA2 13B + BR   & \textbf{89,03} & 99,80 & 38,50 & \textbf{59,80} & \textbf{62,22} \\
-		LLaMA-3.1-8B + BR & 81,50 & 99,19 & \textbf{42,10} & 57,49 & 56,66 \\
+
+		MedLLaMA 13B + BR
+		& \textbf{99,89} & \textbf{99,89} & \textbf{99,89}
+		& 32,52 & 32,45 & 32,49
+		& 58,00 & 58,00 & 58,00
+		& 59,16 & 59,16 & 59,16 \\
+
+		LLaMA2 13B + BR
+		& 99,80 & 99,80 & 99,80
+		& 38,50 & 38,50 & 38,50
+		& \textbf{59,80} & \textbf{59,80} & \textbf{59,80}
+		& \textbf{62,22} & \textbf{62,22} & \textbf{62,22} \\
+
+		GPT-4 + BR
+		& 75,60 & 75,60 & 75,60
+		& \textbf{41,93} & \textbf{41,93} & \textbf{41,93}
+		& 24,35 & 24,35 & 24,35
+		& 37,08 & 37,08 & 37,08 \\
+
 		\bottomrule
-	\end{tabular}
+	\end{tabular}%
+	}
+	\endgroup
 \end{table}
 
 Có thể rút ra các nhận xét sau:
 
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
-	\item \textit{Trích xuất bộ ba}: LLaMA2 13B + BiomedRAG đạt F1 cao nhất trên cả ba bộ (DDI $80{,}00$; ChemProt $88{,}83$; GIT $81{,}42$). Mức tăng so với chính LLM nền khác nhau rất nhiều: trên GIT, MedLLaMA 13B tăng $34{,}67$ điểm và LLaMA2 13B tăng $22{,}43$ điểm, trong khi trên DDI MedLLaMA 13B và LLaMA2 13B chỉ tăng $0{,}27$ và $0{,}39$ điểm. So với hai hệ thống chuyên biệt (số liệu lấy từ bài gốc của chúng), BiomedRAG cao hơn JBUIM ($77{,}70$) và SPBERE ($79{,}20$) trên DDI, và vượt xa hai hệ thống này trên ChemProt ($68{,}80$ và $69{,}70$).
-	\item \textit{Trích xuất quan hệ}: LLaMA2 13B + BiomedRAG đạt $89{,}03$, cao hơn BERT ($86{,}25$), BioBERT ($85{,}43$) và mọi biến thể RT-$n$. BiomedRAG làm tăng F1 của MedLLaMA 13B, LLaMA2 13B, LLaMA-3.1-8B và GPT-4 lần lượt $19{,}71$; $9{,}85$; $0{,}60$ và $1{,}51$ điểm.
-	\item \textit{Phân loại văn bản}: trên Ade-corpus-v2, MedLLaMA 13B + BiomedRAG đạt $99{,}89$, cao hơn BioBERT và GatorTron ($97{,}00$); GPT-4 \textit{zero-shot} chỉ đạt $41{,}00$ nhưng tăng lên $75{,}60$ khi có BiomedRAG. Trên MTsample, cấu hình cao nhất là LLaMA-3.1-8B + BiomedRAG với $42{,}10$ (tăng $7{,}30$ điểm), tiếp theo là GPT-4 + BiomedRAG với $41{,}93$ (chỉ tăng $0{,}60$ điểm so với GPT-4 \textit{zero-shot}). Trên bộ dữ liệu này, GPT-4 dù không được tinh chỉnh vẫn tốt hơn các mô hình 13B đã tinh chỉnh.
-	\item \textit{Dự đoán liên kết}: BiomedRAG làm tăng F1 của cả bốn LLM. Trên UMLS, mức tăng của MedLLaMA 13B, LLaMA2 13B, LLaMA-3.1-8B và GPT-4 lần lượt là $24{,}59$; $3{,}68$; $0{,}61$ và $18{,}35$ điểm; trên ADInt lần lượt là $12{,}91$; $0{,}84$; $0{,}83$ và $3{,}75$ điểm. LLaMA2 13B + BiomedRAG đạt cao nhất trên cả hai bộ ($59{,}80$ và $62{,}22$), nhưng khoảng cách với GatorTron trên UMLS ($59{,}00$) và với chính LLaMA2 13B trên ADInt ($61{,}38$) dưới một điểm.
+	\item \textit{Trích xuất bộ ba}: LLaMA2 13B + BiomedRAG đạt F1 cao nhất trên DDI, ChemProt và GIT, lần lượt là 80,00; 88,83 và 81,42. Hiệu quả phụ thuộc rõ vào bộ dữ liệu: trên GIT, F1 của MedLLaMA và LLaMA2 tăng 34,67 và 22,43 điểm; trên ChemProt tăng 26,45 và 11,35 điểm; trong khi trên DDI chỉ tăng 0,27 và 0,39 điểm. So với hai hệ thống chuyên biệt (số liệu lấy từ bài gốc của chúng), BiomedRAG cao hơn JBUIM (77,70) và SPBERE (79,20) trên DDI, và vượt xa hai hệ thống này trên ChemProt (68,80 và 69,70).
+	\item \textit{Trích xuất quan hệ}: LLaMA2 13B + BiomedRAG đạt F1 cao nhất 89,03, hơn BERT 2,78 điểm và vượt các cấu hình RT-\(n\). So với LLM chạy độc lập, BiomedRAG cải thiện MedLLaMA 19,71 điểm và LLaMA2 9,85 điểm.
+	\item \textit{Phân loại văn bản}: Trên Ade-corpus-v2, MedLLaMA 13B + BiomedRAG đạt F1 cao nhất 99,89; GPT-4 tăng mạnh từ 41,00 lên 75,60, nhưng vẫn thấp hơn các đối chứng BERT, BioBERT và GatorTron. Trên MTsample, GPT-4 + BiomedRAG đạt cao nhất 41,93, chỉ tăng 0,60 điểm so với GPT-4 độc lập. MedLLaMA và LLaMA2 lần lượt tăng 8,80 và 0,88 điểm.
+	\item \textit{Dự đoán liên kết}: BiomedRAG cải thiện cả ba LLM. Trên UMLS, MedLLaMA, LLaMA2 và GPT-4 lần lượt tăng 24,59; 3,68 và 18,35 điểm; trên ADInt tăng 12,91; 0,84 và 3,75 điểm. LLaMA2 13B + BiomedRAG đạt F1 cao nhất trên cả hai bộ, 59,80 và 62,22, nhưng chỉ hơn GatorTron trên UMLS 0,80 điểm và LLaMA2 độc lập trên ADInt 0,84 điểm.
 \end{itemize}
 
-Tóm lại, BiomedRAG cải thiện F1 ở mọi cặp (LLM, bộ dữ liệu) trong hai bảng, nhưng mức cải thiện phụ thuộc mạnh vào LLM nền và bộ dữ liệu: lớn khi LLM nền còn yếu trên tác vụ (MedLLaMA 13B trên GIT, UMLS; GPT-4 trên Ade-corpus-v2), rất nhỏ khi LLM nền đã mạnh (LLaMA2 13B trên DDI, ADInt). Khi đọc bảng cũng nên lưu ý ba điểm bất thường trong số liệu gốc: (i) dòng GPT-4 + BiomedRAG trên DDI và GIT trùng nhau hoàn toàn ($18{,}04/26{,}08/21{,}33$); (ii) một số dòng đối chứng có F1 nằm ngoài khoảng giữa P và R, điều không thể xảy ra với trung bình điều hòa (UniRel và OneRel trên DDI, OneRel trên GIT); (iii) phần văn bản ghi LLaMA-3.1-8B tăng $8{,}51$ điểm trên DDI, trong khi hiệu số theo bảng là $73{,}36 - 65{,}21 = 8{,}15$.
+Tóm lại, BiomedRAG cải thiện F1 ở tất cả các cặp LLM–bộ dữ liệu có báo cáo kết quả trước và sau khi bổ sung phương pháp. Tuy nhiên, mức tăng khác nhau đáng kể giữa các cấu hình, chẳng hạn như lớn trên GIT với MedLLaMA 13B và LLaMA2 13B, nhưng nhỏ trên DDI. Một số cấu hình có F1 ban đầu thấp đạt mức tăng lớn, song điều này chưa đủ để kết luận LLM yếu luôn hưởng lợi nhiều hơn.
 
 \subsubsection{So sánh với RAG truy xuất top-$n$ bằng KNN}
 
-Để kiểm tra riêng đóng góp của RKVM mức chunk và bộ chấm điểm, các tác giả so BiomedRAG với RA-KNN-$n$: dùng KNN lấy $n$ cặp (câu, nhãn) gần nhất từ cùng kho truy xuất rồi đưa tất cả vào LLM. Hình~\ref{fig:ch4_biomedrag_knn} so BiomedRAG với cấu hình đối chứng mạnh nhất trên từng bộ dữ liệu; Hình~\ref{fig:ch4_biomedrag_topn} cho thấy F1 của RA-KNN-$n$ theo $n$ (độ dài đầu vào tối đa của LLM giới hạn $n$; chẳng hạn với GPT-4 trên MTsample, $n > 2$ đã vượt giới hạn $8.192$ token).
+Để đánh giá hiệu quả của BiomedRAG so với truy xuất các ví dụ
+nguyên câu, tác giả so sánh với RA-KNN-$n$, sử dụng KNN để lấy
+$n$ cặp (câu, nhãn) từ cùng kho truy xuất và bổ sung vào đầu vào
+LLM. Hình~\ref{fig:ch4_biomedrag_knn} so sánh BiomedRAG với
+một số phương pháp đối chứng và cấu hình truy xuất được tác giả
+lựa chọn; Hình~\ref{fig:ch4_biomedrag_topn} thể hiện F1 của
+RA-KNN-$n$ khi thay đổi $n$. Số ví dụ truy xuất bị giới hạn bởi
+độ dài đầu vào của LLM; chẳng hạn, trong thiết lập GPT-4 trên
+MTsample, tác giả cho biết $n>2$ làm đầu vào vượt giới hạn
+$8.192$ token.
 
-\begin{figure}[!htb]
+\begingroup
+\setlength{\intextsep}{12pt}
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.95\linewidth]{knn_n_compa.png}
-	\caption{F1 của BiomedRAG (BR, viền đỏ) so với các cấu hình đối chứng tốt nhất trên tám bộ dữ liệu; ``top-$n$'' là LLM kết hợp truy xuất KNN $n$ cặp (câu, nhãn). (Nguồn: Li và cộng sự, 2025~\cite{Li2025}, Hình 2).}
+	\caption{F1 của BiomedRAG (BR, viền đỏ) và các phương pháp
+		đối chứng trên tám bộ dữ liệu. ``Top-$n$'' biểu thị LLM
+		được bổ sung $n$ cặp (câu, nhãn) truy xuất bằng KNN.
+		(Nguồn: Li và cộng sự, 2024~\cite{Li2025}, Hình 1).}
 	\label{fig:ch4_biomedrag_knn}
 \end{figure}
 
-\begin{figure}[!htb]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.95\linewidth]{top_n.png}
-	\caption{F1 của RA-KNN-$n$ theo số cặp (câu, nhãn) truy xuất được $n$ (trục hoành; $0$ là không truy xuất); số màu đỏ là giá trị cao nhất của mỗi đường. Ở (c) LLM là MedLLaMA 13B, ở (d) là LLaMA2 13B; TE và RE là trích xuất bộ ba và trích xuất quan hệ. (Nguồn: Li và cộng sự, 2025~\cite{Li2025}, Hình 3).}
+	\caption{F1 của RA-KNN-$n$ theo số cặp (câu, nhãn)
+		được truy xuất; $n=0$ biểu thị không truy xuất.
+		Ở (c), LLM là MedLLaMA 13B; ở (d), LLM là LLaMA2 13B.
+		TE và RE lần lượt biểu thị trích xuất bộ ba và
+		trích xuất quan hệ.
+		(Nguồn: Li và cộng sự, 2024~\cite{Li2025}, Hình 2).}
 	\label{fig:ch4_biomedrag_topn}
 \end{figure}
+\endgroup
 
-Từ hai hình, có thể rút ra ba nhận xét, trong đó nhận xét thứ ba cần được nói rõ hơn so với cách diễn đạt của bài báo:
+Từ hai hình, có thể rút ra ba nhận xét:
 
+\begingroup
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
-	\item \textit{Truy xuất nhiều hơn không phải lúc nào cũng tốt hơn.} F1 tốt nhất của RA-KNN-$n$ thường đạt ở $n = 1$ (ChemProt, Ade-corpus-v2, GIT và GIT-RE với MedLLaMA 13B) rồi giảm khi $n$ tăng; trên ChemProt, F1 giảm từ $85{,}08$ ở $n = 1$ xuống $42{,}94$ ở $n = 30$. Trên DDI (LLaMA2 13B) và MTsample (GPT-4), mọi mức $n \ge 1$ đều thấp hơn khi không truy xuất, tức truy xuất ví dụ nguyên câu bằng KNN còn gây hại.
-	\item \textit{Chỉ một tài liệu do BiomedRAG chọn thường đủ để vượt nhiều tài liệu do KNN chọn.} Ví dụ trên GIT-RE, LLaMA2 13B + BiomedRAG đạt $89{,}03$, cao hơn LLaMA2 13B + top-20 ($88{,}38$);\footnote{Phần văn bản của bài ghi con số này là ``trên GIT'', nhưng ô tương ứng ở Hình 2 là GIT-RE.} trên GIT, $81{,}42$ so với $77{,}66$ của top-20.
-	\item \textit{Nhưng không phải luôn luôn.} Trên ADInt, LLaMA2 13B + top-15 đạt $62{,}63$, \emph{cao hơn} LLaMA2 13B + BiomedRAG ($62{,}22$); các tác giả thừa nhận điều này và lập luận rằng truy xuất 15 tài liệu làm tăng thời gian huấn luyện, suy luận và tài nguyên tính toán. Như vậy, kết luận chính xác là: BiomedRAG vượt RA-KNN-$n$ trên bảy trong tám bộ dữ liệu ở Hình~\ref{fig:ch4_biomedrag_knn}, và trên ADInt nó đạt kết quả gần bằng với chi phí ngữ cảnh thấp hơn nhiều.
-\end{itemize}
+	\item \textit{Truy xuất nhiều hơn không bảo đảm hiệu năng cao hơn.}
+		Trên ChemProt, F1 đạt $85{,}08$ tại $n=1$ nhưng giảm còn $42{,}94$ tại $n=30$. Tuy nhiên, hiệu năng không giảm đều theo $n$: trên GIT với MedLLaMA 13B, F1 đạt $70{,}96$ tại $n=1$ và cao nhất là $72{,}00$ tại $n=10$. Trên DDI (LLaMA2 13B) và MTsample (GPT-4), các mức $n>0$ được khảo sát đều cho F1 thấp hơn cấu hình không truy xuất.
 
-\subsection{Thực nghiệm khảo sát thành phần (Ablation Study) và độ nhạy siêu tham số}
+	\item \textit{Một tài liệu ứng viên do BiomedRAG chọn có thể hữu ích hơn nhiều ví dụ do KNN chọn.} Trên GIT-RE, LLaMA2 13B + BiomedRAG đạt $89{,}03$, cao hơn cấu hình top-20 ($88{,}38$);
+		trên GIT, hai giá trị tương ứng là $81{,}42$
+		và $77{,}66$.
+
+	\item \textit{BiomedRAG không vượt KNN trong mọi trường hợp.}
+		Trên ADInt, hình cột cho thấy LLaMA2 13B + top-15
+		đạt $62{,}63$, cao hơn BiomedRAG ($62{,}22$);
+		hình đường còn ghi nhận top-1 đạt $62{,}77$.
+		Tổng hợp cả hai hình, BiomedRAG đạt F1 cao hơn
+		RA-KNN-$n$ trên bảy trong tám bộ dữ liệu, trong
+		các cấu hình được khảo sát. Tác giả lập luận rằng
+		truy xuất nhiều tài liệu làm tăng thời gian
+		huấn luyện, suy luận và tài nguyên tính toán,
+		nhưng chưa cung cấp phép đo để định lượng
+		mức tiết kiệm chi phí của BiomedRAG.
+\end{itemize}
+\endgroup
+
+\subsection{Khảo sát thành phần (Ablation Study) và độ nhạy siêu tham số}
 \label{subsec:ch4_biomedrag_ablation}
 
-Bài báo khảo sát hai yếu tố trên trích xuất bộ ba (GIT) và trích xuất quan hệ (GIT-RE) với LLaMA2 13B, là hai tác vụ BiomedRAG cải thiện rõ nhất (Bảng~\ref{tab:ch4_biomedrag_ablation}):
+Bài báo khảo sát kích thước chunk và vai trò của các thành phần
+trên hai tác vụ: trích xuất bộ ba (GIT) và trích xuất quan hệ
+(GIT-RE), với LLaMA2 13B
+(Bảng~\ref{tab:ch4_biomedrag_ablation}).
 
+\begingroup
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
-	\item \textit{Độ dài chunk $m \in \{3, 4, 5\}$} khi dựng RKVM. F1 tăng đều khi $m$ tăng, cao nhất ở $m = 5$ trên cả bộ ba, thực thể, quan hệ và GIT-RE. Theo các tác giả, chunk quá ngắn (độ chi tiết quá nhỏ) làm mất ngữ cảnh của quan hệ; họ cũng cho biết $m = 5$ có ích cho ChemProt, DDI và Ade-corpus-v2, nhưng không công bố số liệu chi tiết cho các bộ này. Bài không thử $m > 5$, nên chưa thể biết $m = 5$ là tối ưu hay chỉ là giá trị lớn nhất được thử.
-	\item \textit{Hai thành phần}: biến thể \textit{WTCS} thay bộ chấm điểm đã huấn luyện bằng độ tương đồng cosine thuần; biến thể \textit{WD} bỏ phép đa dạng hóa kho chunk. Cả hai đều giảm F1: bỏ phép đa dạng hóa giảm nhiều hơn ($-6{,}15$ điểm trên GIT và $-3{,}23$ điểm trên GIT-RE) so với bỏ bộ chấm điểm ($-2{,}20$ và $-2{,}37$ điểm).
+	\item \textit{Kích thước chunk $m\in\{3,4,5\}$ khi dựng RKVM.}
+		Các chỉ số F1 của bộ ba, thực thể đầu, thực thể cuối,
+		quan hệ và tác vụ GIT-RE đều tăng khi chuyển từ
+		$m=3$ lên $m=5$. Theo tác giả, $m=5$ giúp cung cấp
+		thông tin quan hệ phong phú hơn. Tuy nhiên, đây chỉ
+		là giá trị tốt nhất trong ba cấu hình được báo cáo,
+		chưa đủ để kết luận tối ưu ngoài phạm vi khảo sát.
+
+	\item \textit{Bộ chấm điểm và phép đa dạng hóa kho ứng viên.}
+		Tác giả so sánh BiomedRAG hoàn chỉnh với biến thể WTCS (thay Tailored Chunk Scorer bằng
+		cosine similarity) và biến thể WD (loại bỏ phép
+		đa dạng hóa). Có thể thấy, WTCS làm giảm
+		F1 lần lượt $2{,}20$ và $2{,}37$ điểm phần trăm
+		trên GIT và GIT-RE; WD gây giảm lớn hơn,
+		tương ứng $6{,}15$ và $3{,}23$ điểm.
+		Kết quả cho thấy cả hai thành phần đều đóng góp
+		vào hiệu năng trong các thiết lập được khảo sát.
 \end{itemize}
+\endgroup
 
 \begin{table}[!htb]
 	\centering
-	\caption{Ảnh hưởng của độ dài chunk $m$ và của từng thành phần lên Micro-F1 (\%) của LLaMA2 13B + BiomedRAG. Phần trên đọc từ Hình 4, phần dưới đọc từ Hình 5 của Li và cộng sự, 2025~\cite{Li2025}; ``--'' là bài báo không báo cáo.}
+	\caption{Ảnh hưởng của kích thước chunk $m$ và các thành phần
+		đến Micro-F1 (\%) của LLaMA2 13B + BiomedRAG.
+		Phần trên lấy từ Hình 3, phần dưới lấy từ Bảng 4
+		của Li và cộng sự, 2024~\cite{Li2025}.
+		``--'' biểu thị chỉ số không được báo cáo
+		trong bảng ablation.}
 	\label{tab:ch4_biomedrag_ablation}
-	\small
-	\begin{tabular}{l cccc}
+
+	\begingroup
+	\setlength{\tabcolsep}{4pt}
+	\resizebox{\linewidth}{!}{%
+	\begin{tabular}{l ccccc}
 		\toprule
-		& \multicolumn{3}{c}{\textbf{Trích xuất bộ ba (GIT)}} & \textbf{Trích xuất quan hệ} \\
-		\cmidrule(lr){2-4}
-		\textbf{Cấu hình} & Bộ ba & Thực thể & Quan hệ & \textbf{(GIT-RE)} \\
+		& \multicolumn{4}{c}{\textbf{Trích xuất bộ ba (GIT)}}
+		& \textbf{Trích xuất quan hệ} \\
+		\cmidrule(lr){2-5}
+		\textbf{Cấu hình}
+		& Bộ ba
+		& \shortstack{Thực thể\\đầu}
+		& \shortstack{Thực thể\\cuối}
+		& Quan hệ
+		& \textbf{(GIT-RE)} \\
 		\midrule
-		$m = 3$ & 77,48 & 88,95 & 84,84 & 87,10 \\
-		$m = 4$ & 78,96 & 90,72 & 86,08 & 87,96 \\
-		$m = 5$ (mặc định) & \textbf{81,42} & \textbf{91,90} & \textbf{86,82} & \textbf{89,03} \\
+
+		$m=3$
+		& 77,48 & 89,82 & 88,09 & 84,84 & 87,10 \\
+
+		$m=4$
+		& 78,96 & 91,69 & 89,75 & 86,08 & 87,96 \\
+
+		$m=5$
+		& \textbf{81,42}
+		& \textbf{92,44}
+		& \textbf{91,36}
+		& \textbf{86,82}
+		& \textbf{89,03} \\
+
 		\midrule
-		BiomedRAG đầy đủ & \textbf{81,42} & -- & -- & \textbf{89,03} \\
-		Bỏ bộ chấm điểm (WTCS) & 79,22 & -- & -- & 86,66 \\
-		Bỏ đa dạng hóa (WD) & 75,27 & -- & -- & 85,80 \\
+
+		BiomedRAG đầy đủ
+		& \textbf{81,42} & -- & -- & -- & \textbf{89,03} \\
+
+		Thay scorer bằng cosine (WTCS)
+		& 79,22 & -- & -- & -- & 86,66 \\
+
+		Bỏ đa dạng hóa (WD)
+		& 75,27 & -- & -- & -- & 85,80 \\
+
 		\bottomrule
-	\end{tabular}
+	\end{tabular}%
+	}
+	\endgroup
 \end{table}
 
-Khảo sát này còn hẹp: chỉ trên một họ dữ liệu (GIT/GIT-RE) và một LLM, không có biến thể bỏ cả RKVM mức chunk (trừ khi coi RA-KNN-$n$ ở mục trước là phép so sánh tương ứng), và không thử thay bộ mã hóa MedLLaMA 13B bằng bộ mã hóa nhỏ hơn.
-
-\subsection{Minh họa trên ca lâm sàng COPD kèm suy tim}
-\label{subsec:ch4_biomedrag_case}
-
-Bài báo BiomedRAG không chạy ca bệnh này. Phần dưới đây là \emph{minh họa của nhóm} nhằm làm rõ phạm vi áp dụng của phương pháp trên câu hỏi then chốt ở Mục~\ref{sec:ch1_case}: \textit{có nên dùng thuốc chẹn beta chọn lọc tim cho bệnh nhân bệnh phổi tắc nghẽn mạn tính (COPD) kèm suy tim hay không}. Không có đầu ra nào dưới đây là kết quả chạy thật.
-
-BiomedRAG không phải hệ thống hỏi đáp mở: đầu ra của nó là một nhãn, một loại quan hệ hoặc một bộ ba thuộc tập nhãn đã định nghĩa trước. Muốn dùng cho ca này, câu hỏi phải được chuyển thành một trong bốn dạng tác vụ của bài, chẳng hạn:
-
-\begin{enumerate}[1.]
-	\item \textbf{Dạng dự đoán liên kết:} đầu vào là cặp thực thể (\textit{cardioselective beta-blocker}, \textit{COPD}), đầu ra là loại quan hệ giữa chúng theo một tập nhãn do người dùng định nghĩa (ví dụ ``có thể dùng'', ``chống chỉ định'', ``không có quan hệ''). Chunk lúc này chính là cặp thực thể; bộ truy xuất tìm trong RKVM các cặp thực thể gần nhất kèm nhãn, phép đa dạng hóa ghép chúng thành ứng viên, bộ chấm điểm chọn một ứng viên làm ví dụ, và LLM đã tinh chỉnh sinh ra nhãn.
-	\item \textbf{Dạng trích xuất bộ ba từ y văn:} đầu vào là một câu trong tóm tắt bài báo, ví dụ một câu kết luận về ảnh hưởng của thuốc chẹn beta chọn lọc tim lên chức năng hô hấp ở bệnh nhân COPD; BiomedRAG tìm chunk chứa cụm từ mang quan hệ (tương tự ``was activated by'' ở Mục~\ref{subsec:ch4_biomedrag_problem}) và trả về bộ ba (thuốc, quan hệ, đối tượng).
-\end{enumerate}
-
-Ca minh họa bộc lộ ba giới hạn của phương pháp đối với loại câu hỏi lâm sàng này:
-
-\renewcommand{\labelitemi}{$-$}
-\begin{itemize}
-	\item \textit{Cần dữ liệu gán nhãn đúng tác vụ.} RKVM được dựng từ tập kiểm định có nhãn và LLM phải được tinh chỉnh trên tập huấn luyện có nhãn. Nếu không có sẵn một bộ dữ liệu quan hệ thuốc--bệnh với tập nhãn phù hợp, hệ thống không có gì để truy xuất.
-	\item \textit{Đầu ra là nhãn, không phải lập luận.} Câu hỏi lâm sàng đòi hỏi cân nhắc lợi ích (thuốc chẹn beta trong điều trị suy tim) với rủi ro (co thắt phế quản ở bệnh nhân COPD) và giải thích vì sao thuốc \emph{chọn lọc} $\beta_1$ khác thuốc không chọn lọc. Một nhãn quan hệ không chứa được các yếu tố này.
-	\item \textit{Không có truy vết nguồn y văn.} Ví dụ mẫu đưa vào LLM là chunk kèm nhãn từ tập dữ liệu, không phải trích dẫn bài báo; bác sĩ không kiểm chứng được căn cứ của nhãn đầu ra.
-\end{itemize}
-\vspace{0.2cm}
 
 \subsection{Hạn chế và định vị trên Tam giác đánh đổi (Trilemma)}
 \label{subsec:ch4_biomedrag_trilemma}
 
-\textbf{Hạn chế do tác giả tự nêu} (Mục 6 của bài): (1) chỉ dẫn tác vụ chưa được thiết kế tối ưu cho GPT-4, và các tác giả dự định thử nhiều cách viết chỉ dẫn hơn; (2) chunk được cắt theo số từ chứ chưa theo đơn vị ngữ pháp, nên có thể cắt ngang quan hệ ngữ nghĩa trong câu; (3) kho truy xuất được dựng từ tập kiểm định, điều này có thể ảnh hưởng tới khả năng tổng quát hóa, và hướng tiếp theo là dựng kho có sự hướng dẫn của con người.
-
-\textbf{Hạn chế nhóm bổ sung:} (1) \emph{Chi phí huấn luyện bị ẩn}: ngoài bộ chấm điểm, ba LLM mã nguồn mở đều được tinh chỉnh cho từng tác vụ, nên phần cải thiện trong Bảng~\ref{tab:ch4_biomedrag_te} và Bảng~\ref{tab:ch4_biomedrag_other} là của cả hệ thống ``truy xuất + tinh chỉnh'', không tách riêng được phần đóng góp của truy xuất; bài cũng không báo cáo thời gian huấn luyện hay suy luận; (2) \emph{Không luôn thắng truy xuất KNN}: trên ADInt, LLaMA2 13B + top-15 ($62{,}63$) cao hơn BiomedRAG ($62{,}22$), và trên ADInt cũng như DDI mức tăng so với LLaMA2 13B gốc dưới $1$ điểm F1; (3) \emph{Bộ mã hóa nặng}: khóa trong RKVM có thể mã hóa trước, nhưng khi suy luận mỗi chunk của câu đầu vào vẫn phải được mã hóa bằng MedLLaMA 13B, một mô hình 13 tỷ tham số; (4) \emph{Phạm vi tác vụ hẹp}: chỉ gồm trích xuất, phân loại và dự đoán liên kết với tập nhãn đóng, không có hỏi đáp mở, không có đánh giá của chuyên gia y tế; (5) \emph{Số liệu chưa nhất quán} ở một số ô như đã nêu ở Mục~\ref{subsec:ch4_biomedrag_results}.
+\textbf{Hạn chế:} Mặc dù nhìn chung mô hình đã cải thiện hiệu năng so với các mô hình hay kiến trúc hiện thời, nhưng vẫn còn tồn tại một điểm hạn chế: cấu hình LLaMA2 13B kết hợp KNN top-15 đạt kết quả cao hơn BiomedRAG. Cụ thể, trên ADInt ở hình 7 thì mô hình LLaMA2 13b + top 15 đạt điểm đánh giá là 62.63, trong khi đó thì LLaMA2 13b + BiomedRAG chỉ đạt 62.22. Như vậy, dù phương pháp cải thiện nhiều kết quả, nhưng không bảo đảm luôn tốt hơn việc truy xuất các ví dụ nguyên vẹn bằng KNN.
 
 \textbf{Định vị trên Tam giác đánh đổi (He và cộng sự, 2025~\cite{He2025}).} Bảng~\ref{tab:ch4_biomedrag_trilemma} ghi điểm định tính của nhóm theo thang 1--5 (điểm cao là tốt), dùng chung với Hình~\ref{fig:trilemma_radar} ở Chương~6. Điểm cần giải thích là trục tốc độ: trong bảng phân loại bộ truy xuất dày của He và cộng sự (Bảng 3 của khảo sát), BiomedRAG là ví dụ đại diện cho loại 4 ``nhúng dựa trên LLM'' với đánh đổi ``độ chính xác cao / độ trễ cao''. Nhóm vẫn chấm 4 vì ở pha suy luận, BiomedRAG chỉ có một vòng truy xuất, đưa đúng một tài liệu vào ngữ cảnh và gọi LLM sinh một lần; phần tốn kém lớn nhất (huấn luyện bộ chấm điểm và tinh chỉnh LLM) được dồn sang giai đoạn ngoại tuyến. Nhóm không chấm 5 vì việc mã hóa bằng một mô hình 13B vẫn chậm hơn nhiều so với bộ mã hóa nhỏ, đúng như nhận định của He và cộng sự.
 
@@ -312,7 +578,7 @@ Ca minh họa bộc lộ ba giới hạn của phương pháp đối với loạ
 \subsection{Đặt vấn đề}
 \label{subsec:ch4_kgrag_problem}
 
-Soman và cộng sự (2024)~\cite{Soman2024} xuất phát từ quan sát rằng tri thức mà LLM học được trong quá trình tiền huấn luyện được lưu ``ngầm'' trong tham số; tri thức này có thể được tinh chỉnh có giám sát cho từng tác vụ, nhưng chính cách biểu diễn ngầm đó khiến mô hình có thể sinh câu trả lời trôi chảy mà sai sự thật (``ảo giác''), một rủi ro khó chấp nhận trong y sinh. Bài báo điểm qua ba hướng xử lý trước đó và hạn chế của từng hướng:
+Việc sử dụng các mô hình ngôn ngữ lớn (LLM) hiện được ứng dụng rộng rãi nhưng vẫn gặp nhiều khó khăn trong quá trình ứng dụng vào các lĩnh vực đặc thù như y sinh. Cụ thể, các mô hình ngôn ngữ này lưu kiến thức mà mô hình học được trong quá trình huấn luyện thông qua các ma trận trọng số của mạng neuron, sau đó được cải tiến thông qua quá trình học có giám sát để phù hợp với các tác vụ cụ thể. Tuy nhiên, chính việc lưu kiến thức thông qua trọng số ẩn khiến câu trả lời của mô hình dễ mắc phải hiện tượng "ảo giác". Một số giải pháp được đưa ra để khắc phục vấn đề này, nhưng đều có hạn chế nhất định:
 
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
@@ -321,24 +587,10 @@ Soman và cộng sự (2024)~\cite{Soman2024} xuất phát từ quan sát rằng
 	\item \textit{Tích hợp đồ thị tri thức với mô hình ngôn ngữ}, chủ yếu cho bài toán hỏi đáp: thông tin có cấu trúc trong đồ thị được dùng làm ngữ cảnh, nhưng bước huấn luyện có giám sát phía sau được thiết kế riêng cho từng tác vụ, làm giảm tính linh hoạt và không khai thác hết các khả năng ``nổi trội'' (\textit{emergent capabilities}) của LLM.
 \end{itemize}
 
-Ngoài ra, các cách đưa đồ thị vào RAG hiện có như Cypher-RAG (để LLM sinh truy vấn Cypher từ lược đồ đồ thị) phải nhúng toàn bộ lược đồ vào prompt, tốn nhiều token và nhạy cảm với cách viết câu hỏi. Đây là hai vấn đề mà KG-RAG nhắm tới: giảm ảo giác bằng tri thức có nguồn gốc, và làm điều đó với ít token nhất có thể.
+SPOKE KG-RAG, với sự phối hợp giữa đồ thị tri thức trong miền y sinh SPOKE và một mô hình ngôn ngữ lớn đã được tiền huấn luyện hoạt động trên nền cấu trúc RAG, sinh ra để giúp giải quyết vấn đề “ảo giác AI” và tối ưu token trong quá trình suy luận và sinh câu trả lời.
 
 \subsection{Ý tưởng cốt lõi và kiến trúc tổng thể}
 \label{subsec:ch4_kgrag_idea}
-
-KG-RAG ghép một LLM đã tiền huấn luyện (không tinh chỉnh) với đồ thị tri thức y sinh SPOKE trong khung RAG. SPOKE tích hợp hơn 40 nguồn tri thức y sinh công khai (bài báo nêu 41 cơ sở dữ liệu), gồm khoảng 42 triệu nút thuộc 28 loại và 160 triệu cạnh thuộc 91 loại, lưu dưới dạng đồ thị thuộc tính; phần lớn thông tin trong SPOKE đến từ dữ liệu được tuyển chọn từ đo đạc thực nghiệm, không phải khai phá văn bản. Thay vì lấy cả một vùng đồ thị lớn, KG-RAG chỉ lấy phần ngữ cảnh thiết yếu, gọi là \textit{ngữ cảnh theo câu hỏi} (\textit{prompt-aware context}), đủ để trả lời kèm nguồn gốc và bằng chứng thống kê (nếu có).
-
-Như Hình~\ref{fig:ch4_kgrag_schema} cho thấy, hệ thống có hai lần ``tìm kiếm trong không gian vector'': lần thứ nhất trong không gian tên bệnh (\textit{Disease Latent space}) để ánh xạ câu hỏi vào đúng nút bệnh trên SPOKE; lần thứ hai trong không gian ngữ cảnh (\textit{Context Latent space}) để chọn các quan hệ phù hợp nhất với câu hỏi. Các thành phần cụ thể gồm:
-
-\renewcommand{\labelitemi}{$-$}
-\begin{itemize}
-	\item \texttt{GPT-3.5-Turbo} (phiên bản 0613): trích xuất thực thể bệnh trong câu hỏi.
-	\item \texttt{all-MiniLM-L6-v2}: mã hóa tên mọi nút bệnh của SPOKE thành vector 384 chiều; các vector được lưu trong cơ sở dữ liệu vector Chroma.
-	\item SPOKE và REST API của nó: trả về các nút lân cận của nút bệnh.
-	\item Bộ mã hóa câu dựa trên PubMedBERT: mã hóa câu hỏi và các câu ngữ cảnh để cắt tỉa theo độ tương đồng.
-	\item LLM sinh câu trả lời: \texttt{Llama-2-13b}, \texttt{GPT-3.5-Turbo} hoặc \texttt{GPT-4}.
-\end{itemize}
-
 \begin{figure}[!htb]
 	\centering
 	\includegraphics[width=0.85\linewidth]{fig4_1_kgrag_schema.png}
@@ -346,29 +598,38 @@ Như Hình~\ref{fig:ch4_kgrag_schema} cho thấy, hệ thống có hai lần ``t
 	\label{fig:ch4_kgrag_schema}
 \end{figure}
 
+KG-RAG ghép một LLM đã tiền huấn luyện (không tinh chỉnh) với đồ thị tri thức y sinh SPOKE trong khung RAG. Mô hình được chia thành 2 thành phần lớn: “Disease entity recognition” và “Prompt-aware context” để phục vụ cho 2 lần tìm kiếm khác nhau: khối thứ nhất xác định thực thể trong SPOKE, và khối thứ hai xác định các quan hệ nào là phù hợp với câu hỏi đầu vào. \\
+Thành phần chi tiết trong mô hình bao gồm:
+\begin{itemize}
+    \item GPT-3.5-Turbo: trích thực thể tên bệnh từ prompt.
+    \item SPOKE: đồ thị tri thức được tổng hợp từ hơn 40 nguồn tri thức về y sinh, trong đó gồm 42 triệu node thuộc 28 phân loại, và 160 triệu cạnh với 91 phân loại, và được thể hiện dưới hình thức là đồ thị thuộc tính.
+    \item all-MiniLM-L6-v2: mô hình ngôn ngữ được sử dụng để mã hóa tên bệnh.
+    \item Chroma: vector database để lưu trữ các vector thực thể đã được mã hóa trước đó.
+    \item Sentence transformer dựa trên PubMedBert: mã hóa câu hỏi và các câu ngữ cảnh để tính độ tương đồng.
+    \item LLM sinh câu trả lời (Llama-2-13b, GPT-3-5-Turbo, GPT-4): nhận câu hỏi ban đầu cùng ngữ cảnh đã được chọn lọc để sinh câu trả lời
+\end{itemize}
+
+
 \subsection{Quy trình hoạt động chi tiết}
 \label{subsec:ch4_kgrag_pipeline}
-
 \subsubsection{Bước 1: Nhận diện thực thể bệnh và ánh xạ vào SPOKE}
 
-GPT-3.5-Turbo được gọi với một lời nhắc hệ thống dạng \textit{zero-shot} để trích các thực thể bệnh trong câu hỏi và trả về dưới dạng JSON (thành phần \textit{Prompt Disease extraction} trên Hình~\ref{fig:ch4_kgrag_schema}). Các tác giả có so sánh cách này với các mô hình nhận diện thực thể được huấn luyện chuyên biệt và chọn GPT vì độ chính xác và độ phủ cao hơn (theo tài liệu bổ sung của bài).
-
-Tên thực thể vừa trích được mã hóa bằng MiniLM và so với các vector tên bệnh đã tính sẵn trong Chroma; nút bệnh có độ tương đồng cao nhất được chọn. Theo bài, kết hợp bước trích xuất và MiniLM tìm đúng nút bệnh với độ chính xác $99{,}7\%$, đồng thời vector 384 chiều của MiniLM nhẹ hơn vector 768 chiều của PubMedBERT. Nếu GPT không tìm thấy thực thể bệnh nào, hệ thống lấy 5 khái niệm bệnh có độ tương đồng cao nhất với toàn bộ câu hỏi.
+Từ prompt đầu vào, hệ thống sử dụng GPT-3.5-Turbo cùng kĩ thuật tạo lệnh không sử dụng ví dụ mẫu (zero-shot prompting) để trích xuất các thực thể bệnh ở trong prompt đầu vào, trả về định dạng JSON. Bước này tương đương với thành phần "Prompt Disease extraction" trên sơ đồ.\\
+Ở bước chuẩn bị, hệ thống sử dụng all-MiniLM-L6-v2 làm mô hình ngôn ngữ để thực hiện mã hóa thông tin, vì vậy nên là toàn bộ các embeddings của thuật ngữ về bệnh ở trong SPOKE sẽ được tính toán trước (trở thành các vector có 384 chiều) sử dụng mô hình trên và được lưu trữ ở trong cơ sở dữ liệu Chroma. Sau đó, các thực thể được trích xuất ở bước trước sẽ được mã hóa để đối sánh với các vector thực thể đã được lưu trữ trong cơ sở dữ liệu, và thuật ngữ nào có điểm tương đồng cao nhất sẽ được chọn để đưa vào hệ thống xử lí tiếp theo. Bước này tương đương với thành phần "Disease Latent space" ở sơ đồ. \\
+Một lưu ý ở đây là nếu như mô hình GPT ở bước đầu không xác định được các thực thể bệnh từ prompt đầu vào thì hệ thống sẽ chọn ra 5 thuật ngữ về bệnh trong cơ sở dữ liệu mà có điểm tương đồng cao nhất với toàn bộ prompt đầu vào để đưa vào bước tiếp theo. \\
 
 \subsubsection{Bước 2: Lấy ngữ cảnh quanh nút bệnh và chuyển thành câu}
-
-\begin{enumerate}[a)]
-	\item \textbf{Lấy lân cận:} hệ thống gọi điểm cuối \texttt{/api/v1/neighborhood/} của REST API SPOKE để lấy các nút lân cận của nút bệnh, với ba bộ lọc chất lượng: chỉ giữ quan hệ điều trị có pha thử nghiệm lâm sàng $\geq 3$, chỉ dùng nút protein được SwissProt tuyển chọn, và loại các liên kết gene--bệnh có nguồn từ khai phá văn bản.
-	\item \textbf{Chuyển cạnh thành câu tự nhiên:} tên vị từ trong SPOKE gồm tên quan hệ viết hoa, dấu gạch dưới và ba ký tự: chữ cái đầu (viết hoa) của loại chủ thể, chữ cái đầu (viết thường) của tên quan hệ và chữ cái đầu (viết hoa) của loại đối tượng; ví dụ \texttt{ASSOCIATES\_DaG} là quan hệ \textit{associates} nối nút \textit{Disease} với nút \textit{Gene}. Nhờ quy ước này, mỗi bộ ba (S, P, O) được chuyển trực tiếp thành câu ``S \textit{tên vị từ viết thường} O'', ví dụ (disease hypertension, \texttt{ASSOCIATES\_DaG}, gene VHL) $\rightarrow$ ``disease hypertension associates Gene VHL''.
-	\item \textbf{Gắn nguồn gốc và bằng chứng:} thông tin nguồn gốc của mỗi liên kết là \emph{thuộc tính của cạnh} và luôn được trích kèm. Bằng chứng thống kê như giá trị $p$ hay điểm $z$ là \emph{tùy chọn}, chỉ được đưa vào đầu ra khi bật cờ \texttt{-e} trong mã nguồn KG-RAG.
+\begin{enumerate}
+	\item \textbf{Lấy lân cận:} Sau khi đã trích xuất được các thuật ngữ tương đồng với yêu cầu đầu vào, hệ thống sử dụng REST API của SPOKE để thực hiện lấy node của các thuật ngữ đó và lân cận của các node này. Điều kiện lọc trong quá trình này gồm: chỉ chọn các quan hệ điều trị (treatment association) với giai đoạn thử nghiệm lâm sàng (clinical phase) $ \geq 3$, sử dụng các protein node do SwissProt tuyển chọn, và loại trừ các liên hệ gene-bệnh có nguồn từ quá trình khai phá văn bản (text-mining).
+	\item \textbf{Chuyển cạnh thành câu tự nhiên:} Kết thúc bước trên thì hệ thống đã trích xuất được các node và cạnh của thuật ngữ về bệnh liên quan, trong đó mỗi kết nối này có dạng 'Subject-Predicate-Object'. Hệ thống sử dụng một lược đồ chung để quy định quy tắc chuyển các kết nối trên thành một câu văn bản hoàn chỉnh.
+	\item \textbf{Gắn nguồn gốc và bằng chứng:} ngoài việc trích xuất ra mối quan hệ giữa thuật ngữ bệnh và các hàng xóm của nó thì mô hình còn trích xuất ra cả các bằng chứng liên quan tới mối quan hệ đó nếu có (đây là đặc tính của cạnh trên đồ thị).
 \end{enumerate}
 
 \subsubsection{Bước 3: Cắt tỉa ngữ cảnh theo câu hỏi}
-
-Câu hỏi và mọi câu ngữ cảnh ứng viên được mã hóa vào cùng một không gian vector bằng bộ mã hóa câu (chọn qua phân tích siêu tham số, xem Mục~\ref{subsec:ch4_kgrag_ablation}). Một câu ngữ cảnh chỉ được giữ khi độ tương đồng cosine với câu hỏi đồng thời (i) lớn hơn phân vị thứ 75 của phân bố độ tương đồng của mọi ngữ cảnh quanh nút bệnh đó và (ii) không nhỏ hơn $0{,}5$. Siêu tham số \textit{context volume} đặt giới hạn trên cho số liên kết từ đồ thị được chuyển sang LLM, cân bằng giữa lượng ngữ cảnh và dung lượng đầu vào của LLM. Đây chỉ là bước \emph{chọn lọc theo độ tương đồng}; hệ thống không có bước kiểm chứng tính đúng của ngữ cảnh.
+Bước trên cho hệ thống một danh sách các câu quan hệ ứng viên, và ở bước này, hệ thống thực hiện rà soát để lựa chọn các ứng viên tốt nhất cho bước sau.Trước tiên, toàn bộ prompt đầu vào ban đầu và các câu quan hệ ứng viên này được mã hóa vào cùng một không gian embedding sử dụng mô hình transformer PubMedBert. Sau đó, hệ thống sử dụng cosine similarity để tính toán độ tương đồng giữa prompt đầu vào và từng ứng viên trên, với ngưỡng lọc bao gồm: điểm similarity phải cao hơn phân vị 75 của phân bố điểm ứng viên quanh thực thể y sinh đang được xét và đạt tối thiểu giá trị là 0.5. Bước này tương đương với thành phần "Context Latent space" trên sơ đồ.\\
+Đồng thời ở bước này, hệ thống sử dụng một siêu tham số được gọi là "Context Volume" (xem Mục~\ref{subsec:ch4_kgrag_ablation})) để đặt ngưỡng trần số lượng quan hệ từ đồ thị tri thức được chuyển đến mô hình ngôn ngữ lớn. Tức số lượng ứng viên vừa đạt yêu cầu ngưỡng similarity ở trên cần phải phù hợp với giới hạn này.
 
 \subsubsection{Bước 4: Sinh câu trả lời}
-
 Câu hỏi gốc ghép với ngữ cảnh đã cắt tỉa tạo thành prompt mở rộng cho LLM. Llama-2-13b (độ dài ngữ cảnh 4.096 token) được triển khai trên máy ảo GPU của Amazon EC2; GPT-3.5-Turbo và GPT-4 được gọi qua API của OpenAI. Nhiệt độ được đặt bằng 0 cho mọi LLM. Các LLM không được tinh chỉnh.
 
 \subsection{Thiết lập và kết quả thực nghiệm}
@@ -417,21 +678,19 @@ Bảng~\ref{tab:ch4_kgrag_main} cho thấy KG-RAG cải thiện cả ba LLM trê
 	\end{tabular}
 \end{table}
 
-Một kết quả đáng chú ý: trên MCQ, khi dùng KG-RAG, GPT-4 ($0{,}74$) lại \emph{thấp hơn} GPT-3.5-Turbo ($0{,}79$), và chênh lệch có ý nghĩa thống kê (kiểm định t, $P < 0{,}0001$, $t = -47{,}7$, $N = 1.000$), trong khi ở chế độ chỉ dùng prompt GPT-4 vẫn cao hơn. Các tác giả giả thuyết rằng GPT-3.5 bám sát ngữ cảnh được cung cấp tốt hơn (\textit{better context listener}), dẫn chứng một nghiên cứu cho thấy GPT-4 ngày càng ít tuân theo chỉ dẫn của người dùng qua các phiên bản. Đây là giả thuyết, bài báo không kiểm chứng trực tiếp. Nhóm lưu ý thêm rằng độ lệch chuẩn ở đây đo độ dao động giữa các lần lấy mẫu lại từ cùng một bộ câu hỏi, nên với $N = 1.000$ lần lặp thì gần như mọi chênh lệch nhỏ đều ``có ý nghĩa''; con số này không phản ánh độ bất định khi đổi sang bộ câu hỏi khác. Bài báo còn so KG-RAG với Cypher-RAG trên hai bộ này và báo cáo KG-RAG cao hơn có ý nghĩa, nhưng số liệu chỉ có trong tài liệu bổ sung.
-
 \subsubsection{So sánh khả năng truy xuất và lượng token}
 
 Trên bộ 100 câu hỏi bệnh--gene (Hình~\ref{fig:ch4_kgrag_hyper}B), độ chính xác truy xuất của Full-text index, Cypher-RAG và KG-RAG lần lượt là $61\%$, $75\%$ và $97\%$. Về lượng token, KG-RAG dùng trung bình $3.693$ token cho mỗi câu trả lời, so với $8.006$ của Cypher-RAG và $10.590$ của Full-text index, tức giảm $53{,}9\%$ và $65{,}1\%$. Cần lưu ý $3.693$ là \emph{tổng} lượng token để sinh một câu trả lời, không phải riêng phần ngữ cảnh. Theo các tác giả, Cypher-RAG tốn token vì phải đưa toàn bộ lược đồ đồ thị vào prompt; với đồ thị cỡ SPOKE (hơn 40 triệu nút), cách làm này đòi hỏi LLM có cửa sổ ngữ cảnh lớn, còn KG-RAG chỉ cần lược đồ tối thiểu nên chạy được với cửa sổ nhỏ hơn.
 
-\subsection{Thực nghiệm khảo sát thành phần (Ablation Study) và độ nhạy siêu tham số}
+\subsection{Thực nghiệm phân tích siêu tham số và đánh giá độ bền truy xuất}
 \label{subsec:ch4_kgrag_ablation}
 
 Bài báo KG-RAG không có thực nghiệm bỏ lần lượt từng thành phần theo nghĩa hẹp. Thay vào đó, các tác giả có hai phân tích đóng vai trò tương đương (Hình~\ref{fig:ch4_kgrag_hyper}):
 
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
-	\item \textit{Phân tích siêu tham số} (Hình~\ref{fig:ch4_kgrag_hyper}A). Hai siêu tham số được khảo sát là bộ mã hóa ngữ cảnh (MiniLM so với PubMedBERT) và \textit{context volume}. Dữ liệu kiểm định gồm 165 câu hỏi: 75 câu nhắc tới một bệnh và 90 câu nhắc tới hai bệnh (để kiểm tra khả năng lấy ngữ cảnh cho nhiều bệnh cùng lúc). Các câu được chạy với GPT-4 trong khung KG-RAG, đầu ra JSON được so với đáp án bằng độ tương đồng Jaccard. Với câu một bệnh, PubMedBERT đạt Jaccard trung bình $0{,}67$ so với $0{,}61$ của MiniLM (cao hơn khoảng $10\%$); với câu hai bệnh, $0{,}40$ so với $0{,}37$ (cao hơn khoảng $8{,}1\%$). Theo mô tả của các tác giả, với câu một bệnh đường hiệu năng chững lại khi \textit{context volume} tăng tới khoảng 100--150, và câu hai bệnh có xu hướng tương tự. Từ đó các tác giả chọn PubMedBERT và đặt \textit{context volume} trong khoảng 100--200: $150$ cho phần lớn tác vụ và $100$ cho câu True/False. Đáng chú ý là điểm Jaccard với câu hai bệnh thấp hơn hẳn câu một bệnh, cho thấy câu hỏi về bệnh đồng mắc khó hơn đối với KG-RAG.
-	\item \textit{Kiểm tra độ bền truy xuất} (Hình~\ref{fig:ch4_kgrag_hyper}B). Bộ 100 câu được làm nhiễu nhẹ bằng cách chuyển tên thực thể sang chữ thường. Độ chính xác của Cypher-RAG giảm từ $75\%$ xuống $0\%$ vì truy vấn Cypher dựa trên khớp chính xác từ khóa thực thể; Full-text index giảm nhẹ từ $61\%$ xuống $58\%$; KG-RAG giữ nguyên $97\%$ nhờ ánh xạ thực thể bằng vector ngữ nghĩa. Phần minh họa bên phải hình còn cho thấy chỉ câu trả lời của KG-RAG nêu được nguồn của liên kết (cơ sở dữ liệu DISEASES).
+	\item \textit{Phân tích siêu tham số} (Hình~\ref{fig:ch4_kgrag_hyper}A). Hai siêu tham số được khảo sát là bộ mã hóa ngữ cảnh (MiniLM so với PubMedBERT) và \textit{context volume}. Dữ liệu kiểm định gồm 165 câu hỏi: 75 câu nhắc tới một bệnh và 90 câu nhắc tới hai bệnh (để kiểm tra khả năng lấy ngữ cảnh cho nhiều bệnh cùng lúc). Các câu được chạy với GPT-4 trong khung KG-RAG, đầu ra JSON được so với đáp án bằng độ tương đồng Jaccard. Với câu một bệnh, PubMedBERT đạt Jaccard trung bình $0{,}67$ so với $0{,}61$ của MiniLM (cao hơn khoảng $10\%$); với câu hai bệnh, $0{,}40$ so với $0{,}37$ (cao hơn khoảng $8{,}1\%$). Theo mô tả của các tác giả, với câu một bệnh đường hiệu năng chững lại khi \textit{context volume} tăng tới khoảng 100--150, và câu hai bệnh có xu hướng tương tự. Từ đó các tác giả chọn PubMedBERT và đặt \textit{context volume} trong khoảng 100--200: $150$ cho phần lớn tác vụ và $100$ cho câu True/False. Đáng chú ý là điểm Jaccard với câu hai bệnh thấp hơn hẳn câu một bệnh, cho thấy câu hỏi với nhiều thực thể bệnh khó hơn đối với KG-RAG.
+	\item \textit{Kiểm tra độ bền truy xuất} (Hình~\ref{fig:ch4_kgrag_hyper}B). Bộ 100 câu được làm nhiễu nhẹ bằng cách chuyển tên thực thể sang chữ thường. Độ chính xác truy xuất của Cypher-RAG giảm từ $75\%$ xuống $0\%$ vì truy vấn Cypher dựa trên khớp chính xác từ khóa thực thể; Full-text index giảm nhẹ từ $61\%$ xuống $58\%$; KG-RAG giữ nguyên $97\%$ nhờ ánh xạ thực thể bằng vector ngữ nghĩa. Phần minh họa bên phải hình còn cho thấy chỉ câu trả lời của KG-RAG nêu được nguồn của liên kết (cơ sở dữ liệu DISEASES).
 \end{itemize}
 
 \begin{figure}[!htb]
@@ -443,37 +702,15 @@ Bài báo KG-RAG không có thực nghiệm bỏ lần lượt từng thành ph�
 
 Hai phân tích này cho biết vai trò của bộ mã hóa ngữ cảnh và của bước ánh xạ thực thể bằng vector, nhưng chưa tách được đóng góp của bước cắt tỉa (ví dụ, so sánh có và không có ngưỡng phân vị 75 hay ngưỡng $0{,}5$), và phân tích siêu tham số chỉ dùng GPT-4.
 
-\subsection{Minh họa trên ca lâm sàng COPD kèm suy tim}
-\label{subsec:ch4_kgrag_case}
 
-Bài báo KG-RAG cũng không chạy ca bệnh này; phần sau là \emph{minh họa của nhóm} dựa trên quy trình đã mô tả, không phải kết quả chạy thật. Với câu hỏi ở Mục~\ref{sec:ch1_case} (\textit{có nên dùng thuốc chẹn beta chọn lọc tim cho bệnh nhân COPD kèm suy tim hay không}), KG-RAG sẽ xử lý như sau:
-
-\begin{enumerate}[1.]
-	\item \textbf{Nhận diện thực thể bệnh:} GPT-3.5-Turbo trích ra hai thực thể bệnh, ``chronic obstructive pulmonary disease'' và ``heart failure''. Cụm ``cardioselective beta-blocker'' là nhóm thuốc, không phải bệnh, nên không được dùng làm điểm xuất phát truy xuất trong phiên bản chính của KG-RAG.
-	\item \textbf{Ánh xạ vào SPOKE:} MiniLM ánh xạ mỗi thực thể vào nút \textit{Disease} gần nhất trong Chroma.
-	\item \textbf{Lấy và chuyển ngữ cảnh:} REST API trả về lân cận của từng nút bệnh, chẳng hạn các gene liên quan, các hợp chất có quan hệ điều trị đạt pha thử nghiệm $\geq 3$, các triệu chứng. Mỗi cạnh được chuyển thành câu theo quy tắc ở Bước 2, kèm nguồn gốc của cạnh.
-	\item \textbf{Cắt tỉa:} PubMedBERT giữ lại tối đa 150 câu có độ tương đồng với câu hỏi vượt cả hai ngưỡng; các câu nhắc tới thuốc chẹn beta (nếu có trong lân cận của hai nút bệnh) sẽ có lợi thế vì gần nghĩa với câu hỏi.
-	\item \textbf{Sinh câu trả lời:} LLM trả lời dựa trên các câu ngữ cảnh này, kèm nguồn của từng liên kết.
-\end{enumerate}
-
-Ca minh họa cho thấy cả điểm mạnh lẫn giới hạn của thiết kế lấy bệnh làm trung tâm:
-
-\renewcommand{\labelitemi}{$-$}
-\begin{itemize}
-	\item \textit{Điểm mạnh:} mọi khẳng định trong ngữ cảnh đều là cạnh đã được tuyển chọn trong SPOKE và có nguồn gốc, nên bác sĩ có thể kiểm tra lại. Bộ lọc pha thử nghiệm $\geq 3$ loại bớt các liên kết điều trị còn ở giai đoạn sớm.
-	\item \textit{Thông tin then chốt có thể nằm ngoài vùng được truy xuất:} điều quyết định trong ca này là tác dụng của thuốc lên thụ thể $\beta_1$ so với $\beta_2$ và nguy cơ co thắt phế quản, tức là thông tin gắn với \emph{nút thuốc} (chẳng hạn tác dụng phụ của thuốc), không phải với nút bệnh. Vì KG-RAG chỉ lấy lân cận của nút bệnh, những thông tin này cách nút bệnh ít nhất hai bước trên đồ thị và có thể không được đưa vào ngữ cảnh. Hệ thống có thể cho biết thuốc chẹn beta có quan hệ điều trị với suy tim (nếu SPOKE có cạnh như vậy) nhưng khó giải thích vì sao thuốc chọn lọc tim an toàn hơn ở bệnh nhân COPD.
-	\item \textit{Câu hỏi hai bệnh khó hơn:} theo quy trình được mô tả, ngữ cảnh được lấy quanh từng nút bệnh, và bài báo không mô tả bước nào tìm đường nối giữa hai bệnh. Kết quả Jaccard thấp hơn rõ rệt với câu hai bệnh ($0{,}40$ so với $0{,}67$) ở Mục~\ref{subsec:ch4_kgrag_ablation} cho thấy loại câu hỏi đồng mắc như ca này là điểm yếu của phương pháp.
-	\item \textit{Quyền riêng tư:} nếu câu hỏi chứa thông tin bệnh nhân, toàn bộ câu hỏi được gửi tới API GPT-3.5-Turbo ở bước trích thực thể, và tên bệnh được gửi tới REST API của SPOKE.
-\end{itemize}
-
-Các tác giả có xây dựng một bản thử nghiệm mở rộng sang câu hỏi không lấy bệnh làm trung tâm bằng cách nhúng thêm hơn 87.000 nút SPOKE (gene, protein, enzyme, triệu chứng, hợp chất, phản ứng, cấu trúc giải phẫu, tác dụng phụ). Nếu dùng bản này, nút hợp chất có thể trở thành điểm xuất phát, nhưng bài báo không công bố kết quả định lượng cho bản mở rộng.
+\FloatBarrier
 
 \subsection{Hạn chế và định vị trên Tam giác đánh đổi (Trilemma)}
 \label{subsec:ch4_kgrag_trilemma}
 
-\textbf{Hạn chế do tác giả tự nêu:} (1) hệ thống chỉ xử lý câu hỏi xoay quanh bệnh, vì chỉ các khái niệm bệnh của SPOKE được nhúng để nhận diện thực thể; bản mở rộng sang các loại nút khác mới ở mức thử nghiệm; (2) KG-RAG mới được triển khai trên SPOKE (đồ thị thuộc tính Neo4j), chưa thử trên đồ thị tri thức y sinh khác; (3) chất lượng ngữ cảnh phụ thuộc vào chất lượng của đồ thị; dù SPOKE được dựng từ các nguồn tuyển chọn kỹ, các tác giả không khẳng định đồ thị hoàn toàn không có lỗi hay sẵn sàng cho sử dụng lâm sàng, và bài báo tập trung phát triển khung phương pháp chứ không đánh giá chính đồ thị.
+\textbf{Hạn chế tác giả nêu ra:} (1) hệ thống chỉ xử lý câu hỏi xoay quanh bệnh, vì chỉ các khái niệm bệnh của SPOKE được nhúng để nhận diện thực thể; bản mở rộng sang các loại nút khác mới ở mức thử nghiệm; (2) KG-RAG mới được triển khai trên SPOKE (đồ thị thuộc tính Neo4j), chưa thử trên đồ thị tri thức y sinh khác; (3) chất lượng ngữ cảnh phụ thuộc vào chất lượng của đồ thị; dù SPOKE được dựng từ các nguồn tuyển chọn kỹ, các tác giả không khẳng định đồ thị hoàn toàn không có lỗi hay sẵn sàng cho sử dụng lâm sàng, và bài báo tập trung phát triển khung phương pháp chứ không đánh giá chính đồ thị.
 
-\textbf{Hạn chế nhóm bổ sung:} (1) \emph{Tri thức tĩnh}: He và cộng sự~\cite{He2025} xếp KG-RAG vào nhóm dùng đồ thị ``tĩnh, có thẩm quyền'', đạt độ chính xác cao nhưng chịu rủi ro tri thức lỗi thời; KG-RAG phụ thuộc hoàn toàn vào chu kỳ cập nhật của SPOKE; (2) \emph{Ngữ cảnh giới hạn trong lân cận của nút bệnh}, không có suy luận theo đường đi nhiều bước như đã thấy ở ca minh họa; (3) \emph{Đánh giá tự xây và gần với nguồn dữ liệu}: bộ 100 câu so sánh truy xuất được dựng từ chính các liên kết bệnh--gene của SPOKE, nên độ chính xác $97\%$ chỉ phản ánh khả năng truy xuất trong phạm vi đồ thị; True/False và MCQ là câu hỏi dạng đóng, không có câu hỏi lâm sàng mở và không có bác sĩ đánh giá câu trả lời dài; (4) \emph{Không có bước kiểm chứng}: ngữ cảnh chỉ được chọn theo độ tương đồng, LLM vẫn có thể diễn giải sai ngữ cảnh đúng, và trường hợp GPT-4 kém GPT-3.5 trên MCQ cho thấy kết quả phụ thuộc đáng kể vào việc LLM có bám ngữ cảnh hay không; (5) \emph{Độ trễ không được báo cáo}, chỉ có lượng token.
+\textbf{Hạn chế nhóm bổ sung:} (1) \emph{Tri thức tĩnh}: He và cộng sự~\cite{He2025} xếp KG-RAG vào nhóm dùng đồ thị ``tĩnh, có thẩm quyền'', đạt độ chính xác cao nhưng chịu rủi ro tri thức lỗi thời; KG-RAG phụ thuộc hoàn toàn vào chu kỳ cập nhật của SPOKE; (2) \emph{Ngữ cảnh giới hạn trong lân cận của nút bệnh}; (3) \emph{Đánh giá tự xây và gần với nguồn dữ liệu}: bộ 100 câu so sánh truy xuất được dựng từ chính các liên kết bệnh--gene của SPOKE, nên độ chính xác $97\%$ chỉ phản ánh khả năng truy xuất trong phạm vi đồ thị; đánh giá định lượng chủ yếu trên True/False và MCQ, chưa chứng minh hiệu quả trên bộ ca lâm sàng mở; (4) \emph{Không có bước kiểm chứng}: ngữ cảnh chỉ được chọn theo độ tương đồng, LLM vẫn có thể diễn giải sai ngữ cảnh đúng; (5) \emph{Độ trễ không được báo cáo}, chỉ có lượng token.
 
 \textbf{Định vị trên Tam giác đánh đổi (He và cộng sự, 2025~\cite{He2025}).} Bảng~\ref{tab:ch4_kgrag_trilemma} ghi điểm định tính của nhóm (thang 1--5, điểm cao là tốt), dùng chung với Hình~\ref{fig:trilemma_radar} ở Chương~6. So với BiomedRAG, KG-RAG có chiều sâu suy luận nhỉnh hơn nhờ ngữ cảnh là các quan hệ có cấu trúc và có nguồn, nhưng kém hơn về quyền riêng tư vì cấu hình được công bố phụ thuộc vào API bên ngoài.
 
@@ -498,40 +735,41 @@ Các tác giả có xây dựng một bản thử nghiệm mở rộng sang câu
 % ==============================================================================
 % MỤC 4.3: TIỂU KẾT
 % ==============================================================================
-\section{Tiểu kết: Học retriever và cấu trúc hóa nguồn tri thức trong mô hình RAG một lượt}
+\section{Tiểu kết}
 \label{sec:ch4_summary}
 
-Hai phương pháp trong chương này cùng giữ nguyên khung RAG một lượt (truy xuất một lần, sinh một lần) và chỉ can thiệp vào \emph{khâu chuẩn bị ngữ cảnh}, nhưng theo hai hướng ngược nhau (Bảng~\ref{tab:ch4_compare}):
+Hai phương pháp trong chương này cùng giữ nguyên khung RAG một lượt (ngữ cảnh được chuẩn bị trước khi sinh kết quả, không có vòng phản hồi để kiểm tra độ đầy đủ của bằng chứng rồi tiếp tục truy xuất) và chỉ can thiệp vào \emph{khâu chuẩn bị ngữ cảnh}, nhưng theo hai hướng ngược nhau (Bảng~\ref{tab:ch4_compare}):
 
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
-	\item \textbf{BiomedRAG học bộ truy xuất.} Nguồn tri thức vẫn là văn bản (các chunk kèm nhãn), còn ``trí tuệ'' nằm ở bộ chấm điểm được huấn luyện để chọn đúng tài liệu mà LLM cần, với tín hiệu giám sát lấy từ chính xác suất LLM sinh ra đáp án đúng. Cái giá là phải có dữ liệu gán nhãn cho từng tác vụ, phải huấn luyện bộ chấm điểm và tinh chỉnh LLM.
-	\item \textbf{KG-RAG cấu trúc hóa nguồn tri thức.} Bộ truy xuất không được huấn luyện (ánh xạ thực thể bằng vector, cắt tỉa bằng độ tương đồng và ngưỡng cố định), còn ``trí tuệ'' nằm ở đồ thị SPOKE đã được tuyển chọn và chuẩn hóa từ trước. Cái giá là phạm vi câu hỏi bị giới hạn bởi những gì đồ thị chứa và cách đồ thị được tổ chức (lấy bệnh làm trung tâm), và tri thức chỉ mới đến đâu là do chu kỳ cập nhật của SPOKE quyết định.
+	\item \textbf{BiomedRAG học bộ truy xuất.} Nguồn tri thức vẫn là văn bản (các chunk kèm nhãn), còn ``trí tuệ'' nằm ở bộ chấm điểm được huấn luyện để chọn đúng tài liệu mà LLM cần, với tín hiệu giám sát lấy từ chính xác suất LLM sinh ra đáp án đúng.
+	\item \textbf{KG-RAG cấu trúc hóa nguồn tri thức.} Bộ truy xuất không được huấn luyện (ánh xạ thực thể bằng vector, cắt tỉa bằng độ tương đồng và ngưỡng cố định), còn ``trí tuệ'' nằm ở đồ thị SPOKE đã được tuyển chọn và chuẩn hóa từ trước.
 \end{itemize}
 
-\begin{table}[!htb]
-	\centering
-	\caption{Đối chiếu hai hướng cải tiến truy xuất trong Chương~4.}
-	\label{tab:ch4_compare}
-	\small
-	\renewcommand{\arraystretch}{1.15}
-	\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
-		\toprule
-		\textbf{Tiêu chí} & \textbf{BiomedRAG}~\cite{Li2025} & \textbf{KG-RAG}~\cite{Soman2024} \\
-		\midrule
-		Điểm can thiệp & Bộ chọn ngữ cảnh (học được) & Nguồn tri thức (có cấu trúc) \\
-		Nguồn tri thức & RKVM: cặp (chunk, nhãn) dựng từ tập kiểm định có nhãn của từng bộ dữ liệu & Đồ thị SPOKE ($\approx 42$ triệu nút, 160 triệu cạnh, hơn 40 nguồn), truy cập qua REST API \\
-		Cách truy xuất & Ghép mỗi chunk của câu vào khóa gần nhất, đa dạng hóa bằng phép ghép tổ hợp, bộ chấm điểm chọn Top-1 & Trích thực thể bệnh, ánh xạ vào nút SPOKE, lấy lân cận, chuyển cạnh thành câu, cắt tỉa theo độ tương đồng và \textit{context volume} \\
-		Phần cần huấn luyện & Bộ chấm điểm (theo tín hiệu LLM) và LLM (tinh chỉnh theo tác vụ, trừ GPT-4) & Không có \\
-		Tác vụ đánh giá & Trích xuất bộ ba, trích xuất quan hệ, phân loại văn bản, dự đoán liên kết (8 bộ dữ liệu công khai) & True/False, MCQ và so sánh truy xuất (bộ câu hỏi tự xây quanh SPOKE) \\
-		Kết quả tiêu biểu & ChemProt $88{,}83$, GIT-RE $89{,}03$ F1 (LLaMA2 13B); thua KNN top-15 trên ADInt & MCQ của Llama-2-13b $0{,}31 \rightarrow 0{,}53$; truy xuất $97\%$; giảm $53{,}9$--$65{,}1\%$ token \\
-		Truy vết nguồn & Không (ví dụ mẫu là chunk kèm nhãn) & Có (nguồn gốc là thuộc tính cạnh; giá trị $p$, điểm $z$ khi bật tùy chọn) \\
-		Cập nhật tri thức & Thêm dữ liệu nhãn, có thể phải huấn luyện lại & Theo chu kỳ cập nhật của SPOKE \\
-		Trilemma (sâu / tốc độ / riêng tư) & 2 / 4 / 5 & 3 / 4 / 3 \\
-		\bottomrule
-	\end{tabularx}
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5} % Giãn khoảng cách dòng cho thoáng chữ
+    \begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+        \toprule
+        Tiêu chí & \textbf{SPOKE KG-RAG} & \textbf{BiomedRAG} \\
+        \midrule
+        Cách tổ chức nguồn tri thức ngoài & Đồ thị tri thức với mỗi node là một thực thể và các cạnh thể hiện quan hệ tương tác với các thực thể khác & Cơ sở dữ liệu lưu trữ quan hệ key-value, được tổ chức thành RKVM \\
+        \midrule
+        Thông tin ngữ cảnh được trích xuất & Các nhận định về mối quan hệ giữa 2 thực thể bệnh-gene, bệnh-thuốc,... & Các phân đoạn (chunk) đóng vai trò là ví dụ minh họa kèm theo nhãn để mô hình đối chiếu trong quá trình sinh đáp án \\
+        \midrule
+        Cách truy xuất thông tin & Nhận diện bệnh, mã hóa, so sánh tương đồ để ánh xạ vào node tương ứng trong đồ thị, lấy quan hệ lân cận và chuyển thành nhận định dưới dạng văn bản & Tìm key tương tự với phân đoạn hoặc cặp thực thể đầu vào, trích xuất ứng viên và hoán vị để làm giàu ngữ cảnh, chấm điểm ứng viên bằng một mô hình chuyên biệt để chọn lựa \\
+        \midrule
+        Cách chọn ngữ cảnh & Cosine similarity, ngưỡng cắt tỉa và giới hạn context volume & Tạo ngữ cảnh ứng viên, dùng bộ chấm điểm được huấn luyện bằng tín hiệu từ LLM \\
+        \midrule
+        Trọng tâm cải tiến (Ý tưởng) & Cung cấp tri thức có nguồn gốc và tối ưu lượng token cần dùng cho quá trình sinh văn bản & Khai thác thông tin đầu vào-nhãn, giảm ảnh hưởng của nhiễu và chọn ví dụ hữu ích \\
+        \midrule
+        Khả năng truy nguyên nguồn và bằng chứng & Có khai thác thông tin nguồn và bằng chứng thống kê khi có & Không có cơ chế trích xuất bằng chứng tương đương SPOKE KG-RAG \\
+        \bottomrule
+    \end{tabularx}
+    \caption{So sánh giữa SPOKE KG-RAG và BiomedRAG}
+    \label{tab:compare_rag}
 \end{table}
 
-Điểm chung quan trọng nhất của hai phương pháp là cả hai đều là \emph{RAG một lượt}: hệ thống quyết định ngữ cảnh một lần trước khi sinh, không đánh giá lại xem ngữ cảnh đã đủ chưa, không truy xuất thêm và không kiểm chứng câu trả lời. Nhờ vậy cả hai đều rẻ và nhanh khi suy luận (cùng đạt 4 điểm về tốc độ trên Hình~\ref{fig:trilemma_radar}), nhưng chiều sâu suy luận bị chặn bởi đơn vị truy xuất: một chunk ví dụ với BiomedRAG, vùng lân cận của một nút bệnh với KG-RAG. Ca COPD kèm suy tim cho thấy rõ giới hạn này: câu hỏi cần nối thông tin của hai bệnh với cơ chế của một nhóm thuốc, trong khi BiomedRAG chỉ trả về một nhãn còn KG-RAG chỉ nhìn thấy các quan hệ quanh từng nút bệnh riêng rẽ.
+Trong phạm vi chương này, cả hai được xem là RAG một lượt ở mức luồng xử lý: ngữ cảnh được chuẩn bị trước khi sinh kết quả, không có vòng phản hồi để kiểm tra độ đầy đủ của bằng chứng rồi tiếp tục truy xuất. Tuy nhiên, đặc điểm này chưa tự chứng minh ưu thế về tốc độ hoặc giới hạn cố định về chiều sâu suy luận. \\
 
 Chương~5 trình bày hai hướng vượt qua giới hạn đó theo hai cách khác nhau. MedGraphRAG (Mục~\ref{sec:ch5_medgraphrag}) giữ tinh thần ``cấu trúc hóa tri thức trước'' của KG-RAG nhưng tự dựng đồ thị nhiều tầng từ chính tài liệu của người dùng, liên kết xuống y văn và từ điển thuật ngữ, và truy xuất qua nhiều tầng tóm tắt thay vì một vùng lân cận. PubMed Reasoner (Mục~\ref{sec:ch5_pubmedreasoner}) bỏ hẳn kho tri thức dựng sẵn và chuyển việc kiểm soát ngữ cảnh sang lúc chạy: tác tử tự phê bình truy vấn, đọc bằng chứng theo lô và quyết định khi nào dừng, tức là phá vỡ giả định ``một lượt'' của cả hai phương pháp trong chương này.
