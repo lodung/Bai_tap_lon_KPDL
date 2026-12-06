@@ -111,7 +111,7 @@ BiomedRAG~\cite{Li2025} không đánh giá trên hỏi đáp mà trên bốn tá
 	\end{tabularx}
 \end{table}
 
-Các mô hình nền gồm MedLLaMA 13B, LLaMA2 13B, LLaMA-3.1-8B (đều được tinh chỉnh) và GPT-4 (\texttt{gpt-4-0613}, zero-shot). Ba tập GIT, ChemProt và DDI thường được nhắc tới cùng các benchmark y sinh khác đều thuộc bài này; ngược lại, MedQA, FakeHealth, PubHealth và MIMIC-IV \emph{không} được BiomedRAG sử dụng.
+Các mô hình nền gồm MedLLaMA 13B, LLaMA2 13B (có tinh chỉnh) và GPT-4 (zero-shot). Ba tập GIT, ChemProt và DDI thường được nhắc tới cùng các benchmark y sinh khác đều thuộc bài này; ngược lại, MedQA, FakeHealth, PubHealth và MIMIC-IV \emph{không} được BiomedRAG sử dụng.
 
 \subsection{MedGraphRAG: phân biệt dữ liệu kiểm thử và dữ liệu để truy xuất}
 \label{subsec:ch3_medgraphrag_data}
@@ -179,7 +179,9 @@ Với một lớp (hoặc một loại đối tượng cần trích xuất) đan
 Khi có $K$ lớp, có hai cách gộp:
 \[
 \mathrm{Macro\text{-}F1} = \frac{1}{K}\sum_{c=1}^{K} \mathrm{F1}_c, \qquad
-\mathrm{Micro\text{-}F1} = \frac{2 P_{\mu} R_{\mu}}{P_{\mu} + R_{\mu}},
+\mathrm{Micro\text{-}F1} = \frac{2 P_{\mu} R_{\mu}}{P_{\mu} + R_{\mu}},qquad
+\mathrm{Micro\text{-}P} = \frac{\sum_{c=1}^{K} TP_c}{\sum_{c=1}^{K} (TP_c + FP_c)}, \qquad
+\mathrm{Micro\text{-}R} = \frac{\sum_{c=1}^{K} TP_c}{\sum_{c=1}^{K} (TP_c + FN_c)},
 \]
 với
 \[
