@@ -176,13 +176,13 @@ Với một lớp (hoặc một loại đối tượng cần trích xuất) đan
 \mathrm{Recall} = \frac{TP}{TP+FN}, \qquad
 \mathrm{F1} = \frac{2 \cdot \mathrm{Precision} \cdot \mathrm{Recall}}{\mathrm{Precision} + \mathrm{Recall}}.
 \]
-Khi có $K$ lớp, có hai cách gộp:
-\[
+Khi có $K$ lớp:
+\begin{gather*}
 \mathrm{Macro\text{-}F1} = \frac{1}{K}\sum_{c=1}^{K} \mathrm{F1}_c, \qquad
-\mathrm{Micro\text{-}F1} = \frac{2 P_{\mu} R_{\mu}}{P_{\mu} + R_{\mu}},qquad
+\mathrm{Micro\text{-}F1} = \frac{2 P_{\mu} R_{\mu}}{P_{\mu} + R_{\mu}}, \\[6pt]
 \mathrm{Micro\text{-}P} = \frac{\sum_{c=1}^{K} TP_c}{\sum_{c=1}^{K} (TP_c + FP_c)}, \qquad
 \mathrm{Micro\text{-}R} = \frac{\sum_{c=1}^{K} TP_c}{\sum_{c=1}^{K} (TP_c + FN_c)},
-\]
+\end{gather*}
 với
 \[
 P_{\mu} = \frac{\sum_c TP_c}{\sum_c (TP_c + FP_c)}, \qquad
@@ -328,7 +328,8 @@ Theo khung đánh giá RAGAS của Es và cộng sự~\cite{Es2024}, một câu 
 
 Bảng~\ref{tab:ch3_summary} tổng hợp, cho từng bài, tập dữ liệu đánh giá, nguồn tri thức để truy xuất, độ đo, mô hình nền, việc có đánh giá bởi con người hay không và việc báo cáo chi phí/độ trễ.
 
-\begin{sidewaystable}[p]
+\begin{landscape}
+\begin{table}[p]
 	\centering
 	\caption{Tổng hợp tập dữ liệu, độ đo, mô hình và hình thức đánh giá trong sáu bài báo (nhóm tổng hợp từ các bài gốc).}
 	\label{tab:ch3_summary}
@@ -351,7 +352,8 @@ Bảng~\ref{tab:ch3_summary} tổng hợp, cho từng bài, tập dữ liệu đ
 		PubMed Reasoner (Zhang và cs., 2026)~\cite{Zhang2026} & PubMedQA, MMLU-CK (không nêu kích thước tập kiểm thử) & Tìm kiếm PubMed trực tuyến (giới hạn theo năm với PubMedQA) & Accuracy; GPT-4 giám khảo: Win/Tie/Loss và Likert 1--5 (4 trục); Precision/Recall MeSH; EGR; ESD (bản arXiv) & GPT-4o, Gemini-2.5 Pro/Flash; Qwen2.5 (bản arXiv) & Có (bản ACL): $3$ chuyên gia, $39$ mẫu, Cohen's $\kappa = 0{,}448$ & Có: token đầu vào/ra, số lần gọi LLM, số lần tìm PubMed; không đo độ trễ \\
 		\bottomrule
 	\end{tabularx}
-\end{sidewaystable}
+\end{table}
+\end{landscape}
 
 \textbf{Nhận xét.} Từ bảng tổng hợp, nhóm rút ra bốn điểm, làm cơ sở cho phần phê bình ở Mục~\ref{sec:ch6_critique}:
 
