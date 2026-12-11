@@ -7,7 +7,7 @@
 \setcounter{chapter}{5}
 \chapter[{ĐỐI SÁNH, PHÂN TÍCH ĐÁNH ĐỔI VÀ PHÊ BÌNH CÁC PHƯƠNG PHÁP}]{Đối sánh, phân tích đánh đổi và phê bình các phương pháp}
 
-Chương 4 và Chương 5 đã phân tích riêng từng phương pháp. Chương này đặt cả bốn phương pháp --- \textbf{BiomedRAG}~\cite{Li2025}, \textbf{KG-RAG}~\cite{Soman2024}, \textbf{MedGraphRAG}~\cite{Wu2025} và \textbf{PubMed Reasoner}~\cite{Zhang2026} --- lên cùng một hệ quy chiếu để trả lời ba câu hỏi: (i) chúng khác nhau ở đâu khi so trên cùng bộ tiêu chí (Mục~\ref{sec:ch6_matrix}); (ii) mỗi phương pháp hy sinh điều gì để có thế mạnh của mình (Mục~\ref{sec:ch6_trilemma}); và (iii) các con số hiệu năng công bố đáng tin đến đâu (Mục~\ref{sec:ch6_critique}). Mục~\ref{sec:ch6_choice} rút ra gợi ý lựa chọn theo bối cảnh triển khai. Số liệu được lấy từ các bài báo gốc đã trình bày ở hai chương trước; điểm số trên Tam giác đánh đổi là đánh giá định tính của nhóm, không phải phép đo.
+Chương 4 và Chương 5 đã phân tích riêng từng phương pháp. Chương này đặt cả bốn phương pháp --- \textbf{BiomedRAG}~\cite{Li2025}, \textbf{KG-RAG}~\cite{Soman2024}, \textbf{MedGraphRAG}~\cite{Wu2025} và \textbf{PubMed Reasoner}~\cite{Zhang2026} --- lên cùng một hệ quy chiếu để trả lời ba câu hỏi: (i) chúng khác nhau ở đâu khi so trên cùng bộ tiêu chí (Mục~\ref{sec:ch6_matrix}); (ii) mỗi phương pháp hy sinh điều gì để có thế mạnh của mình (Mục~\ref{sec:ch6_trilemma}); và (iii) các con số hiệu năng công bố đáng tin đến đâu (Mục~\ref{sec:ch6_critique}). Mục~\ref{sec:ch6_choice} rút ra gợi ý lựa chọn theo bối cảnh triển khai. Số liệu được lấy từ các bài báo gốc đã trình bày ở hai chương trước.
 
 % ==============================================================================
 \section{Ma trận đối sánh và trục tiến hóa của bốn phương pháp}
@@ -18,7 +18,8 @@ Chương 4 và Chương 5 đã phân tích riêng từng phương pháp. Chươn
 
 Bảng~\ref{tab:ch6_matrix} tổng hợp bốn phương pháp theo mười hai tiêu chí, chia thành ba nhóm: \emph{thiết kế} (nhóm kiến trúc, nguồn và cấu trúc tri thức, cơ chế cốt lõi, mô hình nền), \emph{hiệu năng và đánh giá} (tác vụ, kết quả nổi bật, truy vết nguồn) và \emph{triển khai} (chi phí, quyền riêng tư, khả năng cập nhật, mức sẵn sàng lâm sàng, hạn chế chính).
 
-\begin{sidewaystable}[p]
+\begin{landscape}
+\begin{table}[p]
 	\centering
 	\caption{Ma trận đối sánh bốn phương pháp RAG y sinh theo mười hai tiêu chí.}
 	\label{tab:ch6_matrix}
@@ -47,7 +48,8 @@ Bảng~\ref{tab:ch6_matrix} tổng hợp bốn phương pháp theo mười hai t
 		Hạn chế chính & Cần dữ liệu nhãn theo tác vụ; ADInt $62{,}22$ thua KNN top-15 ($62{,}63$). & Chỉ xoay quanh thực thể bệnh có trên SPOKE. & Chậm, nặng tài nguyên; đánh giá người chỉ $120 + 50$ câu. & $54{,}1\%$ câu sai do không truy xuất được bài nào vì truy vấn quá hẹp (bản arXiv~\cite{Zhang2026arxiv}); quy trình tuyến tính, không quay lui. \\
 		\bottomrule
 	\end{tabularx}
-\end{sidewaystable}
+\end{table}
+\end{landscape}
 
 Đọc theo hàng, ma trận cho thấy ba điểm đáng chú ý.
 
@@ -103,75 +105,14 @@ Càng đi về bên phải, hệ thống càng có nhiều ``bước'' để k�
 \section{Phân tích đánh đổi theo Tam giác Trilemma}
 \label{sec:ch6_trilemma}
 
-\subsection{Ba trục và thang chấm điểm}
-\label{subsec:ch6_rubric}
+Khung ở Mục~\ref{sec:ch2_trilemma} gợi ra ba câu hỏi khi đọc kết quả thực nghiệm: hệ thống kết nối bằng chứng qua những bước nào, các bước đó tốn bao nhiêu thời gian hoặc lượt gọi mô hình, và dữ liệu được gửi tới dịch vụ nào?
 
-Khung đánh đổi của He và cộng sự (2025)~\cite{He2025} (Mục~\ref{sec:ch2_trilemma}) cho rằng một hệ thống RAG y sinh khó tối ưu đồng thời ba mục tiêu: \textbf{chiều sâu suy luận}, \textbf{tốc độ và chi phí thấp}, và \textbf{quyền riêng tư / triển khai tại chỗ}. Đây là cách phát biểu ở phần tóm tắt của bài; ở Mục 8.1, các tác giả triển khai khung này thành ba cặp đánh đổi (độ trễ -- suy luận, riêng tư -- năng lực, precision -- recall). Báo cáo dùng ba trục theo phần tóm tắt; cặp precision -- recall thuộc về thành phần truy xuất nên được phản ánh gián tiếp qua trục chiều sâu. Để chấm bốn phương pháp nhất quán, nhóm cố định thang 1--5 (5 là tốt nhất trên trục) với mô tả các mốc ở Bảng~\ref{tab:ch6_rubric}. Điểm của PubMed Reasoner giữ đúng như đã chấm ở Chương 5 ($4/2/2$, Bảng~\ref{tab:pubmedreasoner_trilemma}); điểm của MedGraphRAG khớp với mô tả định tính ở Mục~\ref{subsec:medgraphrag_trilemma}.
+BiomedRAG dành chi phí huấn luyện cho bộ chọn đoạn để mỗi lần trả lời chỉ cần đưa một đoạn vào ngữ cảnh. KG-RAG khai thác các quan hệ đã có trong SPOKE, nhưng việc trích thực thể và tra cứu tên bệnh trong cấu hình công bố phụ thuộc vào các dịch vụ bên ngoài.
 
-\begin{table}[!htb]
-	\centering
-	\caption{Thang chấm định tính cho ba trục của Tam giác đánh đổi.}
-	\label{tab:ch6_rubric}
-	\small
-	\renewcommand{\arraystretch}{1.15}
-	\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} *{3}{>{\raggedright\arraybackslash}X}}
-		\toprule
-		\textbf{Trục} & \textbf{Mức 1--2} & \textbf{Mức 3} & \textbf{Mức 4--5} \\
-		\midrule
-		Chiều sâu suy luận & Khớp mẫu hoặc tra cứu một bước; ngữ cảnh là một đoạn văn bản. & Suy luận một đến hai bước trên quan hệ đã chuẩn hóa. & Kết nối nhiều nguồn, nhiều bước; có vòng tinh chỉnh hoặc tổng hợp phân cấp. \\
-		Tốc độ và chi phí thấp & Hàng chục giây mỗi câu, hoặc chi phí dựng kho rất lớn. & Vài lượt gọi LLM mỗi câu, chi phí chuẩn bị vừa phải. & Một lượt truy xuất và một lượt sinh; ngữ cảnh ngắn. \\
-		Quyền riêng tư và tại chỗ & Cấu hình chính bắt buộc gửi dữ liệu ra API hoặc dịch vụ bên ngoài. & Một số bước dùng API ngoài nhưng có thể thay bằng mô hình mở. & Toàn bộ quy trình chạy được cục bộ với mô hình mở đã kiểm thử. \\
-		\bottomrule
-	\end{tabularx}
-\end{table}
+Với MedGraphRAG, Hình~\ref{fig:medgraphrag_sensitivity} cho thấy trên MedQA, GPT-4 mất khoảng 70 giây ở tầng 4 và hơn 80 giây ở tầng 8--9. Truy xuất đến các tầng cao hơn làm tăng thời gian chờ trong khi độ chính xác giảm. Việc tách bệnh án thành một tầng riêng cũng chưa đủ để kết luận dữ liệu được xử lý hoàn toàn tại chỗ vì bước nhúng dùng dịch vụ của OpenAI.
 
-\subsection{Kết quả định vị bốn phương pháp}
-\label{subsec:ch6_scores}
+PubMed Reasoner truy xuất y văn khi nhận câu hỏi. Trên PubMedQA, cấu hình GPT-4o dùng trung bình $7{,}61$ lượt gọi LLM mỗi câu, so với $13{,}08$ lượt của tác tử tự phản tư (Bảng~\ref{tab:pubmedreasoner_cost}). Số lượt gọi cho biết khối lượng xử lý. Để so sánh trực tiếp độ trễ với MedGraphRAG cần thêm thời gian phản hồi đo trên cùng điều kiện.
 
-Bảng~\ref{tab:trilemma_scores} ghi điểm và căn cứ; Hình~\ref{fig:trilemma_radar} biểu diễn mỗi phương pháp thành một tam giác bên trong tam giác lớn (mức 5 ở cả ba trục). Hình tách thành bốn ô để các đỉnh trùng điểm (BiomedRAG và KG-RAG cùng đạt 4 về tốc độ) không che nhau.
-
-\begin{table}[!htb]
-	\centering
-	\caption{Điểm định tính của bốn phương pháp trên ba trục Trilemma (thang 1--5, cao hơn là tốt hơn).}
-	\label{tab:trilemma_scores}
-	\small
-	\renewcommand{\arraystretch}{1.15}
-	\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} C{1.3cm} C{1.3cm} C{1.3cm} >{\raggedright\arraybackslash}X}
-		\toprule
-		\textbf{Phương pháp} & \textbf{Chiều sâu} & \textbf{Tốc độ, chi phí} & \textbf{Riêng tư} & \textbf{Căn cứ chính} \\
-		\midrule
-		\textbf{BiomedRAG} & 2 & 4 & \textbf{5} & Tác vụ trích xuất, phân loại một bước; một lượt sinh với Top-1 chunk; chạy hoàn toàn cục bộ với LLaMA2-13B / MedLLaMA-13B. \\
-		\textbf{KG-RAG} & 3 & 4 & 3 & Suy luận trên lân cận đồ thị SPOKE; trung bình chỉ $3.693$ token mỗi câu (tổng đầu vào và đầu ra); bước trích thực thể dùng API GPT-3.5-Turbo. \\
-		\textbf{MedGraphRAG} & \textbf{5} & 1 & 4 & Đồ thị 3 tầng + U-Retrieval hai chiều; $\approx 70$ giây/câu và chi phí dựng đồ thị lớn; tầng dữ liệu mật tách riêng, chạy được Llama3-70B. \\
-		\textbf{PubMed Reasoner} & 4 & 2 & 2 & Nhiều vòng truy vấn, đọc lô, tổng hợp có trích dẫn nhưng không quay lui; $7{,}61$ lượt gọi LLM mỗi câu; cấu hình tốt nhất dùng API đám mây và PubMed công khai. \\
-		\bottomrule
-	\end{tabularx}
-\end{table}
-
-\begin{figure}[!htb]
-	\centering
-	\includegraphics[width=0.74\linewidth]{figures/fig6_2_trilemma_radar.png}
-	\caption{Định vị bốn phương pháp trên Tam giác đánh đổi RAG y sinh. Lưới tam giác đánh dấu các mức 1--5; tam giác tô màu là phương pháp của ô, nét đứt xám là ba phương pháp còn lại.}
-	\label{fig:trilemma_radar}
-\end{figure}
-
-Hai điểm chấm có độ bất định cao nhất: (1) He và cộng sự xếp bộ truy xuất của BiomedRAG vào nhóm nhúng ``dựa trên LLM'' với đặc điểm ``độ chính xác cao / độ trễ cao'' (Bảng 3 của bài tổng quan~\cite{He2025}), nhưng nhóm chấm 4 về tốc độ vì ở pha suy luận BiomedRAG chỉ có một lượt sinh với một chunk, phần tốn kém dồn vào huấn luyện \textit{Scorer}; (2) MedGraphRAG được chấm 4 về quyền riêng tư dựa trên \emph{kiến trúc} (tầng 1 tách riêng, chạy được Llama3-70B với $83{,}8\%$ trên PubMedQA); nếu xét cấu hình đạt kết quả cao nhất (GPT-4 và OpenAI Embedding) thì điểm này chỉ còn 2.
-
-\subsection{Diễn giải: ba vùng đánh đổi}
-\label{subsec:ch6_trilemma_reading}
-
-Không phương pháp nào đạt từ 4 trở lên ở cả ba trục; tổng điểm dao động từ 8 đến 11 trên tối đa 15. Điều này phù hợp với giả thuyết Trilemma. Cụ thể hơn, Hình~\ref{fig:trilemma_radar} cho thấy ba vùng:
-
-\renewcommand{\labelitemi}{$-$}
-\begin{itemize}
-	\item \textbf{Vùng đáy (tốc độ và riêng tư): BiomedRAG, KG-RAG.} Cả hai phương pháp ở Chương 4 có tam giác lệch xuống hai đỉnh dưới. Chúng rẻ và nhanh vì chỉ cần một lượt sinh, nhưng chiều sâu suy luận bị giới hạn bởi đơn vị truy xuất (một chunk, hoặc lân cận một bước của một nút bệnh). BiomedRAG là lựa chọn duy nhất đạt 5 về riêng tư, nhưng chỉ khi đã có dữ liệu gán nhãn cho đúng tác vụ.
-	\item \textbf{Đỉnh trên, giữ riêng tư: MedGraphRAG.} Tam giác kéo dài về hai đỉnh \textit{chiều sâu} và \textit{riêng tư}, chỉ đạt mức 1 ở \textit{tốc độ}. MedGraphRAG hy sinh độ trễ và chi phí dựng đồ thị để đổi lấy suy luận sâu trên dữ liệu bệnh án nội bộ.
-	\item \textbf{Đỉnh trên, bỏ riêng tư: PubMed Reasoner.} Tam giác nhỏ hơn và lệch về \textit{chiều sâu}. PubMed Reasoner chấp nhận gửi truy vấn ra ngoài và nhiều lượt gọi LLM để không phải xây kho tri thức. Hai phương pháp ở Chương 5 vì vậy cùng tiến về đỉnh trên nhưng rẽ ngược nhau ở trục riêng tư --- đúng sự đối lập ``kiểm soát trước khi chạy'' và ``kiểm soát lúc đang chạy'' ở Chương 5.
-\end{itemize}
-
-\textbf{Giới hạn của chính khung Trilemma.} Hình tam giác chỉ có ba trục nên bỏ qua hai thuộc tính quan trọng trong y sinh: \emph{khả năng cập nhật tri thức} và \emph{khả năng truy vết nguồn}. PubMed Reasoner có tam giác nhỏ nhất nhưng lại là phương pháp duy nhất cập nhật tức thời theo y văn mới và gắn \texttt{PMID} cho từng khẳng định; ngược lại BiomedRAG có tam giác lớn nhưng không trích dẫn y văn. Vì vậy, diện tích tam giác không phải là thước đo ``tốt hơn''. Nó còn phụ thuộc vào cách nhóm chấm điểm, nên chỉ dùng để so hình dạng (lệch về đỉnh nào), không dùng để xếp hạng.
-
-% ==============================================================================
 \section{Phê bình độ tin cậy của bằng chứng}
 \label{sec:ch6_critique}
 
@@ -258,7 +199,7 @@ Hai hướng ở Chương 5 cũng có thể kết hợp: dùng đồ thị phân
 \section{Tiểu kết Chương 6}
 \label{sec:ch6_summary}
 
-Chương 6 đã đặt bốn phương pháp lên cùng một ma trận mười hai tiêu chí và sắp xếp chúng theo vị trí của cơ chế kiểm soát ngữ cảnh: từ chọn chunk (BiomedRAG), qua đồ thị tĩnh (KG-RAG), đồ thị tự dựng (MedGraphRAG), đến tác tử trực tuyến (PubMed Reasoner). Trên Tam giác đánh đổi, không phương pháp nào đạt mức cao ở cả ba trục: hai phương pháp ở Chương 4 mạnh về tốc độ và riêng tư, hai phương pháp ở Chương 5 mạnh về chiều sâu suy luận nhưng rẽ hai hướng ngược nhau ở trục quyền riêng tư.
+Chương 6 đã đặt bốn phương pháp lên cùng một ma trận mười hai tiêu chí và sắp xếp chúng theo vị trí của cơ chế kiểm soát ngữ cảnh: từ chọn chunk (BiomedRAG), qua đồ thị tĩnh (KG-RAG), đồ thị tự dựng (MedGraphRAG), đến tác tử trực tuyến (PubMed Reasoner). Mục 6.2 đối chiếu chi phí huấn luyện, thời gian truy xuất và các dịch vụ tiếp nhận dữ liệu trong từng cấu hình.
 
 Phần phê bình cho thấy các con số công bố không so sánh trực tiếp được với nhau do khác tác vụ, mô hình nền, tập kiểm thử và cách sinh câu trả lời; luận điểm ``ngang mức con người'' thiếu cơ sở thống kê; và chất lượng lập luận mới chỉ được kiểm chứng bằng LLM giám khảo hoặc cỡ mẫu chuyên gia nhỏ. Do đó, việc chọn kiến trúc RAG y sinh nên dựa trên ràng buộc thực tế về dữ liệu bệnh án, độ trễ chấp nhận được, nhu cầu cập nhật và khả năng truy vết nguồn, thay vì dựa vào một điểm benchmark đơn lẻ. Chương~\ref{chap:ch7_conclusion} tổng hợp các kết luận này thành câu trả lời cho ba câu hỏi nghiên cứu.
 \endgroup

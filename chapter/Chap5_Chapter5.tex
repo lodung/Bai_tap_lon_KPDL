@@ -236,30 +236,13 @@ Ca bệnh xuyên suốt của báo cáo (Mục~\ref{sec:ch1_case}: bệnh nhân 
 \end{figure}
 \FloatBarrier
 
-\subsection{Hạn chế và định vị trên Tam giác đánh đổi (Trilemma)}
+\subsection{Hạn chế}
 \label{subsec:medgraphrag_trilemma}
 
 \textbf{Hạn chế do tác giả tự nêu:} (1) Chi phí tính toán để xây dựng đồ thị ba tầng ban đầu rất lớn (trích xuất thực thể, tạo mô tả ngữ cảnh và nhúng toàn bộ kho tài liệu); (2) Độ trễ suy luận cao, khoảng $70$ giây mỗi câu (với GPT-4 ở tầng 4), không phù hợp các tình huống cấp cứu cần phản hồi tức thì; (3) Cập nhật tri thức mới vẫn tốn kém: tầng dưới (từ điển) ít thay đổi, tầng trên (báo cáo lâm sàng) cập nhật rẻ hơn, nhưng cơ chế cập nhật cục bộ theo khoảng cách ngữ nghĩa mới chỉ là hướng đề xuất cho tương lai; (4) Đánh giá con người mới dừng ở cỡ mẫu nhỏ (120 câu MultiMedQA và 50 câu DiverseHealth), và nhiều lựa chọn thiết kế (số đoạn văn trong cửa sổ khi phân đoạn, dữ liệu RAG thay thế, prompt dựng đồ thị) được chọn theo kinh nghiệm trên dữ liệu hạn chế.
 
 \textbf{Hạn chế nhóm bổ sung:} (1) Dữ liệu RAG chỉ là MIMIC-IV, trong khi tập kiểm thử là các bộ trắc nghiệm MultiMedQA vốn không xoay quanh bệnh án; bài không phân tích câu trả lời đúng nhờ thông tin từ Tầng 1 hay từ Tầng 2--3, nên lợi ích của việc ``tích hợp dữ liệu riêng tư'' chưa được đo trực tiếp; (2) Không có khoảng tin cậy hay kiểm định thống kê cho các chênh lệch trong Bảng 1, trong khi một số chênh lệch giữa GraphRAG và MedGraphRAG ở mô hình lớn chỉ khoảng 1--3 điểm phần trăm (ví dụ GPT-4 trên MMLU Pro-Med: $94{,}8\%$ so với $95{,}8\%$; trên MedQA: $88{,}9\%$ so với $91{,}3\%$); (3) Một vài số liệu trong bài không khớp nhau (PubMedQA $83{,}3\%$ so với $83{,}8\%$ ở Bảng 4; đỉnh của 120 thực thể ở 4-hop trong văn bản so với 8-hop trên Hình 4).
 
-\textbf{Định vị trên Tam giác đánh đổi (He và cộng sự, 2025~\cite{He2025}):} MedGraphRAG nằm ở đỉnh \textbf{chiều sâu suy luận} nhờ đồ thị ba tầng và U-Retrieval hai chiều; đánh đổi bằng \textbf{tốc độ thấp, độ trễ và chi phí cao}; và đạt mức \textbf{quyền riêng tư khá tốt} xét về kiến trúc (Tầng 1 tách riêng cho dữ liệu mật, đồ thị do Llama3-70B dựng và có thể dùng Llama3-70B làm mô hình sinh). Tuy vậy, cấu hình cho kết quả cao nhất vẫn gửi dữ liệu ra API đám mây (GPT-4 làm mô hình sinh), và mọi cấu hình trong bài đều dùng hàm nhúng \texttt{text-embedding-3-large} của OpenAI. Bảng~\ref{tab:medgraphrag_trilemma} tóm tắt chấm điểm định tính của nhóm theo thang 1--5 (điểm cao là tốt), dùng chung với phần định vị bốn phương pháp ở Mục~\ref{sec:ch6_trilemma}.
-
-\begin{table}[!htb]
-	\centering
-	\caption{Vị trí của MedGraphRAG trên Tam giác đánh đổi, thang 1--5, điểm cao là tốt (đánh giá của nhóm).}
-	\label{tab:medgraphrag_trilemma}
-	\small
-	\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} c >{\raggedright\arraybackslash}X}
-		\toprule
-		\textbf{Trục} & \textbf{Điểm} & \textbf{Căn cứ} \\
-		\midrule
-		Chiều sâu suy luận & 5/5 & Đồ thị ba tầng liên kết dữ liệu người dùng với y văn và UMLS; U-Retrieval đi xuống để định vị tiểu đồ thị rồi đi ngược lên 4--5 tầng tóm tắt để tinh chỉnh câu trả lời; suy luận được qua chuỗi quan hệ nhiều bước như ở ca COPD kèm suy tim. \\
-		Độ trễ thấp và chi phí thấp & 1/5 & Khoảng $70$ giây mỗi câu với GPT-4 ở tầng 4; dựng đồ thị đòi hỏi dùng LLM trích xuất thực thể, sinh mô tả ngữ cảnh rồi nhúng cho cả kho tham chiếu (MedC-K gồm 4,8 triệu bài báo và 30.000 sách). \\
-		Quyền riêng tư và triển khai tại chỗ & 4/5 & Kiến trúc tách riêng Tầng 1 cho dữ liệu mật; dựng đồ thị bằng Llama3-70B và có thể sinh bằng Llama3-70B ($83{,}8\%$ trên PubMedQA). Chưa đạt 5 vì cấu hình tốt nhất dùng GPT-4 qua API đám mây và bài chỉ thử nghiệm hàm nhúng của OpenAI; nếu chấm theo cấu hình GPT-4, điểm này chỉ còn khoảng 2. \\
-		\bottomrule
-	\end{tabularx}
-\end{table}
 \FloatBarrier
 
 % ==============================================================================
@@ -614,30 +597,13 @@ Ca minh họa cũng bộc lộ hai rủi ro thực tế của phương pháp:
 \end{itemize}
 \vspace{0.2cm}
 
-\subsection{Hạn chế và định vị trên Tam giác đánh đổi (Trilemma)}
+\subsection{Hạn chế}
 \label{subsec:pubmedreasoner_trilemma}
 
 \textbf{Hạn chế do tác giả tự nêu} (các mục Ethical Considerations và Impact Statement bản ACL; ba ý đầu cũng có trong mục Limitations bản arXiv): (1) Tự phê bình vẫn mang tính kinh nghiệm và có thể thừa hưởng thiên lệch của LLM nền, nhất là ở các phân ngành ít dữ liệu; (2) Truy xuất phản tư có thể bỏ sót bài xếp hạng thấp nhưng liên quan, bất lợi cho chủ đề hiếm; (3) Quy trình về cơ bản là tuyến tính: khi đã sang giai đoạn sau thì không quay lại sửa truy vấn hay bổ sung bằng chứng khi phát hiện mâu thuẫn; (4) Đánh giá bằng LLM giám khảo có thể không hoàn toàn khớp với đánh giá của con người.
 
 \textbf{Hạn chế nhóm bổ sung}, phần lớn dựa trên phân tích lỗi ở Phụ lục J bản arXiv~\cite{Zhang2026arxiv} (các câu PubMed Reasoner (GPT) trả lời sai trên PubMedQA): (1) \emph{Truy vấn quá hẹp là lỗi chủ đạo}: $54{,}1\%$ số câu sai là do không truy xuất được bài nào, thường vì bước tinh chỉnh thêm thuật ngữ MeSH quá cụ thể, và thêm $29{,}3\%$ do truy vấn bỏ sót khái niệm then chốt; như vậy chính cơ chế được thiết kế để tăng độ phủ lại là nguồn lỗi lớn nhất; (2) \emph{Phụ thuộc hạ tầng bên ngoài}: $16{,}6\%$ số câu sai thuộc nhóm lỗi khác, gồm hết thời gian chờ, giới hạn tần suất gọi API và lỗi máy chủ hoặc kết nối; (3) \emph{Không phải câu trả lời nào cũng có căn cứ}: EGR $82{,}64\%$ (biến thể Gemini) nghĩa là khoảng $17\%$ câu trả lời không trích dẫn được bằng chứng nào qua kiểm tra độ bao phủ và mức liên quan, và prompt trả lời cho phép mô hình dùng tri thức riêng; (4) \emph{Mức chi tiết của bằng chứng chưa rõ}: bài không nêu rõ bước trích xuất đọc toàn văn hay chỉ tóm tắt (thí nghiệm ngữ cảnh rút gọn chỉ cho biết không thể đưa toàn văn 20 bài vào cùng lúc), trong khi bản thân PubMed chỉ lưu thông tin thư mục và tóm tắt, toàn văn nằm ở PMC hoặc trang của nhà xuất bản (nhận xét của nhóm); (5) \emph{Chỉ tiếng Anh và câu hỏi đóng}: hai benchmark đều là có/không/có thể hoặc trắc nghiệm, kích thước tập kiểm thử không được nêu và không có khoảng tin cậy, nên chưa phản ánh câu hỏi lâm sàng mở; (6) \emph{Kiểm chứng của con người còn mỏng}: chất lượng giải thích chủ yếu do LLM giám khảo (GPT-4) chấm; bản ACL chỉ đối chiếu với ba chuyên gia trên $39$ trường hợp và mức đồng thuận chỉ ở mức trung bình (Cohen's $\kappa = 0{,}448$), còn bản arXiv hoàn toàn không có đánh giá của người. Ngoài ra, văn bản bài có vài con số không khớp với bảng của chính nó (mức giảm lượt tìm PubMed $41{,}36\%$ so với $29{,}26\%$ tính từ Bảng 3; mức tăng trên MMLU-CK; ngưỡng ``hơn $80\%$'' và ``hơn $70\%$'' của ESD).
 
-\textbf{Định vị trên Tam giác đánh đổi (He và cộng sự, 2025~\cite{He2025}):} PubMed Reasoner nghiêng về đỉnh \textbf{chiều sâu suy luận} nhờ lặp nhiều vòng truy vấn, đọc theo lô và tổng hợp có trích dẫn, dù chưa đạt mức tối đa vì quy trình tuyến tính không quay lui; đánh đổi bằng \textbf{độ trễ và chi phí cao} (trung bình $7{,}61$ lượt gọi LLM và $2{,}49$ lượt tìm PubMed mỗi câu trên PubMedQA, tốt hơn tự phản tư nhưng xa mức RAG một lượt; bài không báo cáo thời gian chạy); và \textbf{quyền riêng tư thấp} ở cấu hình tốt nhất (API đám mây GPT-4o hoặc Gemini, truy vấn gửi lên PubMed công khai). Mô hình LLM có thể chạy cục bộ với Qwen2.5-72B ($76{,}42\%$ trên PubMedQA, theo bản arXiv), nhưng các mô hình nhỏ hơn không hưởng lợi và truy vấn vẫn phải gửi ra PubMed. Bảng~\ref{tab:pubmedreasoner_trilemma} tóm tắt chấm điểm định tính của nhóm theo thang 1--5 (điểm cao là tốt), dùng chung với phần định vị bốn phương pháp ở Mục~\ref{sec:ch6_trilemma}.
-
-\begin{table}[!htb]
-	\centering
-	\caption{Vị trí của PubMed Reasoner trên Tam giác đánh đổi, thang 1--5, điểm cao là tốt (đánh giá của nhóm).}
-	\label{tab:pubmedreasoner_trilemma}
-	\small
-	\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} c >{\raggedright\arraybackslash}X}
-		\toprule
-		\textbf{Trục} & \textbf{Điểm} & \textbf{Căn cứ} \\
-		\midrule
-		Chiều sâu suy luận & 4/5 & Lặp nhiều vòng truy vấn, đọc theo lô, tổng hợp có trích dẫn. Chưa đạt 5 vì quy trình tuyến tính, không quay lui. \\
-		Độ trễ thấp và chi phí thấp & 2/5 & $7{,}61$ lượt gọi LLM và $2{,}49$ lượt tìm PubMed mỗi câu, khoảng 97 lần token vào so với hỏi trực tiếp (PubMedQA, GPT-4o). Tốt hơn tự phản tư nhưng xa mức RAG một lượt. Không tốn chi phí dựng kho. \\
-		Quyền riêng tư và triển khai tại chỗ & 2/5 & Cấu hình tốt nhất dùng API đám mây; truy vấn luôn gửi lên PubMed công khai. LLM có thể chạy cục bộ với Qwen2.5-72B nhưng mô hình nhỏ không hưởng lợi. \\
-		\bottomrule
-	\end{tabularx}
-\end{table}
 \FloatBarrier
 
 % ==============================================================================

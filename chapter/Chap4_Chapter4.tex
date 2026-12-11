@@ -544,28 +544,10 @@ trên hai tác vụ: trích xuất bộ ba (GIT) và trích xuất quan hệ
 \end{table}
 
 
-\subsection{Hạn chế và định vị trên Tam giác đánh đổi (Trilemma)}
+\subsection{Hạn chế}
 \label{subsec:ch4_biomedrag_trilemma}
 
 \textbf{Hạn chế:} Mặc dù nhìn chung mô hình đã cải thiện hiệu năng so với các mô hình hay kiến trúc hiện thời, nhưng vẫn còn tồn tại một điểm hạn chế: cấu hình LLaMA2 13B kết hợp KNN top-15 đạt kết quả cao hơn BiomedRAG. Cụ thể, trên ADInt ở hình 7 thì mô hình LLaMA2 13b + top 15 đạt điểm đánh giá là 62.63, trong khi đó thì LLaMA2 13b + BiomedRAG chỉ đạt 62.22. Như vậy, dù phương pháp cải thiện nhiều kết quả, nhưng không bảo đảm luôn tốt hơn việc truy xuất các ví dụ nguyên vẹn bằng KNN.
-
-\textbf{Định vị trên Tam giác đánh đổi (He và cộng sự, 2025~\cite{He2025}).} Bảng~\ref{tab:ch4_biomedrag_trilemma} ghi điểm định tính của nhóm theo thang 1--5 (điểm cao là tốt), dùng chung với Hình~\ref{fig:trilemma_radar} ở Chương~6. Điểm cần giải thích là trục tốc độ: trong bảng phân loại bộ truy xuất dày của He và cộng sự (Bảng 3 của khảo sát), BiomedRAG là ví dụ đại diện cho loại 4 ``nhúng dựa trên LLM'' với đánh đổi ``độ chính xác cao / độ trễ cao''. Nhóm vẫn chấm 4 vì ở pha suy luận, BiomedRAG chỉ có một vòng truy xuất, đưa đúng một tài liệu vào ngữ cảnh và gọi LLM sinh một lần; phần tốn kém lớn nhất (huấn luyện bộ chấm điểm và tinh chỉnh LLM) được dồn sang giai đoạn ngoại tuyến. Nhóm không chấm 5 vì việc mã hóa bằng một mô hình 13B vẫn chậm hơn nhiều so với bộ mã hóa nhỏ, đúng như nhận định của He và cộng sự.
-
-\begin{table}[!htb]
-	\centering
-	\caption{Vị trí của BiomedRAG trên Tam giác đánh đổi, thang 1--5, điểm cao là tốt (đánh giá của nhóm).}
-	\label{tab:ch4_biomedrag_trilemma}
-	\small
-	\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} c >{\raggedright\arraybackslash}X}
-		\toprule
-		\textbf{Trục} & \textbf{Điểm} & \textbf{Căn cứ} \\
-		\midrule
-		Chiều sâu suy luận & 2/5 & Tác vụ một bước (gán nhãn, trích bộ ba, dự đoán quan hệ) với tập nhãn đóng; chỉ một tài liệu ví dụ trong ngữ cảnh; không suy luận nhiều bước, không sinh giải thích. \\
-		Tốc độ và chi phí thấp & 4/5 & Một vòng truy xuất, một tài liệu, một lượt sinh khi suy luận. Chi phí chuyển sang huấn luyện bộ chấm điểm và tinh chỉnh LLM; bộ mã hóa 13B nên chưa đạt 5. \\
-		Quyền riêng tư và triển khai tại chỗ & 5/5 & Mọi thành phần của các cấu hình tốt nhất (bộ mã hóa MedLLaMA 13B, LLM LLaMA2 13B / MedLLaMA 13B / LLaMA-3.1-8B) đều là mô hình mở, chạy được trên hạ tầng nội bộ; dữ liệu nhãn không cần rời khỏi đơn vị. Chỉ cấu hình GPT-4 dùng API. \\
-		\bottomrule
-	\end{tabularx}
-\end{table}
 
 \FloatBarrier
 
@@ -705,30 +687,13 @@ Hai phân tích này cho biết vai trò của bộ mã hóa ngữ cảnh và c�
 
 \FloatBarrier
 
-\subsection{Hạn chế và định vị trên Tam giác đánh đổi (Trilemma)}
+\subsection{Hạn chế}
 \label{subsec:ch4_kgrag_trilemma}
 
 \textbf{Hạn chế tác giả nêu ra:} (1) hệ thống chỉ xử lý câu hỏi xoay quanh bệnh, vì chỉ các khái niệm bệnh của SPOKE được nhúng để nhận diện thực thể; bản mở rộng sang các loại nút khác mới ở mức thử nghiệm; (2) KG-RAG mới được triển khai trên SPOKE (đồ thị thuộc tính Neo4j), chưa thử trên đồ thị tri thức y sinh khác; (3) chất lượng ngữ cảnh phụ thuộc vào chất lượng của đồ thị; dù SPOKE được dựng từ các nguồn tuyển chọn kỹ, các tác giả không khẳng định đồ thị hoàn toàn không có lỗi hay sẵn sàng cho sử dụng lâm sàng, và bài báo tập trung phát triển khung phương pháp chứ không đánh giá chính đồ thị.
 
 \textbf{Hạn chế nhóm bổ sung:} (1) \emph{Tri thức tĩnh}: He và cộng sự~\cite{He2025} xếp KG-RAG vào nhóm dùng đồ thị ``tĩnh, có thẩm quyền'', đạt độ chính xác cao nhưng chịu rủi ro tri thức lỗi thời; KG-RAG phụ thuộc hoàn toàn vào chu kỳ cập nhật của SPOKE; (2) \emph{Ngữ cảnh giới hạn trong lân cận của nút bệnh}; (3) \emph{Đánh giá tự xây và gần với nguồn dữ liệu}: bộ 100 câu so sánh truy xuất được dựng từ chính các liên kết bệnh--gene của SPOKE, nên độ chính xác $97\%$ chỉ phản ánh khả năng truy xuất trong phạm vi đồ thị; đánh giá định lượng chủ yếu trên True/False và MCQ, chưa chứng minh hiệu quả trên bộ ca lâm sàng mở; (4) \emph{Không có bước kiểm chứng}: ngữ cảnh chỉ được chọn theo độ tương đồng, LLM vẫn có thể diễn giải sai ngữ cảnh đúng; (5) \emph{Độ trễ không được báo cáo}, chỉ có lượng token.
 
-\textbf{Định vị trên Tam giác đánh đổi (He và cộng sự, 2025~\cite{He2025}).} Bảng~\ref{tab:ch4_kgrag_trilemma} ghi điểm định tính của nhóm (thang 1--5, điểm cao là tốt), dùng chung với Hình~\ref{fig:trilemma_radar} ở Chương~6. So với BiomedRAG, KG-RAG có chiều sâu suy luận nhỉnh hơn nhờ ngữ cảnh là các quan hệ có cấu trúc và có nguồn, nhưng kém hơn về quyền riêng tư vì cấu hình được công bố phụ thuộc vào API bên ngoài.
-
-\begin{table}[!htb]
-	\centering
-	\caption{Vị trí của KG-RAG trên Tam giác đánh đổi, thang 1--5, điểm cao là tốt (đánh giá của nhóm).}
-	\label{tab:ch4_kgrag_trilemma}
-	\small
-	\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} c >{\raggedright\arraybackslash}X}
-		\toprule
-		\textbf{Trục} & \textbf{Điểm} & \textbf{Căn cứ} \\
-		\midrule
-		Chiều sâu suy luận & 3/5 & Ngữ cảnh là quan hệ có cấu trúc, có nguồn gốc, lấy được cho câu hỏi nhiều bệnh; nhưng chỉ trong lân cận của nút bệnh, không suy luận theo đường nhiều bước, chỉ một lượt sinh. \\
-		Tốc độ và chi phí thấp & 4/5 & Không huấn luyện mô hình nào; mỗi câu gồm một lệnh gọi LLM trích thực thể, các lệnh gọi REST API của SPOKE, một bước cắt tỉa và một lượt sinh; trung bình $3.693$ token mỗi câu trả lời. Chưa đạt 5 vì vẫn cần hai lệnh gọi LLM và gọi dịch vụ bên ngoài, độ trễ không được báo cáo. \\
-		Quyền riêng tư và triển khai tại chỗ & 3/5 & Câu hỏi được gửi tới API GPT-3.5-Turbo để trích thực thể và tên bệnh được gửi tới REST API của SPOKE; bước sinh có thể dùng mô hình mở Llama-2-13b (trong bài chạy trên máy ảo đám mây EC2). Có thể nâng điểm nếu thay bước trích thực thể bằng mô hình chạy cục bộ và dựng bản sao SPOKE nội bộ, nhưng bài báo không đánh giá cấu hình đó. \\
-		\bottomrule
-	\end{tabularx}
-\end{table}
 
 \FloatBarrier
 
@@ -738,7 +703,7 @@ Hai phân tích này cho biết vai trò của bộ mã hóa ngữ cảnh và c�
 \section{Tiểu kết}
 \label{sec:ch4_summary}
 
-Hai phương pháp trong chương này cùng giữ nguyên khung RAG một lượt (ngữ cảnh được chuẩn bị trước khi sinh kết quả, không có vòng phản hồi để kiểm tra độ đầy đủ của bằng chứng rồi tiếp tục truy xuất) và chỉ can thiệp vào \emph{khâu chuẩn bị ngữ cảnh}, nhưng theo hai hướng ngược nhau (Bảng~\ref{tab:ch4_compare}):
+Hai phương pháp trong chương này cùng giữ nguyên khung RAG một lượt (ngữ cảnh được chuẩn bị trước khi sinh kết quả, không có vòng phản hồi để kiểm tra độ đầy đủ của bằng chứng rồi tiếp tục truy xuất) và chỉ can thiệp vào \emph{khâu chuẩn bị ngữ cảnh}, nhưng theo hai hướng ngược nhau (Bảng~\ref{tab:compare_rag}):
 
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
