@@ -690,9 +690,7 @@ Hai phân tích này cho biết vai trò của bộ mã hóa ngữ cảnh và c�
 \subsection{Hạn chế}
 \label{subsec:ch4_kgrag_trilemma}
 
-\textbf{Hạn chế tác giả nêu ra:} (1) hệ thống chỉ xử lý câu hỏi xoay quanh bệnh, vì chỉ các khái niệm bệnh của SPOKE được nhúng để nhận diện thực thể; bản mở rộng sang các loại nút khác mới ở mức thử nghiệm; (2) KG-RAG mới được triển khai trên SPOKE (đồ thị thuộc tính Neo4j), chưa thử trên đồ thị tri thức y sinh khác; (3) chất lượng ngữ cảnh phụ thuộc vào chất lượng của đồ thị; dù SPOKE được dựng từ các nguồn tuyển chọn kỹ, các tác giả không khẳng định đồ thị hoàn toàn không có lỗi hay sẵn sàng cho sử dụng lâm sàng, và bài báo tập trung phát triển khung phương pháp chứ không đánh giá chính đồ thị.
-
-\textbf{Hạn chế nhóm bổ sung:} (1) \emph{Tri thức tĩnh}: He và cộng sự~\cite{He2025} xếp KG-RAG vào nhóm dùng đồ thị ``tĩnh, có thẩm quyền'', đạt độ chính xác cao nhưng chịu rủi ro tri thức lỗi thời; KG-RAG phụ thuộc hoàn toàn vào chu kỳ cập nhật của SPOKE; (2) \emph{Ngữ cảnh giới hạn trong lân cận của nút bệnh}; (3) \emph{Đánh giá tự xây và gần với nguồn dữ liệu}: bộ 100 câu so sánh truy xuất được dựng từ chính các liên kết bệnh--gene của SPOKE, nên độ chính xác $97\%$ chỉ phản ánh khả năng truy xuất trong phạm vi đồ thị; đánh giá định lượng chủ yếu trên True/False và MCQ, chưa chứng minh hiệu quả trên bộ ca lâm sàng mở; (4) \emph{Không có bước kiểm chứng}: ngữ cảnh chỉ được chọn theo độ tương đồng, LLM vẫn có thể diễn giải sai ngữ cảnh đúng; (5) \emph{Độ trễ không được báo cáo}, chỉ có lượng token.
+\textbf{Hạn chế:} (1) hệ thống chỉ xử lý câu hỏi xoay quanh bệnh, vì chỉ các khái niệm bệnh của SPOKE được nhúng để nhận diện thực thể; bản mở rộng sang các loại nút khác mới ở mức thử nghiệm; (2) KG-RAG mới được triển khai trên SPOKE (đồ thị thuộc tính Neo4j), chưa thử trên đồ thị tri thức y sinh khác; (3) chất lượng ngữ cảnh phụ thuộc vào chất lượng của đồ thị; dù SPOKE được dựng từ các nguồn tuyển chọn kỹ, các tác giả không khẳng định đồ thị hoàn toàn không có lỗi hay sẵn sàng cho sử dụng lâm sàng, và bài báo tập trung phát triển khung phương pháp chứ không đánh giá chính đồ thị.
 
 
 \FloatBarrier
