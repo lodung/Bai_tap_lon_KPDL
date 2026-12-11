@@ -156,20 +156,6 @@ Chất lượng lập luận và trích dẫn là thứ quan trọng nhất tron
 	\item \textbf{BiomedRAG và KG-RAG} không có đánh giá của chuyên gia y tế. Cả bốn bài đều chưa dùng độ đo tự động kiểm tra mức bám sát bằng chứng, chẳng hạn RaTEScore mà He và cộng sự giới thiệu hay Faithfulness theo RAGAS (Mục~\ref{sec:ch3_extended}).
 \end{itemize}
 
-\subsection{Điểm chưa nhất quán và thiếu minh bạch trong từng bài}
-\label{subsec:ch6_inconsistency}
-
-Khi đối chiếu văn bản, bảng biểu và phụ lục của từng bài, nhóm ghi nhận các điểm sau:
-
-\renewcommand{\labelitemi}{$-$}
-\begin{itemize}
-	\item \textbf{BiomedRAG:} trên ADInt đạt $62{,}22$ F1, thấp hơn cấu hình đơn giản LLaMA2-13B + KNN top-15 ($62{,}63$); bộ chấm điểm chunk không luôn thắng truy xuất ví dụ nguyên vẹn.
-	\item \textbf{KG-RAG:} độ chính xác truy xuất $\approx 97\%$ đo trên $100$ câu lấy từ chính SPOKE, chưa nói được gì về câu hỏi ngoài phạm vi đồ thị.
-	\item \textbf{MedGraphRAG:} kết quả PubMedQA của cấu hình GPT-4 được ghi $83{,}3\%$ ở Bảng 1, Bảng 3 và Hình 6b, nhưng $83{,}8\%$ ở dòng ``Ours'' của Bảng 4 (Phụ lục), dù mọi cột khác của dòng này trùng với GPT-4; $83{,}8\%$ lại đúng bằng kết quả của Llama3-70B ở Bảng 1. Văn bản nói hiệu năng đạt đỉnh ở khoảng $120$ thực thể với lân cận 4 bước, trong khi Hình 4 biểu diễn đỉnh này ở mức 8 bước.
-	\item \textbf{PubMed Reasoner:} (i) phần phân tích chi phí ghi token đầu vào giảm $55{,}34\%$ và lượt tìm PubMed giảm $41{,}36\%$ so với tác tử tự phản tư, nhưng tính lại từ Bảng 3 trên PubMedQA thì là $56{,}83\%$ ($\times 97{,}25$ so với $\times 225{,}27$) và chỉ $29{,}26\%$ ($2{,}49$ so với $3{,}52$ lượt); riêng mức giảm lượt gọi LLM $41{,}82\%$ là khớp; (ii) không báo cáo thời gian phản hồi thực tế; (iii) thí nghiệm về cơ chế đọc lô và dừng sớm chỉ so với các biến thể ngữ cảnh rút gọn (Bảng 6 bản ACL, Bảng 9 bản arXiv), không so với việc đọc đủ 20 bài, nên chưa tách được đóng góp riêng của việc dừng sớm; (iv) bản ACL và bản arXiv khác nhau về nội dung (bản ACL thêm kiểm tra với người, bản arXiv thêm thí nghiệm Qwen2.5 và các phụ lục) và về số thứ tự bảng (ablation trích xuất phản tư là Bảng 7 ở bản ACL nhưng Bảng 6 ở bản arXiv), nên khi trích dẫn cần ghi rõ phiên bản.
-\end{itemize}
-
-% ==============================================================================
 \section{Gợi ý lựa chọn phương pháp theo bối cảnh}
 \label{sec:ch6_choice}
 
