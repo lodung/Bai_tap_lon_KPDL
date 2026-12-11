@@ -211,7 +211,7 @@ Bên cạnh đó, Hình~\ref{fig:medgraphrag_repo} (Mục 3.4.2 của bài gốc
 \subsection{Minh họa trên ca lâm sàng COPD kèm suy tim}
 \label{subsec:medgraphrag_casestudy}
 
-Ca bệnh xuyên suốt của báo cáo (Mục~\ref{sec:ch1_case}: bệnh nhân COPD kèm suy tim, câu hỏi then chốt là có nên dùng thuốc chẹn beta chọn lọc tim hay không) trùng với ví dụ mà chính bài gốc dùng để đối chiếu GraphRAG và MedGraphRAG (Hình 2 và Hình 16 của bài, Hình~\ref{fig:medgraphrag_casestudy}). Câu hỏi trong bài được đặt rộng hơn: \textit{``Ở bệnh nhân mắc đồng thời bệnh phổi tắc nghẽn mạn tính (COPD) và suy tim, làm thế nào để cải thiện chức năng phổi?''}; điểm khác biệt giữa hai hệ thống nằm đúng ở câu hỏi then chốt về thuốc chẹn beta.
+Ca bệnh xuyên suốt của báo cáo (bệnh nhân COPD kèm suy tim, câu hỏi then chốt là có nên dùng thuốc chẹn beta chọn lọc tim hay không) trùng với ví dụ mà chính bài gốc dùng để đối chiếu GraphRAG và MedGraphRAG (Hình 2 và Hình 16 của bài, Hình~\ref{fig:medgraphrag_casestudy}). Câu hỏi trong bài được đặt rộng hơn: \textit{``Ở bệnh nhân mắc đồng thời bệnh phổi tắc nghẽn mạn tính (COPD) và suy tim, làm thế nào để cải thiện chức năng phổi?''}; điểm khác biệt giữa hai hệ thống nằm đúng ở câu hỏi then chốt về thuốc chẹn beta.
 
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
@@ -561,7 +561,7 @@ Thí nghiệm cuối kiểm tra cơ chế đọc theo lô có dừng sớm. Vì 
 \subsection{Minh họa trên ca lâm sàng COPD kèm suy tim}
 \label{subsec:pubmedreasoner_casestudy}
 
-Khác với MedGraphRAG, bài báo PubMed Reasoner không chạy ca bệnh này. Phần dưới đây là \emph{minh họa do nhóm tự xây dựng} để giải thích cơ chế hoạt động trên ca bệnh xuyên suốt của báo cáo (Mục~\ref{sec:ch1_case}), với câu hỏi gộp cả hai ý ở Mục~\ref{subsec:medgraphrag_casestudy}: \textit{``Ở bệnh nhân mắc đồng thời COPD và suy tim, có nên dùng thuốc chẹn beta chọn lọc tim không, và làm thế nào để cải thiện chức năng phổi?''}. Đây không phải kết quả chạy thật; các thuật ngữ MeSH và truy vấn chỉ mang tính minh họa, và không có PMID cụ thể nào được nêu.
+Khác với MedGraphRAG, bài báo PubMed Reasoner không chạy ca bệnh này. Phần dưới đây là \emph{minh họa do nhóm tự xây dựng} để giải thích cơ chế hoạt động trên ca bệnh xuyên suốt của báo cáo, với câu hỏi gộp cả hai ý ở Mục~\ref{subsec:medgraphrag_casestudy}: \textit{``Ở bệnh nhân mắc đồng thời COPD và suy tim, có nên dùng thuốc chẹn beta chọn lọc tim không, và làm thế nào để cải thiện chức năng phổi?''}. Đây không phải kết quả chạy thật; các thuật ngữ MeSH và truy vấn chỉ mang tính minh họa, và không có PMID cụ thể nào được nêu.
 
 \begin{enumerate}[1.]
 	\item \textbf{Sinh truy vấn ban đầu:} LLM đề xuất các MeSH sau và truy vấn $q_0$ nối chúng bằng AND:
