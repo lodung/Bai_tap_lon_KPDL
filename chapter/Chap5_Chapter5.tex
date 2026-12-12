@@ -239,7 +239,7 @@ Ca bệnh xuyên suốt của báo cáo (bệnh nhân COPD kèm suy tim, câu h�
 \subsection{Hạn chế}
 \label{subsec:medgraphrag_trilemma}
 
-\textbf{Hạn chế do tác giả tự nêu:} (1) Chi phí tính toán để xây dựng đồ thị ba tầng ban đầu rất lớn (trích xuất thực thể, tạo mô tả ngữ cảnh và nhúng toàn bộ kho tài liệu); (2) Độ trễ suy luận cao, khoảng $70$ giây mỗi câu (với GPT-4 ở tầng 4), không phù hợp các tình huống cấp cứu cần phản hồi tức thì; (3) Cập nhật tri thức mới vẫn tốn kém: tầng dưới (từ điển) ít thay đổi, tầng trên (báo cáo lâm sàng) cập nhật rẻ hơn, nhưng cơ chế cập nhật cục bộ theo khoảng cách ngữ nghĩa mới chỉ là hướng đề xuất cho tương lai; (4) Đánh giá con người mới dừng ở cỡ mẫu nhỏ (120 câu MultiMedQA và 50 câu DiverseHealth), và nhiều lựa chọn thiết kế (số đoạn văn trong cửa sổ khi phân đoạn, dữ liệu RAG thay thế, prompt dựng đồ thị) được chọn theo kinh nghiệm trên dữ liệu hạn chế.
+\textbf{Hạn chế:} (1) Chi phí tính toán để xây dựng đồ thị ba tầng ban đầu rất lớn (trích xuất thực thể, tạo mô tả ngữ cảnh và nhúng toàn bộ kho tài liệu); (2) Độ trễ suy luận cao, khoảng $70$ giây mỗi câu (với GPT-4 ở tầng 4), không phù hợp các tình huống cấp cứu cần phản hồi tức thì; (3) Cập nhật tri thức mới vẫn tốn kém: tầng dưới (từ điển) ít thay đổi, tầng trên (báo cáo lâm sàng) cập nhật rẻ hơn, nhưng cơ chế cập nhật cục bộ theo khoảng cách ngữ nghĩa mới chỉ là hướng đề xuất cho tương lai; (4) Đánh giá con người mới dừng ở cỡ mẫu nhỏ (120 câu MultiMedQA và 50 câu DiverseHealth), và nhiều lựa chọn thiết kế (số đoạn văn trong cửa sổ khi phân đoạn, dữ liệu RAG thay thế, prompt dựng đồ thị) được chọn theo kinh nghiệm trên dữ liệu hạn chế.
 
 
 \FloatBarrier
@@ -599,7 +599,7 @@ Ca minh họa cũng bộc lộ hai rủi ro thực tế của phương pháp:
 \subsection{Hạn chế}
 \label{subsec:pubmedreasoner_trilemma}
 
-\textbf{Hạn chế do tác giả tự nêu} (các mục Ethical Considerations và Impact Statement bản ACL; ba ý đầu cũng có trong mục Limitations bản arXiv): (1) Tự phê bình vẫn mang tính kinh nghiệm và có thể thừa hưởng thiên lệch của LLM nền, nhất là ở các phân ngành ít dữ liệu; (2) Truy xuất phản tư có thể bỏ sót bài xếp hạng thấp nhưng liên quan, bất lợi cho chủ đề hiếm; (3) Quy trình về cơ bản là tuyến tính: khi đã sang giai đoạn sau thì không quay lại sửa truy vấn hay bổ sung bằng chứng khi phát hiện mâu thuẫn; (4) Đánh giá bằng LLM giám khảo có thể không hoàn toàn khớp với đánh giá của con người.
+\textbf{Hạn chế:} (1) Tự phê bình vẫn mang tính kinh nghiệm và có thể thừa hưởng thiên lệch của LLM nền, nhất là ở các phân ngành ít dữ liệu; (2) Truy xuất phản tư có thể bỏ sót bài xếp hạng thấp nhưng liên quan, bất lợi cho chủ đề hiếm; (3) Quy trình về cơ bản là tuyến tính: khi đã sang giai đoạn sau thì không quay lại sửa truy vấn hay bổ sung bằng chứng khi phát hiện mâu thuẫn; (4) Đánh giá bằng LLM giám khảo có thể không hoàn toàn khớp với đánh giá của con người.
 
 
 \FloatBarrier
