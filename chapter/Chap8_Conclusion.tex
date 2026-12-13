@@ -4,7 +4,7 @@
 \begingroup
 \setlist[itemize]{topsep=3pt, itemsep=2pt, parsep=0pt}
 \setlist[enumerate]{topsep=3pt, itemsep=2pt, parsep=0pt}
-\setcounter{chapter}{6}
+\setcounter{chapter}{7}
 \chapter[{KẾT LUẬN VÀ TRIỂN VỌNG ỨNG DỤNG}]{Kết luận và triển vọng ứng dụng}
 \label{chap:ch7_conclusion}
 
@@ -78,3 +78,218 @@ Phần này là suy luận của nhóm, bám theo ba thách thức mà He và c�
 
 Nhìn chung, nhóm cho rằng ứng dụng gần nhất là các công cụ \emph{hỗ trợ tra cứu và tổng hợp y văn} cho bác sĩ và nhà nghiên cứu, có trích dẫn để kiểm chứng và luôn có con người ra quyết định cuối cùng, thay vì các hệ thống tự động trả lời bệnh nhân hay đưa ra quyết định điều trị.
 \endgroup
+
+
+\section{Phương pháp thực nghiệm}
+
+\subsection{Tinh chỉnh mô hình BioBERT}
+
+Trong nghiên cứu, nhóm tác giả sử dụng BioBERT (Lee et al., 2019) làm mô hình cơ sở để thực hiện bài toán hỏi đáp trên bộ dữ liệu PubMedQA. BioBERT được khởi tạo từ mô hình BERT và tiếp tục được tiền huấn luyện trên các bản tóm tắt PubMed và các bài báo toàn văn từ PMC. Trọng số Transformer ban đầu của BioBERT được ký hiệu là $\theta_0$.
+
+Trong quá trình tinh chỉnh, đầu vào của mô hình bao gồm câu hỏi và ngữ cảnh (hoặc câu trả lời dài) của PubMedQA. Hai thành phần này được phân tách bằng token đặc biệt \texttt{[SEP]}. Các nhãn \textit{yes}, \textit{no} và \textit{maybe} được dự đoán thông qua embedding của token đặc biệt \texttt{[CLS]} kết hợp với hàm Softmax.
+
+Hàm mất mát cho tác vụ hỏi đáp được xác định bằng Cross-Entropy Loss giữa phân phối nhãn dự đoán và nhãn thực tế, ký hiệu là $\mathcal{L}_{QA}$.
+
+Nghiên cứu phân biệt hai thiết lập đầu vào:
+
+\begin{itemize}
+    \item \textbf{Reasoning-required:} Mô hình nhận câu hỏi và ngữ cảnh để dự đoán câu trả lời. Câu trả lời dài không được cung cấp cho mô hình trong giai đoạn suy luận.
+    \item \textbf{Reasoning-free:} Mô hình nhận câu hỏi và câu trả lời dài để dự đoán nhãn. Đây là thiết lập dễ hơn vì câu trả lời dài thường thể hiện trực tiếp kết luận của bài báo. Nghiên cứu sử dụng thiết lập này trong quá trình bootstrapping để tạo nhãn giả cho PQA-U.
+\end{itemize}
+
+\subsection{Câu trả lời dài làm tín hiệu giám sát bổ sung}
+
+Bên cạnh tác vụ dự đoán nhãn, nhóm tác giả sử dụng câu trả lời dài (Long Answer) làm tín hiệu giám sát bổ sung trong quá trình huấn luyện.
+
+Cụ thể, nghiên cứu xây dựng một tác vụ phụ nhằm dự đoán các thống kê Bag-of-Words (BoW) nhị phân của câu trả lời dài. Tác vụ này cũng sử dụng embedding \texttt{[CLS]} của BioBERT.
+
+Với mỗi từ trong bộ từ vựng BoW, mô hình dự đoán xác suất từ đó xuất hiện trong câu trả lời dài. Hàm mất mát của tác vụ phụ được xác định bằng Binary Cross-Entropy:
+
+\[
+\mathcal{L}_{BoW}
+=
+-\frac{1}{N}\sum_{i=1}^{N}
+\left[
+b_i\log\hat{b}_i
++
+(1-b_i)\log(1-\hat{b}_i)
+\right]
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item $b_i \in \{0,1\}$ là giá trị thực tế cho biết từ thứ $i$ có xuất hiện trong câu trả lời dài hay không.
+    \item $\hat{b}_i \in [0,1]$ là xác suất dự đoán của mô hình.
+    \item $N$ là kích thước bộ từ vựng BoW.
+\end{itemize}
+
+Hàm mất mát tổng hợp của mô hình được xác định như sau:
+
+\[
+\mathcal{L}
+=
+\mathcal{L}_{QA}
++
+\beta\mathcal{L}_{BoW}
+\]
+
+Trong đó, $\beta$ là hệ số điều chỉnh mức độ đóng góp của tác vụ giám sát bổ sung.
+
+Trong thiết lập reasoning-free được sử dụng để bootstrapping, hệ số $\beta$ được đặt bằng 0 vì câu trả lời dài đã được sử dụng trực tiếp làm đầu vào của mô hình.
+
+\subsection{Lịch trình tinh chỉnh nhiều giai đoạn}
+
+Do PQA-A, PQA-U và PQA-L có những đặc điểm khác nhau so với tập kiểm tra cuối cùng, nhóm tác giả áp dụng chiến lược tinh chỉnh BioBERT qua nhiều giai đoạn trên các tập dữ liệu khác nhau.
+
+Ký hiệu được sử dụng trong quá trình huấn luyện:
+
+\begin{itemize}
+    \item $q$: Câu hỏi (Question).
+    \item $c$: Ngữ cảnh (Context).
+    \item $a$: Câu trả lời dài (Long Answer).
+    \item $l$: Nhãn \textit{yes}, \textit{no} hoặc \textit{maybe}.
+\end{itemize}
+
+Các chỉ số trên ký hiệu biểu thị nguồn dữ liệu: $A$ tương ứng với PQA-A, $U$ tương ứng với PQA-U và $L$ tương ứng với PQA-L.
+
+\subsubsection{Giai đoạn I: Tinh chỉnh trên PQA-A}
+
+PQA-A là tập dữ liệu được thu thập và gán nhãn tự động. Do quá trình xây dựng dữ liệu, các câu hỏi trong PQA-A có thể khác biệt đáng kể so với PQA-U và PQA-L. Ngoài ra, PQA-A chỉ có hai nhãn \textit{yes} và \textit{no}, với phân phối mất cân bằng: 92,8\% mẫu mang nhãn \textit{yes} và 7,2\% mang nhãn \textit{no}.
+
+Mặc dù tồn tại những hạn chế này, PQA-A vẫn cung cấp số lượng mẫu huấn luyện lớn, do đó có thể được sử dụng như một bước tiền huấn luyện cho mô hình.
+
+Trong giai đoạn I, BioBERT được khởi tạo từ trọng số ban đầu $\theta_0$ và tinh chỉnh trên PQA-A bằng câu hỏi và ngữ cảnh làm đầu vào:
+
+\[
+\theta_I
+\leftarrow
+\arg\min_{\theta}
+\mathcal{L}
+\left(
+\operatorname{BioBERT}_{\theta}
+(q^A,c^A),l^A
+\right)
+\tag{1}
+\]
+
+Kết quả của giai đoạn này là mô hình có trọng số $\theta_I$.
+
+\subsubsection{Giai đoạn II: Tinh chỉnh trên PQA-U đã được gán nhãn giả}
+
+Để tận dụng các mẫu chưa được gán nhãn trong PQA-U, nhóm tác giả sử dụng chiến lược bootstrapping nhằm tạo nhãn giả cho tập dữ liệu này.
+
+\textbf{Bước 1: Huấn luyện trên PQA-A trong thiết lập reasoning-free}
+
+Đầu tiên, BioBERT được khởi tạo từ trọng số ban đầu $\theta_0$ và tinh chỉnh trên PQA-A bằng câu hỏi và câu trả lời dài:
+
+\[
+\theta_{B1}
+\leftarrow
+\arg\min_{\theta}
+\mathcal{L}
+\left(
+\operatorname{BioBERT}_{\theta}
+(q^A,a^A),l^A
+\right)
+\tag{2}
+\]
+
+\textbf{Bước 2: Tiếp tục huấn luyện trên PQA-L}
+
+Sau đó, mô hình $\operatorname{BioBERT}_{\theta_{B1}}$ tiếp tục được tinh chỉnh trên PQA-L, vẫn trong thiết lập reasoning-free, sử dụng câu hỏi và câu trả lời dài:
+
+\[
+\theta_{B2}
+\leftarrow
+\arg\min_{\theta}
+\mathcal{L}
+\left(
+\operatorname{BioBERT}_{\theta}
+(q^L,a^L),l^L
+\right)
+\tag{3}
+\]
+
+\textbf{Bước 3: Gán nhãn giả cho PQA-U}
+
+Sau khi hoàn thành hai bước huấn luyện trên, mô hình $\operatorname{BioBERT}_{\theta_{B2}}$ được sử dụng để dự đoán nhãn cho các mẫu PQA-U bằng câu hỏi và câu trả lời dài:
+
+\[
+l_{\text{pseudo}}^U
+\leftarrow
+\operatorname{BioBERT}_{\theta_{B2}}
+(q^U,a^U)
+\tag{4}
+\]
+
+Độ tin cậy của dự đoán được xác định bằng xác suất Softmax tương ứng. Nhóm tác giả lựa chọn các dự đoán có độ tin cậy cao nhất trong từng lớp để gán nhãn giả cho một tập con của PQA-U. Tập con này được lựa chọn sao cho tỷ lệ các nhãn \textit{yes}, \textit{no} và \textit{maybe} giống với tỷ lệ tương ứng trong PQA-L.
+
+\textbf{Bước 4: Tinh chỉnh trên PQA-U đã được gán nhãn giả}
+
+Sau khi có tập PQA-U được bootstrapping, nhóm tác giả tinh chỉnh mô hình $\operatorname{BioBERT}_{\theta_I}$ trên tập dữ liệu này trong thiết lập reasoning-required. Đầu vào gồm câu hỏi và ngữ cảnh, nhãn sử dụng là các nhãn giả vừa được tạo:
+
+\[
+\theta_{II}
+\leftarrow
+\arg\min_{\theta}
+\mathcal{L}
+\left(
+\operatorname{BioBERT}_{\theta}
+(q^U,c^U),
+l_{\text{pseudo}}^U
+\right)
+\tag{5}
+\]
+
+Kết quả thu được là mô hình có trọng số $\theta_{II}$.
+
+\subsubsection{Giai đoạn cuối: Tinh chỉnh trên PQA-L}
+
+Ở giai đoạn cuối, mô hình $\operatorname{BioBERT}_{\theta_{II}}$ tiếp tục được tinh chỉnh trên PQA-L. Khác với quá trình bootstrapping, mô hình sử dụng câu hỏi và ngữ cảnh làm đầu vào, cùng với nhãn do con người gán:
+
+\[
+\theta_F
+\leftarrow
+\arg\min_{\theta}
+\mathcal{L}
+\left(
+\operatorname{BioBERT}_{\theta}
+(q^L,c^L),l^L
+\right)
+\tag{6}
+\]
+
+Sau khi hoàn thành giai đoạn tinh chỉnh cuối cùng, mô hình $\operatorname{BioBERT}_{\theta_F}$ được sử dụng để dự đoán nhãn trên tập kiểm định và tập kiểm tra PQA-L:
+
+\[
+l_{\text{pred}}
+=
+\operatorname{BioBERT}_{\theta_F}(q^L,c^L)
+\]
+
+\subsection{Các mô hình được sử dụng để so sánh}
+
+Nghiên cứu so sánh BioBERT với mô hình cơ sở Majority nhằm đánh giá hiệu quả của phương pháp được đề xuất.
+
+\begin{itemize}
+    \item \textbf{Majority:} Mô hình cơ sở đơn giản, luôn dự đoán nhãn \textit{yes} cho tất cả các mẫu, không phụ thuộc vào câu hỏi và ngữ cảnh. Đây là nhãn chiếm đa số trong PQA-L, với tỷ lệ khoảng 55\%.
+
+    \item \textbf{BioBERT:} Mô hình ngôn ngữ tiền huấn luyện trên dữ liệu y sinh, được tinh chỉnh trên các tập dữ liệu PubMedQA theo những lịch trình huấn luyện khác nhau.
+\end{itemize}
+
+\subsection{Các lịch trình huấn luyện được so sánh}
+
+Bên cạnh việc so sánh các mô hình, nghiên cứu đánh giá những lịch trình huấn luyện khác nhau để phân tích đóng góp của từng tập dữ liệu trong quá trình tinh chỉnh.
+
+\begin{itemize}
+    \item \textbf{Final Phase Only:} Chỉ huấn luyện mô hình trên PQA-L. Trong mỗi fold của quá trình kiểm định chéo, chỉ có 450 mẫu được sử dụng để huấn luyện.
+
+    \item \textbf{Phase I + Final Phase:} Bỏ qua quá trình huấn luyện trên PQA-U đã được bootstrapping. Mô hình được tinh chỉnh lần lượt trên PQA-A và PQA-L.
+
+    \item \textbf{Phase II + Final Phase:} Bỏ qua quá trình huấn luyện trên PQA-A. Mô hình được tinh chỉnh lần lượt trên PQA-U đã được bootstrapping và PQA-L.
+
+    \item \textbf{Single-phase Training:} Thay vì huấn luyện tuần tự trên các tập dữ liệu khác nhau, mô hình được huấn luyện trên tập dữ liệu kết hợp gồm PQA-A, PQA-U đã được bootstrapping và PQA-L.
+
+    \item \textbf{Multi-phase:} Huấn luyện mô hình tuần tự qua các giai đoạn, bao gồm PQA-A, PQA-U đã được bootstrapping và PQA-L theo lịch trình tinh chỉnh nhiều giai đoạn được trình bày ở trên.
+\end{itemize}

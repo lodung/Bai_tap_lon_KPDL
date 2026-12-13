@@ -1,0 +1,199 @@
+% =====================================================================
+% CHƯƠNG 7 — TÁI THỰC NGHIỆM BIOBERT TINH CHỈNH NHIỀU GIAI ĐOẠN TRÊN PUBMEDQA
+% Vị trí: sau Chương 6, trước chương Kết luận (Kết luận thành Chương 8).
+% Gói cần: amsmath, graphicx.
+% Cần làm: (1) đổi  sang khóa của tài liệu [2];
+%          thêm lee2020biobert, ma2018bow (cuối file);
+%          (2) thay khung [CHÈN HÌNH] bằng \includegraphics;
+%          (3) xác nhận lần chạy là Multi-phase CÓ A.S. (xem TODO ở Mục 7.3).
+% =====================================================================
+
+\chapter{TÁI THỰC NGHIỆM BIOBERT TINH CHỈNH NHIỀU GIAI ĐOẠN TRÊN PUBMEDQA}
+\label{chap:tai-thuc-nghiem}
+
+Chương này trình bày phần thực nghiệm do nhóm tự thực hiện: dựng lại cấu hình BioBERT tinh chỉnh nhiều giai đoạn của Jin và cộng sự~, mô hình tốt nhất của bài gốc (68,08\% Accuracy, 52,72\% Macro-F1, Bảng~1.3), và đối chiếu kết quả trên 500 câu kiểm tra của PQA-L. Mục đích là kiểm tra một khía cạnh của RQ2: một kết quả đã công bố có lặp lại được hay không khi chỉ dựa vào mô tả trong bài báo. Các mô hình đối chứng khác của bài gốc và bốn phương pháp RAG ở Chương~4, 5 không được tái lập.
+
+% =====================================================================
+\section{Phương pháp của bài gốc}
+\label{sec:ttn-phuong-phap}
+
+\subsection{Mô hình và giám sát bổ sung}
+
+Jin và cộng sự dùng BioBERT~, ký hiệu trọng số ban đầu là $\theta_0$. Câu hỏi và ngữ cảnh (hoặc câu trả lời dài) được nối bằng token \texttt{[SEP]}; nhãn \textit{yes}/\textit{no}/\textit{maybe} được dự đoán từ embedding \texttt{[CLS]} qua Softmax, với hàm mất mát Cross-Entropy $\mathcal{L}_{QA}$. Hai thiết lập đầu vào tương ứng với hai điều kiện gán nhãn ở Mục~1.3.2: \textit{reasoning-required} (RR, đầu vào là câu hỏi và ngữ cảnh, dùng để đánh giá) và \textit{reasoning-free} (RF, đầu vào là câu hỏi và câu trả lời dài, chỉ dùng khi bootstrapping).
+
+Câu trả lời dài còn được dùng làm giám sát bổ sung (Additional Supervision, A.S.), theo ý tưởng của Ma và cộng sự~: từ cùng embedding \texttt{[CLS]}, một tác vụ phụ dự đoán túi từ (BoW) nhị phân của câu trả lời dài,
+
+\begin{equation}
+\mathcal{L}_{BoW}
+=
+-\frac{1}{N}\sum_{i=1}^{N}
+\left[
+b_i\log\hat{b}_i
++
+(1-b_i)\log(1-\hat{b}_i)
+\right],
+\qquad
+\mathcal{L} = \mathcal{L}_{QA} + \beta\,\mathcal{L}_{BoW},
+\label{eq:ttn-loss}
+\end{equation}
+
+trong đó $b_i \in \{0,1\}$ cho biết từ thứ $i$ của bộ từ vựng BoW (kích thước $N$) có xuất hiện trong câu trả lời dài, $\hat{b}_i$ là xác suất dự đoán và $\beta$ là trọng số của tác vụ phụ. Ở thiết lập RF, $\beta = 0$ vì câu trả lời dài đã nằm trong đầu vào.
+
+\subsection{Lịch trình tinh chỉnh nhiều giai đoạn}
+
+Ký hiệu $q$, $c$, $a$, $l$ lần lượt là câu hỏi, ngữ cảnh, câu trả lời dài và nhãn; chỉ số trên $A$, $U$, $L$ chỉ dữ liệu từ PQA-A, PQA-U, PQA-L. Quy trình gồm ba giai đoạn (số trong ngoặc là số phương trình ở bài gốc).
+
+\textbf{Giai đoạn I} tận dụng số lượng lớn của PQA-A làm bước tiền huấn luyện (Eq.~1):
+\begin{equation}
+\theta_I \leftarrow \arg\min_{\theta} \mathcal{L}\left(\operatorname{BioBERT}_{\theta}(q^A,c^A),\,l^A\right).
+\label{eq:ttn-phase1}
+\end{equation}
+
+\textbf{Giai đoạn II} huấn luyện trên PQA-U với nhãn giả tạo bằng bootstrapping ở thiết lập RF. Trước hết, BioBERT được tinh chỉnh trên PQA-A (Eq.~2), rồi tiếp tục trên PQA-L (Eq.~3):
+\begin{align}
+\theta_{B1} &\leftarrow \arg\min_{\theta} \mathcal{L}\left(\operatorname{BioBERT}_{\theta}(q^A,a^A),\,l^A\right), \label{eq:ttn-b1}\\
+\theta_{B2} &\leftarrow \arg\min_{\theta} \mathcal{L}\left(\operatorname{BioBERT}_{\theta}(q^L,a^L),\,l^L\right), \label{eq:ttn-b2}
+\end{align}
+với $\theta_{B2}$ được khởi tạo từ $\theta_{B1}$. Sau đó $\theta_{B2}$ gán nhãn cho PQA-U (Eq.~4); trong mỗi lớp, các dự đoán có xác suất Softmax cao nhất được giữ lại sao cho tỷ lệ \textit{yes}/\textit{no}/\textit{maybe} giống PQA-L. Cuối cùng, $\theta_I$ được tinh chỉnh trên tập nhãn giả này ở thiết lập RR (Eq.~5):
+\begin{equation}
+\theta_{II} \leftarrow \arg\min_{\theta} \mathcal{L}\left(\operatorname{BioBERT}_{\theta}(q^U,c^U),\,l^U_{\text{pseudo}}\right).
+\label{eq:ttn-phase2}
+\end{equation}
+
+\textbf{Giai đoạn cuối} tinh chỉnh $\theta_{II}$ trên PQA-L với nhãn của con người (Eq.~6), theo kiểm định chéo 10 fold trên 500 mẫu không thuộc tập kiểm tra (mỗi fold 450 mẫu huấn luyện, 50 mẫu kiểm định):
+\begin{equation}
+\theta_F \leftarrow \arg\min_{\theta} \mathcal{L}\left(\operatorname{BioBERT}_{\theta}(q^L,c^L),\,l^L\right).
+\label{eq:ttn-final}
+\end{equation}
+
+% TODO [CHÈN HÌNH 7.1]: sơ đồ luồng Multi-phase, vẽ lại từ sơ đồ ở Mục 4 của README:
+%   Bootstrapping (β = 0, RF): θ0 ─PQA-A─▶ θ_B1 ─PQA-L fold k─▶ θ_B2 ─▶ nhãn giả PQA-U
+%   Multi-phase (RR):          θ0 ─PQA-A─▶ θ_I ─PQA-U nhãn giả─▶ θ_II ─PQA-L fold k─▶ θ_F ─▶ test
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/so_do_biobert.png}
+    \caption{Tên hình ảnh}
+    \label{fig:ten_hinh}
+\end{figure}
+
+% =====================================================================
+\FloatBarrier
+\section{Thiết lập tái thực nghiệm}
+\label{sec:ttn-thiet-lap}
+
+\paragraph{Dữ liệu.} Nhóm dùng PQA-L (1.000 mẫu), PQA-A (211.269 mẫu) và PQA-U (61.249 mẫu) từ kho chính thức. PQA-L và PQA-A được chia bằng script \texttt{split\_dataset.py} của tác giả, nên tập kiểm tra 500 câu và mười fold trùng với bài gốc. Do không có script chia PQA-U, nhóm dùng toàn bộ tập này để gán nhãn giả.
+
+\paragraph{Cài đặt.} Toàn bộ quy trình được viết trong một notebook trên nền mã nguồn chính thức của PubMedQA và chạy trên Google Colab (GPU T4). Đầu A.S. là một lớp tuyến tính dự đoán sự xuất hiện của từng token trong câu trả lời dài; độ dài đầu vào tối đa 512 token, chỉ cắt vế thứ hai để giữ nguyên câu hỏi. Sau mỗi epoch, mô hình được đánh giá trên tập kiểm định của giai đoạn đó và chỉ giữ epoch tốt nhất; tập kiểm tra không tham gia chọn mô hình. Với mỗi fold, $\theta_{B2}$ chỉ được huấn luyện trên 450 mẫu huấn luyện của fold đó, để nhãn của 50 mẫu kiểm định không ảnh hưởng tới nhãn giả.
+
+Notebook hỗ trợ cả năm lịch trình của Bảng~5 bài gốc, nhưng chương này chỉ báo cáo cấu hình Multi-phase có A.S. % TODO: xác nhận lần chạy có bật A.S. (USE_AS = True); nếu không, sửa thành "không có A.S." và đổi dòng so sánh ở Bảng 7.2.
+
+\paragraph{Các chi tiết bài gốc không công bố.} Bài gốc không nêu nhiều thiết lập cần để chạy lại. Bảng~\ref{tab:ttn-tu-chon} liệt kê lựa chọn của nhóm; đây là nguồn chênh lệch chính khi so với bài gốc.
+
+\begin{table}[!htb]
+    \centering
+    \caption{Các thiết lập bài gốc không công bố và lựa chọn của nhóm.}
+    \label{tab:ttn-tu-chon}
+    \small
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Thiết lập} & \textbf{Lựa chọn của nhóm} \\
+        \midrule
+        Phiên bản BioBERT & v1.1 (\texttt{dmis-lab/\allowbreak biobert-v1.1}, chỉ tiền huấn luyện trên PubMed); bài gốc ghi bản tiền huấn luyện trên PubMed và PMC \\
+        \midrule
+        Hệ số $\beta$; từ vựng BoW & $\beta = 1{,}0$; từ điển WordPiece của BioBERT ($N = 28.996$) \\
+        \midrule
+        Tối ưu & AdamW, tốc độ học $2\times10^{-5}$, warmup 10\%, batch hiệu dụng 16, dropout 0,1 \\
+        \midrule
+        Số epoch & Giai đoạn~I, $\theta_{B1}$, giai đoạn~II: 1; $\theta_{B2}$ và giai đoạn cuối: 10 \\
+        \midrule
+        Chọn checkpoint & Macro-F1 cao nhất trên tập kiểm định \\
+        \midrule
+        Kích thước tập nhãn giả & Tập con lớn nhất còn giữ tỷ lệ 55,2 / 33,8 / 11,0 của PQA-L \\
+        \midrule
+        Tổng hợp 10 fold & Trung bình $\pm$ độ lệch chuẩn; ensemble (trung bình xác suất Softmax) báo cáo thêm \\
+        \midrule
+        Seed & Một seed (42) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% =====================================================================
+\FloatBarrier
+\section{Kết quả và đối chiếu}
+\label{sec:ttn-ket-qua}
+
+Bảng~\ref{tab:ttn-fold} là kết quả của từng mô hình $\theta_F$ (một mô hình cho mỗi fold) trên 500 câu kiểm tra; Bảng~\ref{tab:ttn-so-sanh} đối chiếu với bài gốc.
+
+\begin{table}[!htb]
+    \centering
+    \caption{Kết quả tái thực nghiệm Multi-phase có A.S. trên 500 câu kiểm tra của PQA-L (\%).}
+    \label{tab:ttn-fold}
+    \small
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{2.7cm} >{\centering\arraybackslash}p{2.7cm}}
+        \toprule
+        \textbf{Mô hình} & \textbf{Accuracy} & \textbf{Macro-F1} \\
+        \midrule
+        Fold 0 & 67,80 & 57,28 \\
+        Fold 1 & 73,80 & 55,33 \\
+        Fold 2 & 70,40 & 57,80 \\
+        Fold 3 & 72,00 & 59,98 \\
+        Fold 4 & 70,00 & 57,44 \\
+        Fold 5 & 73,40 & 55,21 \\
+        Fold 6 & 70,40 & 58,82 \\
+        Fold 7 & 71,00 & 57,85 \\
+        Fold 8 & 70,00 & 58,57 \\
+        Fold 9 & 69,40 & 58,96 \\
+        \midrule
+        Trung bình $\pm$ độ lệch chuẩn & 70,82 $\pm$ 1,73 & 57,72 $\pm$ 1,45 \\
+        Ensemble 10 fold & 72,20 & 59,07 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[!htb]
+    \centering
+    \caption{Đối chiếu với BioBERT Multi-phase trong bài gốc (Bảng~5 của Jin và cộng sự~). Chênh lệch tính bằng điểm phần trăm so với dòng có A.S. của bài gốc.}
+    \label{tab:ttn-so-sanh}
+    \small
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{2.1cm} >{\centering\arraybackslash}p{2.1cm} >{\centering\arraybackslash}p{2.1cm} >{\centering\arraybackslash}p{2.1cm}}
+        \toprule
+        \textbf{Cấu hình} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{$\Delta$ Acc} & \textbf{$\Delta$ F1} \\
+        \midrule
+        Tái thực nghiệm, trung bình 10 fold & 70,82 & 57,72 & +2,74 & +5,00 \\
+        Tái thực nghiệm, ensemble & 72,20 & 59,07 & +4,12 & +6,35 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Từ hai bảng có thể rút ra các nhận xét sau:
+
+\begin{itemize}
+    \item \textbf{Kết quả của bài gốc được tái lập và vượt.} Trung bình mười fold cao hơn bài gốc 2,74 điểm Accuracy và 5,00 điểm Macro-F1. Giá trị của bài gốc nằm dưới khoảng trung bình $\pm$ một độ lệch chuẩn ở cả hai độ đo. Cả mười fold đều có Macro-F1 cao hơn 52,72 (thấp nhất 55,21 ở fold 5); về Accuracy, chín trên mười fold cao hơn 68,08, chỉ fold 0 thấp hơn (67,80).
+    \item \textbf{Macro-F1 tăng nhiều hơn Accuracy.} Mức tăng Macro-F1 gần gấp đôi mức tăng Accuracy, gợi ý rằng phần cải thiện đến nhiều từ các lớp ít mẫu (\textit{no}, \textit{maybe}); kết quả theo từng lớp chưa được nhóm phân tích riêng. Một nguyên nhân có thể là nhóm chọn checkpoint theo Macro-F1; nguyên nhân khác có thể là phiên bản BioBERT và các siêu tham số ở Bảng~\ref{tab:ttn-tu-chon}. Nhóm chưa chạy thí nghiệm riêng để tách đóng góp của từng yếu tố.
+    \item \textbf{Dao động giữa các fold lớn so với các chênh lệch trong Bảng~5 bài gốc.} Accuracy trên tập kiểm tra dao động từ 67,80 đến 73,80 tùy fold, tức 6 điểm hay 30 câu, chỉ do khác 450 mẫu huấn luyện và 50 mẫu kiểm định. Độ lệch chuẩn 1,73 điểm (khoảng 9 câu) lớn hơn nhiều so với chênh lệch giữa có và không có A.S. trong bài gốc (0,42 điểm, khoảng 2 câu). Vì bài gốc không báo cáo độ lệch chuẩn, các chênh lệch nhỏ như vậy chưa đủ cơ sở để kết luận.
+    \item \textbf{Ensemble cho thêm khoảng 1,4 điểm.} Gộp xác suất của mười mô hình tăng Accuracy 1,38 điểm và Macro-F1 1,35 điểm so với trung bình. Cách gộp này không có trong bài gốc nên chỉ mang tính tham khảo.
+    \item \textbf{Khoảng cách với con người vẫn còn.} So với mốc một người gán nhãn ở thiết lập reasoning-required (78,00\% / 72,19\%, Bảng~1.3), trung bình mười fold còn kém 7,18 điểm Accuracy và 14,47 điểm Macro-F1. Kết luận của bài gốc rằng PubMedQA vẫn khó với BioBERT vì vậy không thay đổi.
+\end{itemize}
+
+% =====================================================================
+\FloatBarrier
+\section{Tiểu kết}
+\label{sec:ttn-tieu-ket}
+
+Nhóm đã dựng lại cấu hình BioBERT Multi-phase có giám sát bổ sung của PubMedQA và thu được 70,82 $\pm$ 1,73\% Accuracy, 57,72 $\pm$ 1,45\% Macro-F1 trên tập kiểm tra, cao hơn con số công bố (68,08\% và 52,72\%). Với RQ2, kết quả cho thấy con số của bài gốc lặp lại được, nhưng mức chênh vài điểm phụ thuộc vào các thiết lập bài báo không công bố, và độ dao động giữa các fold đủ lớn để làm mờ những khác biệt nhỏ giữa các cấu hình. Vì vậy, khi so sánh trên PubMedQA nên báo cáo cả Macro-F1 và độ lệch chuẩn. Phần tái thực nghiệm còn hạn chế: chỉ chạy một cấu hình, một seed, và dùng phiên bản BioBERT khác với bài gốc.
+
+% =====================================================================
+% TÀI LIỆU THAM KHẢO CẦN THÊM (đánh số tiếp theo danh mục hiện có)
+% \bibitem{lee2020biobert}
+% J. Lee, W. Yoon, S. Kim, D. Kim, S. Kim, C. H. So and J. Kang, ``BioBERT: a pre-trained
+% biomedical language representation model for biomedical text mining,'' Bioinformatics,
+% vol. 36, no. 4, pp. 1234--1240, 2020, doi: 10.1093/bioinformatics/btz682.
+%
+% \bibitem{ma2018bow}   % kiểm tra lại với danh mục tham khảo của Jin và cộng sự (2019)
+% S. Ma, X. Sun, Y. Wang and J. Lin, ``Bag-of-Words as Target for Neural Machine
+% Translation,'' in Proceedings of the 56th Annual Meeting of the Association for
+% Computational Linguistics (Volume 2: Short Papers), 2018, pp. 332--338.
+% =====================================================================
