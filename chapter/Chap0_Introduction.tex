@@ -19,27 +19,29 @@ Báo cáo dựa trên sáu bài báo: một bài tổng quan về RAG y sinh c�
 	\item \textbf{RQ2 (bằng chứng):} các kết quả thực nghiệm được công bố đáng tin đến đâu và có so sánh trực tiếp được không?
 	\item \textbf{RQ3 (đánh đổi):} mỗi phương pháp đánh đổi giữa chiều sâu suy luận, tốc độ -- chi phí và quyền riêng tư ra sao?
 \end{itemize}
-Báo cáo là một khảo sát dựa trên tài liệu: nhóm không tái lập thực nghiệm. Mọi số liệu được lấy và đối chiếu trực tiếp với bài báo gốc; các điểm số định tính, ca lâm sàng minh họa và nhận xét phê bình là đánh giá của nhóm và được ghi rõ như vậy.
+Báo cáo chủ yếu là một khảo sát dựa trên tài liệu, kết hợp tái lập thực nghiệm mô hình cơ sở BioBERT tinh chỉnh nhiều giai đoạn trên bộ dữ liệu PubMedQA~\cite{Jin2019}; bốn phương pháp RAG không được tái lập thực nghiệm. Mọi số liệu của các bài báo được lấy và đối chiếu trực tiếp với nguồn gốc; kết quả tái thực nghiệm, kịch bản minh họa ca lâm sàng và các nhận xét phê bình là đóng góp và đánh giá riêng của nhóm.
 
 \vspace{0.3cm}
 \noindent{\Large \textbf{Đóng góp của báo cáo}}
 
 \begin{itemize}
-	\item Hệ thống hóa nền tảng lý thuyết RAG y sinh (mô hình xác suất, phân loại Naive / Advanced / Modular, các thành phần truy xuất -- xếp hạng lại -- sinh) và các bộ dữ liệu, độ đo được dùng trong năm bài phương pháp.
-	\item Phân tích bốn phương pháp theo cùng một khuôn bảy bước (vấn đề, ý tưởng, quy trình, thiết lập, kết quả, khảo sát thành phần, hạn chế), kèm một ca lâm sàng minh họa xuyên suốt.
+	\item Hệ thống hóa nền tảng lý thuyết RAG y sinh (mô hình xác suất, phân loại Naive / Advanced / Modular, các thành phần truy xuất -- xếp hạng lại -- sinh) và các bộ dữ liệu, độ đo được dùng trong năm bài báo dữ liệu và phương pháp.
+	\item Phân tích bốn phương pháp theo cùng một khuôn (vấn đề, ý tưởng, quy trình, thiết lập, kết quả, khảo sát thành phần, hạn chế), kết hợp đối chiếu hai hướng mới nổi qua ca lâm sàng COPD kèm suy tim.
 	\item Xây dựng ma trận đối sánh và phân tích các đánh đổi dựa trên cấu hình và kết quả công bố của bốn phương pháp.
 	\item Phê bình độ tin cậy của bằng chứng: chỉ ra các thiết lập không so sánh được, giới hạn của mốc ``ngang mức con người'' trên PubMedQA và một số số liệu không nhất quán ngay trong các bài báo gốc.
+	\item Tái thực nghiệm cấu hình BioBERT tinh chỉnh nhiều giai đoạn có giám sát bổ sung trên PubMedQA để kiểm tra khả năng lặp lại kết quả và mức dao động giữa các phần kiểm định chéo.
 \end{itemize}
 
 \vspace{0.3cm}
 \noindent{\Large \textbf{Bố cục của báo cáo}}
 
 \begin{itemize}
-	\item \textit{Chương 1. Đặt vấn đề}: hạn chế của LLM trong y khoa, câu hỏi nghiên cứu, vai trò của sáu bài báo, bộ dữ liệu PubMedQA và ca lâm sàng minh họa.
+	\item \textit{Chương 1. Đặt vấn đề}: hạn chế của LLM trong y khoa, câu hỏi nghiên cứu, vai trò của sáu bài báo và bộ dữ liệu chuẩn PubMedQA.
 	\item \textit{Chương 2. Cơ sở lý thuyết}: mô hình hóa RAG y sinh, khung phân loại, các thành phần kỹ thuật và Tam giác đánh đổi theo He và cộng sự.
 	\item \textit{Chương 3. Dữ liệu và độ đo}: các bộ dữ liệu và độ đo thực sự được dùng trong các bài báo, cùng một số độ đo mở rộng.
 	\item \textit{Chương 4. Các phương pháp cải tiến truy xuất}: BiomedRAG và KG-RAG.
 	\item \textit{Chương 5. Các hướng mới nổi}: MedGraphRAG (đồ thị tri thức nhiều tầng) và PubMed Reasoner (tác tử suy luận động).
 	\item \textit{Chương 6. Đối sánh và phê bình}: ma trận đối sánh, phân tích đánh đổi và độ tin cậy của bằng chứng.
-	\item \textit{Chương 7. Kết luận và triển vọng ứng dụng}: trả lời các câu hỏi nghiên cứu, hạn chế và hướng phát triển.
+	\item \textit{Chương 7. Tái thực nghiệm BioBERT trên PubMedQA}: dựng lại lịch trình tinh chỉnh nhiều giai đoạn có giám sát bổ sung trên PubMedQA và đối chiếu kết quả với bài báo gốc.
+	\item \textit{Chương 8. Kết luận và triển vọng ứng dụng}: trả lời các câu hỏi nghiên cứu, hạn chế và hướng phát triển.
 \end{itemize}
