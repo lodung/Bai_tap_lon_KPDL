@@ -78,7 +78,7 @@ He và cộng sự~\cite{He2025} phân loại các kiến trúc theo cách chún
 
 Theo các tác giả, ba mô hình này phản ánh sự dịch chuyển từ truy xuất dữ kiện đơn giản sang suy luận lâm sàng phức tạp. RAG cơ bản đáp ứng đủ các truy vấn ở mức bề mặt (\textit{surface-level queries}), nhưng lĩnh vực đang chuyển dần sang kiến trúc mô-đun để xử lý suy luận nhiều bước (\textit{multi-hop reasoning}) mà các tình huống lâm sàng phức tạp như chẩn đoán phân biệt (\textit{differential diagnosis}) đòi hỏi. Hình~\ref{fig:ch2_paradigms} minh họa ba mô hình; Bảng~\ref{tab:ch2_paradigms} so sánh chúng.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
   \centering
   \includegraphics[width=0.85\linewidth]{figures/biomedframework.png}
   \caption{Khung RAG y sinh cơ bản theo ba mô hình Naive, Advanced và Modular (Nguồn: He và cộng sự, 2025~\cite{He2025}, Hình 1).}
@@ -149,7 +149,7 @@ Hình~\ref{fig:ch2_positioning} đặt bốn phương pháp lên khung phân lo�
   \item \textbf{PubMed Reasoner} (đánh giá của nhóm) thuộc RAG mô-đun theo hướng tác tử: mô hình tự phê bình và tinh chỉnh truy vấn, truy xuất phản chiếu theo từng lô và tự quyết định dừng sớm khi đủ bằng chứng --- một dạng chính sách $\pi(a \mid s)$.
 \end{itemize}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 {\renewcommand{\baselinestretch}{1.0}\selectfont
 \begin{tikzpicture}[
@@ -222,6 +222,7 @@ Hình~\ref{fig:ch2_positioning} đặt bốn phương pháp lên khung phân lo�
 
 Hình~\ref{fig:ch2_positioning} cho thấy ba trong bốn phương pháp tập trung ở cột RAG nâng cao: chúng cải thiện \emph{chất lượng ngữ cảnh} trước khi sinh (chọn chunk, cắt tỉa đồ thị, tổ chức đồ thị phân tầng) nhưng vẫn giữ một quy trình định sẵn. Chỉ PubMed Reasoner chuyển quyền điều khiển quy trình sang cho mô hình. Cách nhìn này được phát triển thành trục tiến hóa ``kiểm soát trước khi chạy -- kiểm soát lúc đang chạy'' ở Chương 6.
 
+\FloatBarrier
 % ==============================================================================
 \section{Các thành phần kỹ thuật}
 \label{sec:ch2_components}
@@ -231,7 +232,7 @@ Hình~\ref{fig:ch2_positioning} cho thấy ba trong bốn phương pháp tập t
 
 Bộ truy xuất là cơ chế truy cập bộ nhớ phi tham số (\textit{non-parametric memory access mechanism}) của hệ thống RAG~\cite{Gao2023}. Theo dòng thời gian ở Hình~\ref{fig:ch2_retriever_timeline}, chiến lược truy xuất trong y sinh đã thay đổi rõ rệt trong giai đoạn 2020--2025~\cite{He2025}. Các hệ thống ban đầu chủ yếu dùng truy xuất thưa (BM25)~\cite{Lin2025,Robertson2009,Jones1972,Das2025} để so khớp chính xác từ khóa như tên thuốc và triệu chứng. Sự xuất hiện của các bộ truy xuất dày dựa trên BERT (2021--2022) cho phép so khớp ngữ nghĩa (\textit{semantic matching})~\cite{Gong2024,SantanderCruz2022,Thakur2020,Xiao2023}. Làn sóng gần đây nhất (2023--2025) dùng các bộ truy xuất được tinh chỉnh theo chỉ dẫn như MedCPT và các mô hình embedding dựa trên LLM để căn chỉnh việc truy xuất trực tiếp với các tác vụ suy luận lâm sàng~\cite{Jin2023MedCPT,Karpukhin2020,BehnamGhader2024}.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
   \centering
   \includegraphics[width=0.8\linewidth]{figures/retriever-evolution.png}
   \caption{Dòng thời gian tiến hóa của các bộ truy xuất trong RAG y sinh; số trong ngoặc là số tham khảo trong bài gốc (Nguồn: He và cộng sự, 2025~\cite{He2025}, Hình 2).}
@@ -316,7 +317,7 @@ He và cộng sự liệt kê mười hệ thống RAG y sinh dựa trên đồ 
   \item \textbf{Tích hợp vào prompt:} tuyến tính hóa đồ thị, tức chuyển bộ ba thành văn bản mà không mất thông tin cấu trúc. KG-RAG tuyến tính hóa theo hướng tiết kiệm token; NetMe 2.0 đưa dữ liệu đồ thị vào như các ràng buộc logic mềm để nội dung sinh ra bám sát cấu trúc đã truy xuất.
 \end{enumerate}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
   \centering
   \includegraphics[width=0.85\linewidth]{figures/fig2_kg_rag_framework.png}
   \caption{Khung RAG y sinh dựa trên đồ thị tri thức gồm bốn thành phần: (1) xây dựng đồ thị, (2) cấu trúc hóa truy vấn, (3) trích xuất tri thức, (4) tích hợp vào prompt (Nguồn: He và cộng sự, 2025~\cite{He2025}, Hình 3).}
@@ -325,6 +326,7 @@ He và cộng sự liệt kê mười hệ thống RAG y sinh dựa trên đồ 
 
 Trong bốn phương pháp mà báo cáo phân tích, KG-RAG (Chương 4) thuộc hướng nguồn chuẩn tĩnh; MedGraphRAG (Chương 5) tự dựng đồ thị từ dữ liệu người dùng và dựa trên tài liệu y học, từ điển chuẩn. Như đã nói ở Mục~\ref{subsec:ch2_kg_branch}, MedGraphRAG không nằm trong khảo sát của He và cộng sự.
 
+\FloatBarrier
 \subsection{Bộ xếp hạng lại (Reranker)}
 \label{subsec:ch2_reranker}
 

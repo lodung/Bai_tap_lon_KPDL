@@ -407,7 +407,7 @@ $8.192$ token.
 
 \begingroup
 \setlength{\intextsep}{12pt}
-\begin{figure}[H]
+\begin{figure}[!htb]
 	\centering
 	\includegraphics[width=0.95\linewidth]{knn_n_compa.png}
 	\caption{F1 của BiomedRAG (BR, viền đỏ) và các phương pháp
@@ -417,7 +417,7 @@ $8.192$ token.
 	\label{fig:ch4_biomedrag_knn}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 	\centering
 	\includegraphics[width=0.95\linewidth]{top_n.png}
 	\caption{F1 của RA-KNN-$n$ theo số cặp (câu, nhãn)
@@ -456,6 +456,7 @@ Từ hai hình, có thể rút ra ba nhận xét:
 \end{itemize}
 \endgroup
 
+\FloatBarrier
 \subsection{Khảo sát thành phần (Ablation Study) và độ nhạy siêu tham số}
 \label{subsec:ch4_biomedrag_ablation}
 
@@ -709,7 +710,7 @@ Hai phương pháp trong chương này cùng giữ nguyên khung RAG một lư�
 	\item \textbf{KG-RAG cấu trúc hóa nguồn tri thức.} Bộ truy xuất không được huấn luyện (ánh xạ thực thể bằng vector, cắt tỉa bằng độ tương đồng và ngưỡng cố định), còn ``trí tuệ'' nằm ở đồ thị SPOKE đã được tuyển chọn và chuẩn hóa từ trước.
 \end{itemize}
 
-\begin{table}[H]
+\begin{table}[!htb]
     \centering
     \renewcommand{\arraystretch}{1.5} % Giãn khoảng cách dòng cho thoáng chữ
     \begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
