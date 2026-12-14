@@ -118,7 +118,157 @@ Notebook hỗ trợ cả năm lịch trình của Bảng~5 bài gốc, nhưng ch
     \end{tabularx}
 \end{table}
 
-% =====================================================================
+
+\FloatBarrier
+\section{Chi tiết luồng Multi-phase}
+\label{sec:chi-tiet-multi-phase}
+
+Lịch \texttt{multi\_phase} (mặc định) đi qua mọi giai đoạn.
+Với mỗi fold $k = 0,\ldots,9$, quy trình gồm các bước sau:
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Chi tiết các bước trong luồng huấn luyện Multi-phase.}
+	\label{tab:multi-phase-flow}
+	\scriptsize
+	\renewcommand{\arraystretch}{1.2}
+	\setlength{\tabcolsep}{2pt}
+
+	\begin{tabularx}{\linewidth}{
+		>{\raggedright\arraybackslash}p{1.05cm}
+		>{\raggedright\arraybackslash}p{1.9cm}
+		>{\centering\arraybackslash}p{0.65cm}
+		>{\raggedright\arraybackslash}X
+		>{\centering\arraybackslash}p{0.5cm}
+		>{\raggedright\arraybackslash}p{1.45cm}
+		>{\raggedright\arraybackslash}X
+	}
+		\toprule
+		\textbf{Bước} &
+		\textbf{Hàm} &
+		\textbf{Công thức} &
+		\textbf{Dữ liệu train / chọn epoch} &
+		\textbf{Đầu vào} &
+		\textbf{$\beta$} &
+		\textbf{Kết quả lưu} \\
+		\midrule
+
+		1. Phase I &
+		\path!ensure_phase1()! &
+		Eq. 1 &
+		PQA-A train / PQA-A dev &
+		RR &
+		\shortstack[l]{\texttt{BOW\_BETA}\\nếu\\\texttt{USE\_AS}} &
+		\path!phase1_{as|noas}_s{seed}.pt! (dùng chung mọi fold) \\
+
+		\midrule
+		2. $\theta_{B1}$ &
+		\path!ensure_theta_b1()! &
+		Eq. 2 &
+		PQA-A train / PQA-A dev &
+		RF &
+		0 &
+		\path!theta_B1_s{seed}.pt! (dùng chung) \\
+
+		\midrule
+		3. $\theta_{B2}$ &
+		\path!ensure_pseudo_labels(k)! &
+		Eq. 3 &
+		PQA-L fold $k$ train (450) / dev (50), khởi tạo từ $\theta_{B1}$ &
+		RF &
+		0 &
+		Trọng số tạm trong \texttt{TMP\_DIR}, xóa sau bước 4 \\
+
+		\midrule
+		4. Gán nhãn giả &
+		\path!select_pseudo_labels()! &
+		Eq. 4 &
+		$\theta_{B2}$ dự đoán toàn bộ PQA-U &
+		RF &
+		-- &
+		\path!bootstrap_s{seed}/pqau_pseudo_fold{k}.json! \\
+
+		\midrule
+		5. Phase II &
+		\path!ensure_phase2(k)! &
+		Eq. 5 &
+		PQA-U bootstrapped (90\% train / 10\% val phân tầng), khởi tạo từ $\theta_I$ &
+		RR &
+		\shortstack[l]{\texttt{BOW\_BETA}\\nếu\\\texttt{USE\_AS}} &
+		\path!{run}/fold{k}/phase2.pt! \\
+
+		\midrule
+		6. Final &
+		\path!run_final(k)! &
+		Eq. 6 &
+		PQA-L fold $k$ train (450) / dev (50), khởi tạo từ $\theta_{II}$ &
+		RR &
+		\shortstack[l]{\texttt{BOW\_BETA}\\nếu\\\texttt{USE\_AS}} &
+		\path!{run}/fold{k}/test_probs.json! \\
+
+		\midrule
+		7. Báo cáo &
+		\path!report()! &
+		-- &
+		Trung bình 10 fold trên test &
+		-- &
+		-- &
+		\path!outputs_jin2019/! \\
+
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\subsection{Chi tiết các thành phần trong quy trình}
+
+\begin{itemize}
+
+	\item \textbf{Mô hình (\texttt{PubMedQAModel}):}
+	BioBERT tạo biểu diễn \texttt{[CLS]} qua pooler, sau đó qua dropout và đầu QA tuyến tính 3 lớp (yes/no/maybe), sử dụng softmax và cross-entropy. Khi bật A.S., mô hình có thêm đầu BoW tuyến tính dự đoán vector nhị phân biểu thị token xuất hiện trong long answer. Loss BCE được tính trung bình trên $N$ từ:
+	\[
+	\mathcal{L} = \mathcal{L}_{QA} + \beta \mathcal{L}_{BoW}.
+	\]
+
+	\item \textbf{Chọn checkpoint:}
+	Sau mỗi epoch, mô hình được đánh giá trên tập dev/val. Checkpoint có \texttt{SELECT\_METRIC} cao nhất được giữ lại; nếu hòa, chọn checkpoint có loss thấp hơn. Tập test không tham gia lựa chọn mô hình.
+
+	\item \textbf{Gán nhãn giả (Eq. 4):}
+	Với mỗi lớp, các mẫu PQA-U được $\theta_{B2}$ dự đoán thuộc lớp đó được sắp xếp theo xác suất softmax giảm dần. Sau đó, chọn tập con lớn nhất sao cho tỷ lệ yes/no/maybe là 55.2/33.8/11.0\%, tương ứng với phân bố nhãn PQA-L. Lớp maybe thường giới hạn kích thước tập. Nếu $\theta_{B2}$ không dự đoán được đủ cả 3 lớp, quy trình dừng với lỗi (trừ khi \texttt{DRY\_RUN}).
+
+	\item \textbf{Kiểm tra dữ liệu (ô 4):}
+	In phân bố nhãn test và các mốc majority/human; đồng thời kiểm tra train và dev của từng fold không giao nhau và không lẫn với tập test.
+
+\end{itemize}
+
+
+\FloatBarrier
+
+\subsection{Chi tiết các thành phần trong quy trình}
+
+\begin{itemize}
+
+	\item \textbf{Mô hình (\texttt{PubMedQAModel}):}
+	BioBERT tạo biểu diễn \texttt{[CLS]} qua pooler, sau đó qua dropout và đầu QA tuyến tính 3 lớp (yes/no/maybe), sử dụng softmax và cross-entropy. Khi bật A.S., mô hình có thêm đầu BoW tuyến tính dự đoán vector nhị phân biểu thị token xuất hiện trong long answer. Loss BCE được tính trung bình trên $N$ từ:
+	\[
+	\mathcal{L} = \mathcal{L}_{QA} + \beta \mathcal{L}_{BoW}.
+	\]
+	(Chi tiết tại Mục 4.2).
+
+	\item \textbf{Chọn checkpoint:}
+	Sau mỗi epoch, mô hình được đánh giá trên tập dev/val. Checkpoint có \texttt{SELECT\_METRIC} cao nhất được giữ lại; nếu hòa, chọn checkpoint có loss thấp hơn. Tập test không tham gia lựa chọn mô hình.
+
+	\item \textbf{Gán nhãn giả (Eq. 4):}
+	Với mỗi lớp, các mẫu PQA-U được $\theta_{B2}$ dự đoán thuộc lớp đó được sắp xếp theo xác suất softmax giảm dần. Sau đó, chọn tập con lớn nhất sao cho tỷ lệ yes/no/maybe là 55.2/33.8/11.0\%, tương ứng với phân bố nhãn PQA-L. Lớp maybe thường giới hạn kích thước tập. Nếu $\theta_{B2}$ không dự đoán được đủ cả 3 lớp, quy trình dừng với lỗi (trừ khi \texttt{DRY\_RUN}).
+
+	\item \textbf{Kiểm tra dữ liệu:}
+	In phân bố nhãn test và các mốc majority/human; đồng thời kiểm tra train và dev của từng fold không giao nhau và không lẫn với tập test.
+
+\end{itemize}
+
+
+
 \FloatBarrier
 \section{Kết quả và đối chiếu}
 \label{sec:ttn-ket-qua}
