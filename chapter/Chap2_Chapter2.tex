@@ -78,7 +78,7 @@ He và cộng sự~\cite{He2025} phân loại các kiến trúc theo cách chún
 
 Theo các tác giả, ba mô hình này phản ánh sự dịch chuyển từ truy xuất dữ kiện đơn giản sang suy luận lâm sàng phức tạp. RAG cơ bản đáp ứng đủ các truy vấn ở mức bề mặt (\textit{surface-level queries}), nhưng lĩnh vực đang chuyển dần sang kiến trúc mô-đun để xử lý suy luận nhiều bước (\textit{multi-hop reasoning}) mà các tình huống lâm sàng phức tạp như chẩn đoán phân biệt (\textit{differential diagnosis}) đòi hỏi. Hình~\ref{fig:ch2_paradigms} minh họa ba mô hình; Bảng~\ref{tab:ch2_paradigms} so sánh chúng.
 
-\begin{figure}[!htb]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.85\linewidth]{figures/biomedframework.png}
   \caption{Khung RAG y sinh cơ bản theo ba mô hình Naive, Advanced và Modular (Nguồn: He và cộng sự, 2025~\cite{He2025}, Hình 1).}
@@ -108,14 +108,14 @@ Trường hợp sử dụng phù hợp nhất & giáo dục bệnh nhân, câu h
 
 Kiến trúc nền tảng này đi theo quy trình ``truy xuất rồi đọc'' (\textit{retrieve-read}) truyền thống. Nó giả định một phép xấp xỉ tuyến tính với một bước truy xuất (\textit{single-hop linear approximation}): top-$k$ tài liệu lấy từ chỉ mục thưa hoặc dày được nối thẳng vào cửa sổ ngữ cảnh (\textit{context window}). Cách làm này ngầm coi điểm truy xuất $S_R(q,d)$ là thước đo hoàn hảo cho mức độ liên quan về ngữ nghĩa (\textit{semantic relevance}). Như cột thứ nhất của Hình~\ref{fig:ch2_paradigms}, truy vấn $q$ được đưa vào bộ truy xuất $R(q,K)$; bộ truy xuất xác định một tập tài liệu $D = \{d_1, \dots, d_n\}$ từ nguồn tri thức $K$. Các tài liệu này được nối trực tiếp với truy vấn rồi đưa vào LLM để sinh câu trả lời.
 
-Theo He và cộng sự~\cite{He2025}, kiến trúc này dễ gặp \textbf{ảo giác có căn cứ} (\textit{grounded hallucination}): mô hình bám sát tài liệu được cung cấp, nhưng chính tài liệu đó lại không phù hợp với câu hỏi, do sự lệch pha giữa từ vựng và ngữ nghĩa (\textit{lexical-semantic dissonance}). Ví dụ, với một câu hỏi về \emph{viêm phổi do vi khuẩn}, bộ truy xuất có thể lấy về hướng dẫn điều trị \emph{viêm phổi do virus} vì trùng từ khóa hoặc gần nghĩa; LLM khi đó có thể sinh ra một phác đồ trôi chảy về mặt lâm sàng nhưng sai. Dù có rủi ro này, RAG cơ bản vẫn là lựa chọn tiêu chuẩn khi độ trễ được ưu tiên hơn khả năng suy luận phức tạp.
+Theo He và cộng sự~\cite{He2025}, kiến trúc này dễ gặp \textbf{ảo giác có căn cứ} (\textit{grounded hallucination}): mô hình bám sát tài liệu được cung cấp, nhưng chính tài liệu đó lại không phù hợp với câu hỏi, do sự khác biệt giữa từ vựng và ngữ nghĩa (\textit{lexical-semantic dissonance}). Ví dụ, với một câu hỏi về \emph{viêm phổi do vi khuẩn}, bộ truy xuất có thể lấy về hướng dẫn điều trị \emph{viêm phổi do virus} vì trùng từ khóa hoặc gần nghĩa; LLM khi đó có thể sinh ra một phác đồ trôi chảy về mặt lâm sàng nhưng sai. Dù có rủi ro này, RAG cơ bản vẫn là lựa chọn tiêu chuẩn khi độ trễ được ưu tiên hơn khả năng suy luận phức tạp.
 
 \subsection{RAG nâng cao (Advanced RAG)}
 \label{subsec:ch2_advanced}
 
 RAG nâng cao bổ sung một giai đoạn tối ưu sau truy xuất: \textbf{xếp hạng lại} (\textit{re-ranking}). Giai đoạn truy xuất ban đầu dựa vào các bi-encoder có chi phí tính toán thấp (độ phức tạp $O(N)$ thông qua tìm kiếm láng giềng gần đúng -- \textit{approximate nearest neighbor search}); RAG nâng cao dùng thêm cross-encoder (độ phức tạp $O(K)$) để áp dụng cơ chế tự chú ý đầy đủ (\textit{full self-attention}) trên từng cặp truy vấn -- tài liệu~\cite{He2025}.
 
-Bước này có thể cải thiện đáng kể Precision@K nhờ loại bỏ hoặc hạ hạng những ngữ cảnh không liên quan, nhưng lại tạo ra nút thắt về độ trễ (thường trên $500$ ms)~\cite{Song2024}. Vì vậy, RAG nâng cao phù hợp với các hệ thống hỗ trợ quyết định lâm sàng (\textit{Clinical Decision Support Systems} -- CDSS) dành cho bác sĩ, nơi độ chính xác là yêu cầu không thể thỏa hiệp; ngược lại, thời gian phản hồi có thể trở thành rào cản đối với các tác tử hội thoại thời gian thực.
+Bước này có thể cải thiện đáng kể Precision@K nhờ loại bỏ hoặc giảm thứ hạng những ngữ cảnh không liên quan, nhưng lại tạo ra nút thắt về độ trễ (thường trên $500$ ms)~\cite{Song2024}. Vì vậy, RAG nâng cao phù hợp với các hệ thống hỗ trợ quyết định lâm sàng (\textit{Clinical Decision Support Systems} -- CDSS) dành cho bác sĩ, nơi độ chính xác là yêu cầu bắt buộc; ngược lại, thời gian phản hồi có thể trở thành rào cản đối với các tác tử hội thoại thời gian thực.
 
 \subsection{RAG mô-đun (Modular RAG)}
 \label{subsec:ch2_modular}
@@ -129,12 +129,12 @@ Các hệ thống như Self-BioRAG~\cite{Jeong2024} và GeneGPT~\cite{Jin2024Gen
     \item hoặc sinh câu trả lời cuối cùng.
 \end{itemize}
 
-Cơ chế này cho phép suy luận kiểu ``Hệ thống 2'' (\textit{System 2} -- tư duy có cân nhắc, \textit{deliberative thought}) mà chẩn đoán phân biệt cần đến, nhưng cũng kéo theo cái giá về độ trễ (\textit{latency penalty}) và làm thời gian thực thi trở nên không xác định trước (\textit{non-deterministic execution times})~\cite{He2025}. Cái giá này được phân tích trong khung Trilemma ở Mục~\ref{sec:ch2_trilemma}.
+Cơ chế này cho phép suy luận kiểu tư duy có cân nhắc \textit{(deliberative thought)} mà chẩn đoán phân biệt cần đến, nhưng cũng kéo theo cái giá về độ trễ (\textit{latency penalty}) và làm thời gian thực thi trở nên không xác định trước (\textit{non-deterministic execution times})~\cite{He2025}. Cái giá này được phân tích trong khung Trilemma ở Mục~\ref{sec:ch2_trilemma}.
 
 \subsection{RAG dựa trên đồ thị tri thức: một nhánh của thành phần truy xuất}
 \label{subsec:ch2_kg_branch}
 
-Bên cạnh ba mô hình trên, He và cộng sự~\cite{He2025} dành riêng một mục (Mục 5.4 của khảo sát) cho \textbf{RAG dựa trên đồ thị tri thức} (\textit{Knowledge Graph-based RAG}, KG-RAG theo nghĩa rộng), đặt ngang hàng với các mục về bộ truy xuất, bộ xếp hạng lại và mô hình sinh, chứ không coi đó là một mô hình thứ tư. Tiếp nối cách nhìn này, báo cáo coi đồ thị tri thức là \emph{một nhánh kỹ thuật của thành phần truy xuất}: nó thay đổi nguồn tri thức $K$ và cách bộ truy xuất $R$ hoạt động (duyệt cạnh thay vì so khớp vector), và về nguyên tắc có thể kết hợp với bất kỳ mô hình nào trong ba mô hình trên. Chi tiết kỹ thuật được trình bày ở Mục~\ref{subsec:ch2_kg_retrieval}.
+Bên cạnh ba mô hình trên, He và cộng sự~\cite{He2025} dành riêng một mục (Mục 5.4 của khảo sát) cho \textbf{RAG dựa trên đồ thị tri thức} (\textit{Knowledge Graph-based RAG}, KG-RAG theo nghĩa rộng), đặt ngang hàng với các mục về bộ truy xuất, bộ xếp hạng lại và mô hình tạo sinh, chứ không coi đó là một mô hình thứ tư. Tiếp nối cách nhìn này, báo cáo coi đồ thị tri thức là \emph{một nhánh kỹ thuật của thành phần truy xuất}: nó thay đổi nguồn tri thức $K$ và cách bộ truy xuất $R$ hoạt động (duyệt cạnh thay vì so khớp vector), và về nguyên tắc có thể kết hợp với bất kỳ mô hình nào trong ba mô hình trên. Chi tiết kỹ thuật được trình bày ở Mục~\ref{subsec:ch2_kg_retrieval}.
 
 Cần lưu ý về phạm vi bao phủ của khảo sát đối với bốn phương pháp mà báo cáo phân tích. KG-RAG trên đồ thị SPOKE~\cite{Soman2024} có mặt trong bảng các hệ thống RAG dựa trên đồ thị tri thức của khảo sát (Bảng 6), còn BiomedRAG~\cite{Li2025} được nhắc đến như ví dụ của bộ truy xuất dày dựa trên LLM (Bảng 3) và của bộ xếp hạng lại dựa trên mô hình. Ngược lại, MedGraphRAG~\cite{Wu2025} và PubMed Reasoner~\cite{Zhang2026} \emph{không} có trong khảo sát; vì vậy, việc xếp hai phương pháp này vào khung phân loại dưới đây là đánh giá của nhóm.
 
@@ -149,7 +149,7 @@ Hình~\ref{fig:ch2_positioning} đặt bốn phương pháp lên khung phân lo�
   \item \textbf{PubMed Reasoner} (đánh giá của nhóm) thuộc RAG mô-đun theo hướng tác tử: mô hình tự phê bình và tinh chỉnh truy vấn, truy xuất phản chiếu theo từng lô và tự quyết định dừng sớm khi đủ bằng chứng --- một dạng chính sách $\pi(a \mid s)$.
 \end{itemize}
 
-\begin{figure}[!htb]
+\begin{figure}[H]
 \centering
 {\renewcommand{\baselinestretch}{1.0}\selectfont
 \begin{tikzpicture}[
@@ -231,7 +231,7 @@ Hình~\ref{fig:ch2_positioning} cho thấy ba trong bốn phương pháp tập t
 
 Bộ truy xuất là cơ chế truy cập bộ nhớ phi tham số (\textit{non-parametric memory access mechanism}) của hệ thống RAG~\cite{Gao2023}. Theo dòng thời gian ở Hình~\ref{fig:ch2_retriever_timeline}, chiến lược truy xuất trong y sinh đã thay đổi rõ rệt trong giai đoạn 2020--2025~\cite{He2025}. Các hệ thống ban đầu chủ yếu dùng truy xuất thưa (BM25)~\cite{Lin2025,Robertson2009,Jones1972,Das2025} để so khớp chính xác từ khóa như tên thuốc và triệu chứng. Sự xuất hiện của các bộ truy xuất dày dựa trên BERT (2021--2022) cho phép so khớp ngữ nghĩa (\textit{semantic matching})~\cite{Gong2024,SantanderCruz2022,Thakur2020,Xiao2023}. Làn sóng gần đây nhất (2023--2025) dùng các bộ truy xuất được tinh chỉnh theo chỉ dẫn như MedCPT và các mô hình embedding dựa trên LLM để căn chỉnh việc truy xuất trực tiếp với các tác vụ suy luận lâm sàng~\cite{Jin2023MedCPT,Karpukhin2020,BehnamGhader2024}.
 
-\begin{figure}[!htb]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.8\linewidth]{figures/retriever-evolution.png}
   \caption{Dòng thời gian tiến hóa của các bộ truy xuất trong RAG y sinh; số trong ngoặc là số tham khảo trong bài gốc (Nguồn: He và cộng sự, 2025~\cite{He2025}, Hình 2).}
@@ -241,7 +241,7 @@ Bộ truy xuất là cơ chế truy cập bộ nhớ phi tham số (\textit{non-
 \subsubsection{Truy xuất thưa (Sparse Retrieval)}
 \label{subsubsec:ch2_sparse}
 
-Truy xuất thưa, tiêu biểu là BM25~\cite{Robertson2009} và TF-IDF~\cite{Jones1972}, hoạt động theo nguyên tắc so khớp từ vựng (\textit{lexical matching}): tài liệu được lập chỉ mục theo sự xuất hiện của thuật ngữ chứ không theo nghĩa. Dù đơn giản về mặt khái niệm, theo He và cộng sự~\cite{He2025}, các phương pháp này vẫn không thể thiếu trong y sinh vì \emph{khoảng cách từ vựng} (\textit{lexical gap}). Các mô hình nơ-ron thường mắc hiện tượng trôi ngữ nghĩa (\textit{semantic drift}), gắn những cặp từ trái nghĩa có ý nghĩa lâm sàng khác hẳn nhau (ví dụ \textit{hypoglycemia} -- hạ đường huyết và \textit{hyperglycemia} -- tăng đường huyết) vì chúng nằm gần nhau trong không gian vector. Ngược lại, truy xuất thưa áp đặt so khớp chính xác, bảo đảm các chuỗi chữ -- số cụ thể (ví dụ mã ICD-10 \texttt{E11.9}) được truy xuất đúng, qua đó ngăn những ảo giác nguy hiểm ở bước sinh phía sau. Vì vậy, dù các phương pháp nơ-ron phát triển mạnh, truy xuất thưa vẫn là đường cơ sở có tính cạnh tranh~\cite{Jones1972,Das2025} và là thành phần thiết yếu của các hệ thống lai~\cite{WuC2023,Lee2024a,Alonso2024,Abdullahi2024} (Mục~\ref{subsubsec:ch2_hybrid}).
+Truy xuất thưa, tiêu biểu là BM25~\cite{Robertson2009} và TF-IDF~\cite{Jones1972}, hoạt động theo nguyên tắc so khớp từ vựng (\textit{lexical matching}): tài liệu được lập chỉ mục theo sự xuất hiện của thuật ngữ chứ không theo nghĩa. Dù đơn giản về mặt khái niệm, theo He và cộng sự~\cite{He2025}, các phương pháp này vẫn không thể thiếu trong y sinh vì \emph{khoảng cách từ vựng} (\textit{lexical gap}). Các mô hình nơ-ron thường mắc hiện tượng lệch ngữ nghĩa (\textit{semantic drift}), gắn những cặp từ trái nghĩa có ý nghĩa lâm sàng khác hẳn nhau (ví dụ \textit{hypoglycemia} -- hạ đường huyết và \textit{hyperglycemia} -- tăng đường huyết) vì chúng nằm gần nhau trong không gian vector. Ngược lại, truy xuất thưa áp đặt so khớp chính xác, bảo đảm các chuỗi chữ -- số cụ thể (ví dụ mã ICD-10 \texttt{E11.9}) được truy xuất đúng, qua đó ngăn những ảo giác nguy hiểm ở bước sinh phía sau. Vì vậy, dù các phương pháp nơ-ron phát triển mạnh, truy xuất thưa vẫn là đường cơ sở có tính cạnh tranh~\cite{Jones1972,Das2025} và là thành phần thiết yếu của các hệ thống lai~\cite{WuC2023,Lee2024a,Alonso2024,Abdullahi2024} (Mục~\ref{subsubsec:ch2_hybrid}).
 
 \subsubsection{Truy xuất dày (Dense Retrieval)}
 \label{subsubsec:ch2_dense}
@@ -316,14 +316,14 @@ He và cộng sự liệt kê mười hệ thống RAG y sinh dựa trên đồ 
   \item \textbf{Tích hợp vào prompt:} tuyến tính hóa đồ thị, tức chuyển bộ ba thành văn bản mà không mất thông tin cấu trúc. KG-RAG tuyến tính hóa theo hướng tiết kiệm token; NetMe 2.0 đưa dữ liệu đồ thị vào như các ràng buộc logic mềm để nội dung sinh ra bám sát cấu trúc đã truy xuất.
 \end{enumerate}
 
-\begin{figure}[!htb]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.85\linewidth]{figures/fig2_kg_rag_framework.png}
   \caption{Khung RAG y sinh dựa trên đồ thị tri thức gồm bốn thành phần: (1) xây dựng đồ thị, (2) cấu trúc hóa truy vấn, (3) trích xuất tri thức, (4) tích hợp vào prompt (Nguồn: He và cộng sự, 2025~\cite{He2025}, Hình 3).}
   \label{fig:ch2_kg_framework}
 \end{figure}
 
-Trong bốn phương pháp mà báo cáo phân tích, KG-RAG (Chương 4) thuộc hướng nguồn chuẩn tĩnh; MedGraphRAG (Chương 5) tự dựng đồ thị từ dữ liệu người dùng và neo xuống y văn, từ điển chuẩn. Như đã nói ở Mục~\ref{subsec:ch2_kg_branch}, MedGraphRAG không nằm trong khảo sát của He và cộng sự.
+Trong bốn phương pháp mà báo cáo phân tích, KG-RAG (Chương 4) thuộc hướng nguồn chuẩn tĩnh; MedGraphRAG (Chương 5) tự dựng đồ thị từ dữ liệu người dùng và dựa trên tài liệu y học, từ điển chuẩn. Như đã nói ở Mục~\ref{subsec:ch2_kg_branch}, MedGraphRAG không nằm trong khảo sát của He và cộng sự.
 
 \subsection{Bộ xếp hạng lại (Reranker)}
 \label{subsec:ch2_reranker}
@@ -354,7 +354,7 @@ He và cộng sự~\cite{He2025} chia các mô hình sinh thành ba nhóm:
   \item \textbf{Mô hình chuyên biệt y sinh:} được thích ứng theo miền bằng tiếp tục tiền huấn luyện trên ngữ liệu y khoa (BioMistral, ChatENT), tinh chỉnh có giám sát (MEDGENIE) hoặc tinh chỉnh hiệu quả tham số như LoRA (AskFDALabel~\cite{WuL2024}).
 \end{itemize}
 
-Một phát hiện quan trọng của khảo sát là trong khung RAG, các mô hình chuyên biệt y sinh \emph{không} vượt trội một cách nhất quán so với mô hình mã nguồn mở đa lĩnh vực; trong số các nghiên cứu được khảo sát dẫn làm bằng chứng có cả KG-RAG~\cite{Soman2024}. He và cộng sự giải thích hiện tượng này bằng \textbf{hiệu ứng tách rời suy luận -- tri thức} (\textit{reasoning-knowledge decoupling}): trong RAG, tri thức đến từ tài liệu được truy xuất, nên vai trò chính của LLM là suy luận và tổng hợp. Các mô hình đa lĩnh vực cỡ lớn có năng lực suy luận vượt trội nhờ dữ liệu huấn luyện đa dạng, trong khi các mô hình chuyên biệt cỡ nhỏ thường đánh đổi năng lực suy luận để ghi nhớ từ vựng --- điều phản tác dụng trong kiến trúc RAG~\cite{He2025}. Bảng~\ref{tab:ch2_generators} tóm tắt bốn tầng mô hình sinh theo năng lực suy luận và mức an toàn quyền riêng tư.
+Một phát hiện quan trọng của khảo sát là trong khung RAG, các mô hình chuyên biệt y sinh \emph{không} vượt trội một cách nhất quán so với mô hình mã nguồn mở đa lĩnh vực; trong số các nghiên cứu được khảo sát dẫn làm bằng chứng có cả KG-RAG~\cite{Soman2024}. He và cộng sự giải thích hiện tượng này bằng \textbf{hiệu ứng tách rời suy luận -- tri thức} (\textit{reasoning-knowledge decoupling}): trong RAG, tri thức đến từ tài liệu được truy xuất, nên vai trò chính của LLM là suy luận và tổng hợp. Các mô hình đa lĩnh vực cỡ lớn có năng lực suy luận vượt trội nhờ dữ liệu huấn luyện đa dạng, trong khi các mô hình chuyên biệt cỡ nhỏ thường đánh đổi năng lực suy luận để ghi nhớ thuật ngữ --- điều phản tác dụng trong kiến trúc RAG~\cite{He2025}. Bảng~\ref{tab:ch2_generators} tóm tắt bốn tầng mô hình sinh theo năng lực suy luận và mức an toàn quyền riêng tư.
 
 \begin{table}[!htb]
     \centering
@@ -366,7 +366,7 @@ Một phát hiện quan trọng của khảo sát là trong khung RAG, các mô 
         \toprule
         \textbf{Tầng (lớp mô hình)} & \textbf{Mô hình tiêu biểu} & \textbf{Năng lực suy luận} & \textbf{An toàn riêng tư} & \textbf{Trường hợp phù hợp} \\
         \midrule
-        1 -- Đám mây hàng đầu (API độc quyền) & GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro & rất cao (``Hệ thống 2'') & thấp (rủi ro nơi lưu trữ dữ liệu) & chẩn đoán phân biệt, suy luận phức tạp nhiều bước \\
+        1 -- Đám mây hàng đầu (API độc quyền) & GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro & rất cao & thấp (rủi ro nơi lưu trữ dữ liệu) & chẩn đoán phân biệt, suy luận phức tạp nhiều bước \\
         2 -- Đa lĩnh vực cục bộ (trọng số mở, cỡ lớn) & Llama 3 (70B), Qwen 2.5 (72B), DeepSeek-R1 & cao & cao (tại chỗ) & CDSS phía bệnh viện, tóm tắt dữ liệu PHI \\
         3 -- Chuyên biệt cục bộ (thích ứng miền, cỡ nhỏ) & BioMistral (7B), PMC-LLaMA (13B) & trung bình & cao (tại chỗ) & thiết bị biên, tác vụ lâm sàng và hành chính cụ thể (ví dụ cấu trúc hóa ghi chú) \\
         4 -- Thế hệ cũ (mã hóa -- giải mã) & T5, BART & thấp (khớp mẫu) & cao & chuẩn hóa văn bản, hỏi đáp đơn giản \\
@@ -374,35 +374,18 @@ Một phát hiện quan trọng của khảo sát là trong khung RAG, các mô 
     \end{tabularx}
 \end{table}
 
-\textbf{Xung đột giữa năng lực suy luận và quyền riêng tư.} Khảo sát của He và cộng sự~\cite{He2025} nhận thấy việc lựa chọn mô hình sinh phân hóa theo trục quyền riêng tư -- suy luận của Trilemma. API thương mại (GPT-4) cho năng lực suy luận vượt trội với các ca chẩn đoán phân biệt phức tạp nhưng tiềm ẩn rủi ro về nơi lưu trữ dữ liệu. Ngược lại, mô hình mã nguồn mở (Llama 3, Mistral) cho phép triển khai an toàn tại chỗ nhưng thường thiếu chiều sâu suy luận ``Hệ thống 2'' cần cho các ca phức tạp (ví dụ chẩn đoán bệnh hiếm) nếu không được tinh chỉnh chuyên sâu.
+\textbf{Xung đột giữa năng lực suy luận và quyền riêng tư.} Khảo sát của He và cộng sự~\cite{He2025} nhận thấy việc lựa chọn mô hình sinh phân hóa theo trục quyền riêng tư -- suy luận của Trilemma. API thương mại (GPT-4) cho năng lực suy luận vượt trội với các ca chẩn đoán phân biệt phức tạp nhưng tiềm ẩn rủi ro về nơi lưu trữ dữ liệu. Ngược lại, mô hình mã nguồn mở (Llama 3, Mistral) cho phép triển khai an toàn tại chỗ nhưng thường thiếu chiều sâu suy luận cần cho các ca phức tạp (ví dụ chẩn đoán bệnh hiếm) nếu không được tinh chỉnh chuyên sâu.
 
 % ==============================================================================
 \section{Tam giác đánh đổi (Trilemma)}
 \label{sec:ch2_trilemma}
 
-\subsection{Định nghĩa theo He và cộng sự}
-\label{subsec:ch2_trilemma_def}
-
 Tổng hợp các đánh đổi đã nêu ở bộ truy xuất, bộ xếp hạng lại và mô hình sinh, He và cộng sự~\cite{He2025} hình thức hóa \textbf{Tam giác đánh đổi của RAG y sinh} (\textit{biomedical RAG trilemma}). Trong phần tóm tắt, các tác giả xác định ba yếu tố ràng buộc lẫn nhau, giới hạn việc triển khai lâm sàng hiện nay: \textbf{chiều sâu suy luận} (\textit{reasoning depth}), \textbf{độ trễ suy luận} (\textit{inference latency}) và \textbf{quyền riêng tư dữ liệu} (\textit{data privacy}). Khung này giải thích vì sao chưa có kiến trúc nào chiếm ưu thế tuyệt đối trong thực hành lâm sàng. Ở phần thảo luận (Mục 8.1 của khảo sát), Trilemma được cụ thể hóa thành ba cặp căng thẳng:
 
 \begin{itemize}
-  \item \textbf{Độ trễ -- suy luận} (\textit{Latency vs. Reasoning}). Kiến trúc mô-đun đạt độ chính xác chẩn đoán cao nhất nhờ suy luận lặp trên nhiều tài liệu, nhưng chịu độ trễ lớn. Self-BioRAG~\cite{Jeong2024} và GeneGPT~\cite{Jin2024GeneGPT} dùng chính sách định tuyến để gọi công cụ hoặc tự phản tư, cho phép tư duy cân nhắc kiểu ``Hệ thống 2''; tuy nhiên quá trình lặp thường cho thời gian phản hồi trên $10$ giây~\cite{Lin2025}, không phù hợp với quy trình lâm sàng thời gian thực. Hệ quả là những hệ thống ``thông minh'' nhất lại thường quá chậm tại điểm chăm sóc so với RAG cơ bản chạy một lượt.
+  \item \textbf{Độ trễ -- suy luận} (\textit{Latency vs. Reasoning}). Kiến trúc mô-đun đạt độ chính xác chẩn đoán cao nhất nhờ suy luận lặp trên nhiều tài liệu, nhưng chịu độ trễ lớn. Self-BioRAG~\cite{Jeong2024} và GeneGPT~\cite{Jin2024GeneGPT} dùng chính sách định tuyến để gọi công cụ hoặc tự phản tư, cho phép tư duy cân nhắc; tuy nhiên quá trình lặp thường cho thời gian phản hồi trên $10$ giây~\cite{Lin2025}, không phù hợp với quy trình lâm sàng thời gian thực. Hệ quả là những hệ thống ``thông minh'' nhất lại thường quá chậm tại điểm chăm sóc so với RAG cơ bản chạy một lượt.
   \item \textbf{Quyền riêng tư -- năng lực} (\textit{Privacy vs. Capability}). Các mô hình sinh mạnh nhất, đặc biệt là API thương mại như GPT-4/5 và Gemini 2.5/3, dẫn đầu các bộ đánh giá nhưng có rủi ro cao về nơi lưu trữ dữ liệu. Cơ sở y tế buộc phải chọn giữa trí tuệ trên đám mây (hiệu năng cao, riêng tư thấp) và tuân thủ tại chỗ với mô hình mã nguồn mở như Llama 3, Mistral hoặc Qwen. Các mô hình thích ứng theo miền như MedAlpaca cố gắng thu hẹp khoảng cách này, nhưng không vượt trội nhất quán so với mô hình mở đa lĩnh vực trong bối cảnh RAG; điều đó gợi ý rằng năng lực suy luận (có được nhờ quy mô) thường quan trọng hơn việc lưu trữ từ vựng chuyên ngành (Mục~\ref{subsec:ch2_generator}).
   \item \textbf{Precision -- Recall} (\textit{Precision vs. Recall}). Ở tầng truy xuất, không phương pháp đơn lẻ nào là đủ: BM25 cần cho so khớp chính xác thực thể (mã ICD-10, liều thuốc), còn bộ truy xuất dày như MedCPT~\cite{Jin2023MedCPT} cần để nắm bắt triệu chứng học không trùng từ khóa. Do đó kiến trúc lai (MedRAG~\cite{Xiong2024}, CliniqIR~\cite{Abdullahi2024}) chiếm ưu thế, chấp nhận độ phức tạp lập chỉ mục cao hơn để bảo đảm an toàn cho bệnh nhân (Mục~\ref{subsubsec:ch2_hybrid}).
 \end{itemize}
-
-\subsection{Ba trục được sử dụng trong báo cáo}
-\label{subsec:ch2_trilemma_axes}
-
-Báo cáo dùng Trilemma theo định nghĩa ở phần tóm tắt của khảo sát, với ba trục sau:
-\begin{enumerate}
-  \item \textbf{Chiều sâu suy luận}: khả năng kết nối nhiều nguồn, nhiều bước suy luận để trả lời các câu hỏi lâm sàng phức tạp (ứng với \textit{reasoning depth}).
-  \item \textbf{Tốc độ \& chi phí thấp}: mặt tích cực của \textit{inference latency}. Nhóm mở rộng trục này để tính cả chi phí vận hành (số lượt gọi LLM, chi phí dựng kho tri thức), vì với các phương pháp được khảo sát, độ trễ và chi phí thường đi cùng nhau.
-  \item \textbf{Quyền riêng tư \& tại chỗ}: mức độ toàn bộ quy trình có thể chạy trong hạ tầng nội bộ mà không gửi dữ liệu ra dịch vụ bên ngoài (ứng với \textit{data privacy}).
-\end{enumerate}
-
-Hai cặp căng thẳng đầu ở Mục 8.1 của khảo sát nằm gọn trên các cạnh của tam giác này: \emph{độ trễ -- suy luận} là cạnh nối trục 1 và trục 2; \emph{quyền riêng tư -- năng lực} là cạnh nối trục 3 và trục 1. Cặp \emph{Precision -- Recall} là căng thẳng \emph{bên trong} một thành phần (bộ truy xuất) chứ không phải thuộc tính của cả hệ thống, nên báo cáo không coi đó là một trục mà xử lý trong phần truy xuất lai (Mục~\ref{subsubsec:ch2_hybrid}); ảnh hưởng của nó được phản ánh gián tiếp qua chất lượng ngữ cảnh, tức qua trục chiều sâu suy luận.
-
-Mục~\ref{sec:ch6_trilemma} vận dụng ba trục này để phân tích cấu hình và kết quả thực nghiệm của bốn phương pháp.
 
 \setlength{\emergencystretch}{0pt}
