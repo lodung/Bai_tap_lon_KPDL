@@ -131,17 +131,17 @@ Với mỗi fold $k = 0,\ldots,9$, quy trình gồm các bước sau:
 	\caption{Chi tiết các bước trong luồng huấn luyện Multi-phase.}
 	\label{tab:multi-phase-flow}
 	\scriptsize
-	\renewcommand{\arraystretch}{1.2}
-	\setlength{\tabcolsep}{2pt}
+	\renewcommand{\arraystretch}{1.28}
+	\setlength{\tabcolsep}{3pt}
 
-	\begin{tabularx}{\linewidth}{
-		>{\raggedright\arraybackslash}p{1.05cm}
-		>{\raggedright\arraybackslash}p{1.9cm}
-		>{\centering\arraybackslash}p{0.65cm}
+	\begin{tabularx}{\linewidth}{@{}
+		>{\raggedright\arraybackslash}p{1.42cm}
+		>{\raggedright\arraybackslash}p{2.55cm}
+		>{\centering\arraybackslash}p{0.88cm}
 		>{\raggedright\arraybackslash}X
-		>{\centering\arraybackslash}p{0.5cm}
-		>{\raggedright\arraybackslash}p{1.45cm}
-		>{\raggedright\arraybackslash}X
+		>{\centering\arraybackslash}p{0.72cm}
+		>{\raggedright\arraybackslash}p{1.38cm}
+		>{\raggedright\arraybackslash}p{4.1cm}@{}
 	}
 		\toprule
 		\textbf{Bước} &
@@ -158,21 +158,21 @@ Với mỗi fold $k = 0,\ldots,9$, quy trình gồm các bước sau:
 		Eq. 1 &
 		PQA-A train / PQA-A dev &
 		RR &
-		\shortstack[l]{\texttt{BOW\_BETA}\\nếu\\\texttt{USE\_AS}} &
-		\path!phase1_{as|noas}_s{seed}.pt! (dùng chung mọi fold) \\
+		\texttt{BOW\_BETA}\newline nếu\newline \texttt{USE\_AS} &
+		\path!phase1_{as|noas}_!\newline \path!s{seed}.pt!\newline (dùng chung mọi fold) \\
 
 		\midrule
 		2. $\theta_{B1}$ &
-		\path!ensure_theta_b1()! &
+		\path!ensure_!\newline \path!theta_b1()! &
 		Eq. 2 &
 		PQA-A train / PQA-A dev &
 		RF &
 		0 &
-		\path!theta_B1_s{seed}.pt! (dùng chung) \\
+		\path!theta_B1_s{seed}.pt!\newline (dùng chung) \\
 
 		\midrule
 		3. $\theta_{B2}$ &
-		\path!ensure_pseudo_labels(k)! &
+		\path!ensure_pseudo!\newline \path!_labels(k)! &
 		Eq. 3 &
 		PQA-L fold $k$ train (450) / dev (50), khởi tạo từ $\theta_{B1}$ &
 		RF &
@@ -180,21 +180,21 @@ Với mỗi fold $k = 0,\ldots,9$, quy trình gồm các bước sau:
 		Trọng số tạm trong \texttt{TMP\_DIR}, xóa sau bước 4 \\
 
 		\midrule
-		4. Gán nhãn giả &
-		\path!select_pseudo_labels()! &
+		4. Gán\newline nhãn giả &
+		\path!select_pseudo!\newline \path!_labels()! &
 		Eq. 4 &
 		$\theta_{B2}$ dự đoán toàn bộ PQA-U &
 		RF &
 		-- &
-		\path!bootstrap_s{seed}/pqau_pseudo_fold{k}.json! \\
+		\path!bootstrap_s{seed}/!\newline \path!pqau_pseudo_fold{k}.json! \\
 
 		\midrule
 		5. Phase II &
-		\path!ensure_phase2(k)! &
+		\path!ensure_!\newline \path!phase2(k)! &
 		Eq. 5 &
 		PQA-U bootstrapped (90\% train / 10\% val phân tầng), khởi tạo từ $\theta_I$ &
 		RR &
-		\shortstack[l]{\texttt{BOW\_BETA}\\nếu\\\texttt{USE\_AS}} &
+		\texttt{BOW\_BETA}\newline nếu\newline \texttt{USE\_AS} &
 		\path!{run}/fold{k}/phase2.pt! \\
 
 		\midrule
@@ -203,8 +203,8 @@ Với mỗi fold $k = 0,\ldots,9$, quy trình gồm các bước sau:
 		Eq. 6 &
 		PQA-L fold $k$ train (450) / dev (50), khởi tạo từ $\theta_{II}$ &
 		RR &
-		\shortstack[l]{\texttt{BOW\_BETA}\\nếu\\\texttt{USE\_AS}} &
-		\path!{run}/fold{k}/test_probs.json! \\
+		\texttt{BOW\_BETA}\newline nếu\newline \texttt{USE\_AS} &
+		\path!{run}/fold{k}/!\newline \path!test_probs.json! \\
 
 		\midrule
 		7. Báo cáo &
