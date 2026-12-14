@@ -83,7 +83,7 @@ với $\theta_{B2}$ được khởi tạo từ $\theta_{B1}$. Sau đó $\theta_{
 
 \paragraph{Dữ liệu.} Nhóm dùng PQA-L (1.000 mẫu), PQA-A (211.269 mẫu) và PQA-U (61.249 mẫu) từ kho chính thức. PQA-L và PQA-A được chia bằng script \texttt{split\_dataset.py} của tác giả, nên tập kiểm tra 500 câu và mười fold trùng với bài gốc. Do không có script chia PQA-U, nhóm dùng toàn bộ tập này để gán nhãn giả.
 
-\paragraph{Cài đặt.} Toàn bộ quy trình được viết trong một notebook trên nền mã nguồn chính thức của PubMedQA và chạy trên Google Colab (GPU T4). Đầu A.S. là một lớp tuyến tính dự đoán sự xuất hiện của từng token trong câu trả lời dài; độ dài đầu vào tối đa 512 token, chỉ cắt vế thứ hai để giữ nguyên câu hỏi. Sau mỗi epoch, mô hình được đánh giá trên tập kiểm định của giai đoạn đó và chỉ giữ epoch tốt nhất; tập kiểm tra không tham gia chọn mô hình. Với mỗi fold, $\theta_{B2}$ chỉ được huấn luyện trên 450 mẫu huấn luyện của fold đó, để nhãn của 50 mẫu kiểm định không ảnh hưởng tới nhãn giả.
+\paragraph{Cài đặt.} Nhóm thực hiện thí nghiệm huấn luyện BioBERT trên Google Colab. Đầu A.S. là một lớp tuyến tính dự đoán sự xuất hiện của từng token trong câu trả lời dài; độ dài đầu vào tối đa 512 token, chỉ cắt vế thứ hai để giữ nguyên câu hỏi. Sau mỗi epoch, mô hình được đánh giá trên tập kiểm định của giai đoạn đó và chỉ giữ epoch tốt nhất; tập kiểm tra không tham gia chọn mô hình. Với mỗi fold, $\theta_{B2}$ chỉ được huấn luyện trên 450 mẫu huấn luyện của fold đó, để nhãn của 50 mẫu kiểm định không ảnh hưởng tới nhãn giả.
 
 Notebook hỗ trợ cả năm lịch trình của Bảng~5 bài gốc, nhưng chương này chỉ báo cáo cấu hình Multi-phase có A.S. % TODO: xác nhận lần chạy có bật A.S. (USE_AS = True); nếu không, sửa thành "không có A.S." và đổi dòng so sánh ở Bảng 7.2.
 
