@@ -20,23 +20,23 @@ Sự phát triển nhanh chóng của các mô hình ngôn ngữ lớn (LLM) nh�
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
 	\item \textit{Giới hạn dung lượng ngữ cảnh và chi phí tinh chỉnh}: Tri thức y học tích lũy qua hàng nghìn năm là quá đồ sộ để đưa toàn bộ vào cửa sổ ngữ cảnh hữu hạn của LLM. Phương pháp tinh chỉnh có giám sát (Supervised Fine-Tuning --- SFT) đòi hỏi chi phí tính toán rất lớn và không khả thi đối với các mô hình thương mại mã nguồn đóng.
-	\item \textit{Yêu cầu tuyệt đối về thuật ngữ chuẩn xác và truy vết nguồn}: Y khoa đòi hỏi sự chính xác nghiêm ngặt về triệu chứng, tác dụng phụ thuốc và cơ chế bệnh sinh; mọi sự biến tấu hay ``ảo giác'' (hallucination) đều tiềm ẩn rủi ro an toàn cho người bệnh, đặc biệt khi người dùng không có chuyên môn khó tự kiểm chứng câu trả lời.
+	\item \textit{Yêu cầu nghiêm ngặt về thuật ngữ chuẩn xác và truy vết nguồn}: Y khoa đòi hỏi sự chính xác nghiêm ngặt về triệu chứng, tác dụng phụ thuốc và cơ chế bệnh sinh; mọi sự biến tấu hay ``ảo giác'' (hallucination) đều tiềm ẩn rủi ro an toàn cho người bệnh, đặc biệt khi người dùng không có chuyên môn khó tự kiểm chứng câu trả lời.
 \end{itemize}
 \vspace{0.2cm}
 
 Các hệ thống RAG chuẩn (truy xuất đoạn văn bản rời rạc dựa trên độ tương đồng vector) gặp khó khăn khi cần tổng hợp thông tin đa tài liệu và suy luận toàn cục. Microsoft GraphRAG đã cải thiện khả năng suy luận phức tạp bằng cách dựng đồ thị tri thức từ văn bản thô và tóm tắt theo cụm cộng đồng đồ thị (\textit{community}). Tuy nhiên, GraphRAG phổ thông bộc lộ hai điểm yếu lớn trong y khoa: (i) quá trình gom cụm phân cấp trên đồ thị rất tốn kém do được thiết kế cho mục đích tổng quát, chưa tối ưu cho văn bản y tế; (ii) thiết kế đồ thị phẳng không có cơ chế xác thực nguồn gốc và giải thích thuật ngữ chuyên ngành.
 
-So với \textit{KG-RAG} đã phân tích ở Mục~\ref{sec:ch4_kgrag} (Soman và cộng sự, 2024)~\cite{Soman2024} --- phương pháp giải quyết tốt bài toán tối ưu token bằng cách trích xuất ngữ cảnh chọn lọc theo câu hỏi (\textit{prompt-aware context}) từ đồ thị tri thức y sinh SPOKE --- hệ thống đồ thị tĩnh này vẫn bị ràng buộc bởi ba giới hạn: (1) phụ thuộc vào một đồ thị dựng sẵn (SPOKE), khó cập nhật tri thức mới; (2) chủ yếu xử lý tốt các truy vấn xoay quanh thực thể bệnh (\textit{disease-centric}) đã được nhúng chỉ mục; và (3) không có cơ chế tích hợp trực tiếp dữ liệu riêng tư cập nhật thường xuyên của bệnh nhân như hồ sơ bệnh án điện tử (EHR). \textbf{MedGraphRAG} khắc phục trực tiếp khoảng trống này bằng cách \emph{tự động xây dựng đồ thị phân tầng động} từ chính tài liệu người dùng, neo kết nối xuống kho y văn uy tín và từ điển chuẩn hóa UMLS để vừa tích hợp được dữ liệu nội bộ, vừa hỗ trợ truy vết nguồn bằng chứng cho câu trả lời.
+Liên hệ với \textit{KG-RAG} đã phân tích ở Mục~\ref{sec:ch4_kgrag} (Soman và cộng sự, 2024)~\cite{Soman2024} --- theo tổng hợp của nhóm, bài báo gốc của Wu và cộng sự không trực tiếp so sánh với KG-RAG --- hướng khai thác đồ thị dựng sẵn như SPOKE giải quyết tốt bài toán tối ưu token nhờ trích xuất ngữ cảnh chọn lọc theo câu hỏi (\textit{prompt-aware context}), nhưng vẫn bị ràng buộc bởi ba giới hạn: (1) phụ thuộc vào một đồ thị xây sẵn, khó cập nhật tri thức mới; (2) chủ yếu xử lý tốt các truy vấn xoay quanh thực thể bệnh (\textit{disease-centric}) đã được nhúng chỉ mục; và (3) không có cơ chế tích hợp trực tiếp dữ liệu riêng tư cập nhật thường xuyên của bệnh nhân như hồ sơ bệnh án điện tử (EHR). \textbf{MedGraphRAG} tiếp cận khoảng trống này bằng cách \emph{tự động xây dựng đồ thị phân tầng ngoại tuyến} từ chính tài liệu người dùng, neo kết nối xuống kho y văn uy tín và từ điển chuẩn hóa UMLS nhằm hỗ trợ tích hợp dữ liệu nội bộ và truy vết nguồn bằng chứng cho câu trả lời (đổi lại chi phí dựng đồ thị và độ trễ cao hơn).
 
 \subsection{Ý tưởng cốt lõi và kiến trúc tổng thể}
 \label{subsec:medgraphrag_idea}
 
-Ý tưởng trung tâm của MedGraphRAG dựa trên hai trụ cột kỹ thuật phối hợp chặt chẽ (minh họa ở Hình~\ref{fig:medgraphrag_workflow}):
+Ý tưởng trung tâm của MedGraphRAG dựa trên hai cơ chế chính (minh họa ở Hình~\ref{fig:medgraphrag_workflow}):
 
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
-	\item \textit{Triple Graph Construction (Xây dựng đồ thị bộ ba phân tầng)}: Thay vì gộp chung mọi dữ liệu vào một đồ thị phẳng như GraphRAG, MedGraphRAG tách tri thức thành \emph{ba tầng phân cấp}: Tầng 1 là dữ liệu RAG riêng tư của người dùng (gắn mã \texttt{UUID}), Tầng 2 là kho sách giáo khoa và bài báo y khoa (gắn mã \texttt{DOI}), và Tầng 3 là từ điển thuật ngữ chuẩn UMLS (gắn mã \texttt{CUI}). Mỗi thực thể người dùng được liên kết có hướng xuống nguồn tham chiếu và định nghĩa chuẩn để tạo thành bộ ba \texttt{[Thực thể RAG, Nguồn, Định nghĩa]}.
-	\item \textit{U-Retrieval (Truy xuất hình chữ U hai chiều)}: Thay vì xây dựng các cụm cộng đồng đồ thị tốn kém, MedGraphRAG gắn thẻ tóm tắt theo chuẩn hồ sơ sức khỏe điện tử ASTM cho từng tiểu đồ thị (\textit{Meta-MedGraph}), rồi gom cụm phân cấp tối đa 12 tầng. Khi có câu hỏi, hệ thống đi \emph{từ trên xuống (Top-down)} để định vị chính xác tiểu đồ thị đích và sinh câu trả lời nháp, sau đó đi \emph{từ dưới lên (Bottom-up)} qua 4--5 tầng tóm tắt để tinh chỉnh câu trả lời đầy đủ ngữ cảnh toàn cục.
+	\item \textit{Triple Graph Construction (Xây dựng đồ thị bộ ba phân tầng)}: Thay vì gộp chung mọi dữ liệu vào một đồ thị phẳng như GraphRAG, MedGraphRAG tách tri thức thành \emph{ba tầng phân cấp}: Tầng 1 là dữ liệu RAG riêng tư của người dùng (gắn mã \texttt{UUID}), Tầng 2 là kho sách giáo khoa và bài báo y khoa (gắn mã \texttt{DOI}), và Tầng 3 là từ điển thuật ngữ chuẩn UMLS (gắn mã \texttt{CUI}). Các thực thể người dùng được liên kết có hướng theo ngưỡng tương đồng xuống nguồn tham chiếu Tầng 2, rồi từ Tầng 2 nối tiếp xuống định nghĩa chuẩn Tầng 3 để tạo thành cấu trúc bộ ba \texttt{[Thực thể RAG, Nguồn, Định nghĩa]}.
+	\item \textit{U-Retrieval (Truy xuất hình chữ U hai chiều)}: Thay vì xây dựng các cụm cộng đồng đồ thị tốn kém, MedGraphRAG gắn một bộ thẻ tóm tắt theo chuẩn hồ sơ sức khỏe điện tử ASTM cho từng tiểu đồ thị (\textit{Meta-MedGraph}), rồi gom cụm phân cấp tối đa 12 tầng. Khi có câu hỏi, hệ thống đi \emph{từ trên xuống (Top-down)} nhằm định vị tiểu đồ thị đích và sinh câu trả lời nháp, sau đó đi \emph{từ dưới lên (Bottom-up)} qua một số tầng tóm tắt mục tiêu (bài báo nêu phạm vi 4--6 tầng ở phần phương pháp và chọn mặc định 4 tầng cho GPT-4, 5 tầng cho các mô hình khác trong thực nghiệm) để bổ sung ngữ cảnh rộng hơn cho câu trả lời.
 \end{itemize}
 \vspace{0.2cm}
 
@@ -56,14 +56,14 @@ Như thể hiện ở Hình~\ref{fig:medgraphrag_workflow}, nửa trên minh h�
 \subsubsection{Giai đoạn 1: Triple Graph Construction (Xây dựng đồ thị bộ ba)}
 
 \begin{enumerate}[1.]
-	\item \textbf{Phân đoạn ngữ nghĩa (Semantic Chunking):} Văn bản y khoa được chuyển đổi qua kỹ thuật \textit{proposition transfer} (Chen và cộng sự, 2023 --- theo trích dẫn trong Wu và cộng sự, 2025~\cite{Wu2025}) để tách thành các mệnh đề độc lập, tường minh (ví dụ thay đại từ ``It'' bằng tên thuốc ``Remdesivir''). Tiếp theo, bộ phân đoạn ngữ nghĩa của LangChain dùng cửa sổ đệm (\textit{buffer size}) bằng 5 và mô hình nhúng văn bản để gom các đoạn cùng chủ đề, kết hợp bước thẩm định bằng LLM (tạo tiêu đề/tóm tắt tạm để quyết định gộp đoạn hay ngắt chunk mới, đảm bảo không chunk nào vắt qua hai tài liệu khác nhau).
+	\item \textbf{Phân đoạn ngữ nghĩa (Semantic Chunking):} Tài liệu $D = \{P_1, P_2, \dots, P_{N_p}\}$ được tách thành các đoạn $P_i$ bằng bộ phân đoạn ngữ nghĩa của LangChain dùng mô hình nhúng văn bản, với cửa sổ đệm (\textit{buffer size}) bằng 5 và ràng buộc giới hạn token theo LLM dựng đồ thị $\mathcal{L}^G$. Theo Phụ lục A của bài gốc, trước bước thẩm định ngữ nghĩa, từng đoạn văn được chuyển đổi qua kỹ thuật \textit{proposition transfer} (Chen và cộng sự, 2023 --- theo trích dẫn trong Wu và cộng sự, 2025~\cite{Wu2025}) thành các mệnh đề độc lập, tường minh (ví dụ thay ``It'' bằng ``Remdesivir''). Sau đó, LLM quét tuần tự từng đoạn: tạo tiêu đề và tóm tắt ngắn cho chunk hiện tại, đánh giá đoạn mới có thuộc chunk này không để cập nhật tiêu đề/tóm tắt hoặc chốt chunk cũ và mở chunk mới, đồng thời tự động chốt ở cuối tài liệu để không chunk nào vắt qua hai tài liệu khác nhau.
 	\item \textbf{Trích xuất thực thể có cấu trúc:} LLM dựng đồ thị $\mathcal{L}^G$ (triển khai bằng \texttt{Llama3-70B}) trích xuất tập thực thể $E = \{e_1, \dots, e_{N_e}\}$ trong mỗi chunk dưới dạng bộ ba $e = \{na, ty, cx\}$, trong đó $na$ là tên thực thể trong văn bản, $ty$ là loại ngữ nghĩa theo chuẩn UMLS, và $cx$ là vài câu mô tả ngữ cảnh do $\mathcal{L}^G$ tổng hợp. Mỗi thực thể lưu kèm mã định danh nguồn: \texttt{UUID} cho dữ liệu riêng tư (Tầng 1), \texttt{DOI} cho bài báo/sách (Tầng 2), và \texttt{CUI} cho khái niệm UMLS (Tầng 3).
-	\item \textbf{Liên kết ba tầng (Triple Linking):} Kho tri thức nền cố định (\textit{RepoGraph}) gồm Tầng 3 (UMLS) và Tầng 2 (sách/bài báo y khoa). Nội dung thực thể được biểu diễn thành chuỗi $C_e = \text{Text}[\text{name: } na; \text{ type: } ty; \text{ context: } cx]$ và mã hóa qua hàm nhúng $\phi(\cdot)$ (\texttt{text-embedding-3-large}). Liên kết có hướng giữa Tầng 1 ($E^1$) và Tầng 2 ($E^2$) mang nhãn \textit{``the reference of''} được thiết lập khi độ tương đồng cosine đạt ngưỡng $\delta_r$ (mặc định $0{,}5$):
+	\item \textbf{Liên kết ba tầng (Triple Linking):} Kho tri thức tham chiếu (\textit{RepoGraph}) gồm Tầng 3 (từ điển UMLS) và Tầng 2 (sách/bài báo y khoa). Nội dung thực thể được biểu diễn thành chuỗi $C_e = \text{Text}[\text{name: } na;\allowbreak\ \text{type: } ty;\allowbreak\ \text{context: } cx]$ và mã hóa qua hàm nhúng $\phi(\cdot)$ (\texttt{text-embedding-3-large}). Liên kết có hướng giữa Tầng 1 ($E^1$) và Tầng 2 ($E^2$) mang nhãn \textit{``the reference of''} được thiết lập khi độ tương đồng cosine đạt ngưỡng $\delta_r$ (mặc định $0{,}5$):
 	\begin{equation}
 		R_{e^2}^{e^1} = \left\{ \left(e_i^1, \text{TheReferenceOf}, e_j^2\right) \;\middle|\; \frac{\phi(C_{e_i^1}) \cdot \phi(C_{e_j^2})}{\|\phi(C_{e_i^1})\| \, \|\phi(C_{e_j^2})\|} \ge \delta_r \right\}
 	\end{equation}
 	Tương tự, thực thể $e^2 \in E^2$ được nối xuống định nghĩa $e^3 \in E^3$ qua quan hệ \textit{``the definition of''}, hình thành cấu trúc bộ ba \texttt{[RAG entity, source, definition]}.
-	\item \textbf{Xác định quan hệ giữa các thực thể trong từng chunk để tạo Meta-MedGraph:} Trong phạm vi từng chunk, $\mathcal{L}_{\text{rel}}^G$ xác định các cạnh quan hệ $r_{ij}$ giữa các cặp thực thể Tầng 1 dựa trên đồng thời ngữ cảnh gốc và tài liệu tham chiếu Tầng 2 đi kèm:
+	\item \textbf{Xác định quan hệ giữa các thực thể trong từng chunk để tạo Meta-MedGraph:} Trong phạm vi từng chunk $E_m$, $\mathcal{L}_{\text{rel}}^G$ ($\mathcal{L}^G$ kèm lời nhắc xác định quan hệ) sinh cụm từ ngắn mô tả cạnh quan hệ $r_{ij}$ giữa các cặp thực thể Tầng 1 dựa đồng thời trên nội dung thực thể gốc và tập tài liệu tham chiếu Tầng 2 liên kết với chúng (ký hiệu gọn là $C_{e_i^2}, C_{e_j^2}$ đại diện cho $\{C_{e^2} \mid R_{e^2}^{e^1} = \text{the reference of}\}$):
 	\begin{equation}
 		R_{e_i^1}^{e_j^1} = \left\{ (e_i^1, r_{ij}, e_j^1) \;\middle|\; r_{ij} = \mathcal{L}_{\text{rel}}^G\left(C_{e_i^1}; C_{e_i^2},\; C_{e_j^1}; C_{e_j^2}\right) \right\}
 	\end{equation}
@@ -73,13 +73,24 @@ Như thể hiện ở Hình~\ref{fig:medgraphrag_workflow}, nửa trên minh h�
 \subsubsection{Giai đoạn 2: U-Retrieval (Gắn thẻ phân cấp và Truy xuất hai chiều)}
 
 \begin{enumerate}[1.]
-	\item \textbf{Gắn thẻ và gom cụm phân cấp:} $\mathcal{L}^G$ tóm tắt mỗi $G_m$ thành tập thẻ $T_m$ theo các hạng mục chuẩn hồ sơ bệnh án ASTM (chủ yếu gồm \textit{Symptoms}, \textit{Patient History}, \textit{Body Functions}, và \textit{Medication}; mỗi lượt prompt chèn 10 thẻ để sinh và gộp tuần tự). Hệ thống áp dụng gom cụm phân cấp tích tụ (\textit{agglomerative hierarchical clustering}) với ngưỡng động $\delta_t$: ở mỗi vòng, tính trung bình độ tương đồng cosine giữa các vector thẻ $\phi(t)$ và gộp 20\% cặp cụm giống nhau nhất (nếu mọi cặp bên trong đều vượt $\delta_t$) để sinh bản tóm tắt thẻ trừu tượng $T_{m_{ij}} = \mathcal{L}^G(T_{m_i}, T_{m_j})$ mà không nối trực tiếp các nút giữa các đồ thị. Quá trình giới hạn tối đa 12 tầng.
-	\item \textbf{Truy xuất chính xác từ trên xuống (Top-down Precise Retrieval):} Với câu hỏi $Q$, LLM sinh câu trả lời $\mathcal{L}^R$ tạo bản tóm tắt thẻ $T_Q = \mathcal{L}^R(Q)$, sau đó duyệt từ tầng cao nhất $T^0$ xuống từng tầng con theo công thức:
+	\item \textbf{Gắn thẻ và gom cụm phân cấp:} $\mathcal{L}^{G}$ tóm tắt mỗi $G_m$ thành bản tóm tắt có cấu trúc theo thẻ $T_m$ dựa trên các hạng mục thuộc tiêu chuẩn ASTM về nội dung hồ sơ sức khỏe điện tử. Hệ thống áp dụng phân cụm phân cấp từ dưới lên (\textit{agglomerative hierarchical clustering}) với ngưỡng động $\delta_t$: ở mỗi vòng lặp, hệ thống tính độ tương đồng cosine trung bình giữa các vector biểu diễn thẻ $\phi(t)$ của từng cặp cụm và điều chỉnh ngưỡng $\delta_t$ để lựa chọn 20\% cặp cụm có độ tương đồng cao nhất. Các cụm chỉ được hợp nhất khi độ tương đồng của mọi cặp trong nhóm đều vượt ngưỡng $\delta_t$, từ đó tạo ra bản tóm tắt thẻ khái quát hơn:
+	\begin{equation}
+		T_{m_{ij}} = \mathcal{L}^G(T_{m_i}, T_{m_j}), \quad \text{nếu} \quad
+		\frac{1}{|T_{m_i}| \cdot |T_{m_j}|} \sum_{t \in T_{m_i}} \sum_{t' \in T_{m_j}} \frac{\phi(t)^\top \phi(t')}{\|\phi(t)\| \, \|\phi(t')\|} \ge \delta_t.
+	\end{equation}
+	Các bản tóm tắt thẻ vừa được hợp nhất cùng với những bản chưa được hợp nhất tạo thành tầng thẻ tiếp theo. Quá trình này không tạo liên kết trực tiếp giữa các nút thuộc những đồ thị khác nhau. Trong thực nghiệm, tác giả giới hạn quá trình phân cấp ở tối đa 12 tầng nhằm cân bằng giữa độ chính xác và hiệu quả truy xuất.
+	\item \textbf{Truy xuất chính xác từ trên xuống (Top-down Precise Retrieval):} Với câu hỏi đầu vào $Q$, mô hình ngôn ngữ lớn phụ trách sinh câu trả lời $\mathcal{L}^R$ tạo bộ thẻ tóm tắt $T_Q = \mathcal{L}^R(Q)$. Gọi $T^i[j]$ là bộ thẻ tóm tắt thứ $j$ trong tập ứng viên $T^i$ tại tầng $i$. Bắt đầu từ tầng cao nhất $T^0$, hệ thống lần lượt chọn bộ thẻ tóm tắt có độ tương đồng cao nhất với $T_Q$ tại mỗi tầng theo công thức:
 	\begin{equation}
 		T^{i+1} = \arg\max_{T^i[j] \in T^i} \text{sim}(T_Q, T^i[j])
 	\end{equation}
-	cho tới khi chạm đúng \textit{Meta-MedGraph} đích $G_{m_t}$. Tại đây, hệ thống lấy Top $N_u = 60$ thực thể có độ tương đồng $\text{sim}(\phi(Q), \phi(C_e))$ cao nhất cùng các lân cận bộ ba trong phạm vi $k_u = 16$-hop để $\mathcal{L}^R$ sinh câu trả lời nháp ban đầu.
-	\item \textbf{Tinh chỉnh câu trả lời từ dưới lên (Bottom-up Response Refinement):} $\mathcal{L}^R$ đi ngược lên các thẻ tóm tắt ở tầng cao hơn dọc theo quỹ đạo truy xuất ($T^{i-1}, T^{i-2}, \dots$), lần lượt cập nhật câu trả lời nháp với thông tin tóm tắt bổ sung. Thực nghiệm áp dụng độ sâu mặc định là 4 tầng đối với GPT-4 và 5 tầng đối với các mô hình khác (bài báo ghi nhận phạm vi hiệu quả khoảng 4--6 tầng tùy mô hình nền).
+	Quá trình này tiếp diễn cho đến khi xác định được \textit{Meta-MedGraph} đích $G_{m_t}$. Trong công thức trên, $T^{i+1}$ là ký hiệu rút gọn của bài báo gốc, biểu thị tập hợp các bộ thẻ tóm tắt ở tầng kế tiếp thuộc nhánh của bộ thẻ tóm tắt vừa được chọn. Tại đây, hệ thống chọn Top $N_u = 60$ thực thể có độ tương đồng nhúng cao nhất với $Q$ và thu thập $k_u = 16$ lân cận bộ ba gần nhất của từng thực thể để lập đồ thị con $G_r = \{E_r^{k_u}, R(E_r^{k_u})\}$:
+	\begin{equation}
+		\begin{aligned}
+			E_r &= \left\{ e \;\middle|\; \mathrm{Top}N_u\!\left(\mathrm{sim}(\phi(Q), \phi(C_e))\right),\; e \in G_{m_t} \right\}, \\
+			E_r^{k_u} &= \left\{ e,\; \mathrm{Tri}^{\le k_u}(e) \;\middle|\; e \in E_r \right\}.
+		\end{aligned}
+	\end{equation}
+	\item \textbf{Tinh chỉnh câu trả lời từ dưới lên (Bottom-up Response Refinement):} Từ đồ thị con được truy xuất $G_r$, $\mathcal{L}^R$ sinh câu trả lời sơ bộ dựa trên câu hỏi $Q$ cùng với tên các thực thể và mối quan hệ giữa chúng. Tiếp đó, $\mathcal{L}^R$ lần lượt duyệt ngược lên các tầng cao hơn theo đường dẫn truy xuất trước đó ($T^{i-1}, T^{i-2}, \dots$). Tại mỗi tầng, mô hình sử dụng câu hỏi ban đầu (\texttt{QUESTION}), câu trả lời ở bước trước (\texttt{LAST RESPONSE}) và bộ thẻ tóm tắt tương ứng (\texttt{SUMMARY}) để tinh chỉnh câu trả lời cho đến khi đạt tầng mục tiêu. Trong thực nghiệm, độ sâu truy xuất dao động từ 4 đến 6 tầng tùy thuộc vào mô hình nền. Tác giả lựa chọn độ sâu truy xuất mặc định là 4 tầng đối với GPT-4 và 5 tầng đối với các mô hình còn lại.
 \end{enumerate}
 
 \subsection{Thiết lập và kết quả thực nghiệm}
@@ -91,29 +102,44 @@ Như thể hiện ở Hình~\ref{fig:medgraphrag_workflow}, nửa trên minh h�
 \begin{itemize}
 	\item \textit{Dữ liệu RAG (Tầng 1)}: Bộ hồ sơ bệnh án điện tử \textbf{MIMIC-IV} (Johnson và cộng sự, 2023 --- theo trích dẫn trong Wu và cộng sự, 2025~\cite{Wu2025}).
 	\item \textit{Kho tham chiếu RepoGraph (Tầng 2 \& 3)}: Kho \textbf{MedC-K} (4,8 triệu bài báo y sinh + 30.000 sách giáo khoa) cùng các bài báo bằng chứng từ FakeHealth/PubHealth ở Tầng 2, và đồ thị thuật ngữ \textbf{UMLS} ở Tầng 3.
-	\item \textit{Tập kiểm thử}: 9 bộ trắc nghiệm y khoa trong \textit{MultiMedQA} (MedQA, MedMCQA, PubMedQA, và 6 chủ đề y sinh thuộc MMLU), 2 bộ kiểm chứng tin y tế (\textit{FakeHealth}, \textit{PubHealth}), và 1 tập tự thu thập gồm 50 câu hỏi lâm sàng thực tế về công bằng y tế (\textit{DiverseHealth}). Riêng trên MultiMedQA, hệ thống được đánh giá theo thiết lập \textit{zero-shot} trên tập test (không tinh chỉnh và không đưa dữ liệu train vào kho RAG), và các mô hình được so sánh bằng \textit{5-shot response ensemble} (Li và cộng sự, 2024 --- theo trích dẫn trong Wu và cộng sự, 2025~\cite{Wu2025}); bài báo không mô tả thêm cách tổ hợp các phản hồi.
-	\item \textit{Mô hình nền và cấu hình}: 6 mô hình sinh $\mathcal{L}^R$ gồm Llama2 (13B, 70B), Llama3 (8B, 70B), \texttt{gemini-1.0-pro}, và \texttt{gpt-4-0613}; $\mathcal{L}^G = \text{Llama3-70B}$; hàm nhúng \texttt{text-embedding-3-large}; ngưỡng $\delta = 0{,}5$; $N_u = 60$, $k_u = 16$-hop; độ sâu U-Retrieval 4 tầng (GPT-4) và 5 tầng (các mô hình khác).
+	\item \textit{Tập kiểm thử}: 9 bộ trắc nghiệm y khoa trong \textit{MultiMedQA} (MedQA, MedMCQA, PubMedQA, và 6 chủ đề y sinh thuộc MMLU), 2 bộ kiểm chứng tin y tế (\textit{FakeHealth}, \textit{PubHealth}), và bộ dữ liệu \textit{DiverseHealth} do nhóm tác giả tự thu thập, gồm 50 câu hỏi lâm sàng thực tế thuộc nhiều chủ đề như bệnh hiếm gặp, bệnh đồng mắc và sức khỏe của các nhóm thiểu số, hướng đến mục tiêu công bằng trong chăm sóc sức khỏe.
+	\item \textit{Phương thức đánh giá}: Trên \textit{MultiMedQA}, các mô hình được đánh giá theo thiết lập \textit{zero-shot}, chỉ sử dụng tập kiểm thử và không sử dụng dữ liệu huấn luyện để tinh chỉnh mô hình hoặc bổ sung vào kho dữ liệu RAG. Các mô hình được so sánh bằng phương pháp \textit{5-shot response ensemble} (Li và cộng sự, 2024 --- theo trích dẫn trong Wu và cộng sự, 2025~\cite{Wu2025}).
+	\item \textit{Mô hình nền và cấu hình}: Sáu mô hình sinh câu trả lời $\mathcal{L}^R$ gồm Llama2 (13B, 70B), Llama3 (8B, 70B), \texttt{gemini-1.0-pro} và \texttt{gpt-4-0613}. Mô hình xây dựng đồ thị $\mathcal{L}^G$ là Llama3-70B. Mô hình nhúng văn bản được sử dụng là \texttt{text-embedding-3-large}. Ngưỡng liên kết thực thể được đặt ở $\delta_r = 0{,}5$, trong khi ngưỡng gom cụm $\delta_t$ được điều chỉnh động tại mỗi vòng lặp để lựa chọn 20\% cặp cụm có độ tương đồng cao nhất. Các tham số truy xuất được thiết lập với $N_u = 60$ và $k_u = 16$. Độ sâu truy xuất mặc định là 4 tầng đối với GPT-4 và 5 tầng đối với các mô hình còn lại.
 \end{itemize}
 \vspace{0.2cm}
 
-\subsubsection{Kết quả định lượng và đánh giá bởi con người}
+\subsubsection{Kết quả đánh giá hiệu năng và chất lượng câu trả lời}
 
-Bảng~\ref{tab:medgraphrag_main} tổng hợp kết quả tiêu biểu từ Bảng 1 của bài báo gốc trên các benchmark trọng tâm. Trên 6 mô hình nền và 11 bộ dữ liệu của Bảng 1, MedGraphRAG cho kết quả cao hơn cả ba phương án không RAG, RAG chuẩn và GraphRAG ở gần như mọi ô; ngoại lệ duy nhất là Gemini-pro trên PubMedQA, nơi RAG chuẩn đạt $76{,}9\%$, nhỉnh hơn MedGraphRAG ($76{,}2\%$). Mức tăng đặc biệt rõ ở mô hình nhỏ: \texttt{Llama3-8B} tăng từ $51{,}1\%$ lên $79{,}9\%$ trên FakeHealth và từ $59{,}8\%$ lên $74{,}2\%$ trên MedQA. Khi kết hợp với GPT-4, MedGraphRAG đạt $91{,}3\%$ trên MedQA, cao hơn hai mô hình được tinh chỉnh chuyên sâu là Med-PaLM 2 ($86{,}5\%$) và Med-Gemini ($91{,}1\%$), và cao hơn Medprompt ($90{,}2\%$) --- một cách dùng GPT-4 không tinh chỉnh nhưng đưa các ví dụ huấn luyện tương tự vào prompt (Hình~\ref{fig:medgraphrag_sota}; Phụ lục B.1 của bài gốc). Bảng~\ref{tab:medgraphrag_main} cũng cho thấy MedGraphRAG trên mô hình mở Llama3-70B đạt $83{,}8\%$ trên PubMedQA, cao hơn chính cấu hình GPT-4 ($83{,}3\%$).
+Bảng~\ref{tab:medgraphrag_main} tổng hợp một số kết quả thực nghiệm tiêu biểu từ Bảng 1 của Wu và cộng sự (2025)~\cite{Wu2025} trên các bộ dữ liệu kiểm chứng thông tin và hỏi đáp y khoa. Xét trên 6 mô hình nền và 11 bộ dữ liệu trong Bảng 1 của bài báo gốc, MedGraphRAG đạt độ chính xác cao nhất trong 65/66 trường hợp khi so sánh với ba phương pháp đối chứng gồm không sử dụng RAG, RAG chuẩn và GraphRAG. Ngoại lệ duy nhất là mô hình Gemini-pro trên PubMedQA, với độ chính xác của RAG chuẩn đạt $76{,}9\%$, cao hơn MedGraphRAG ($76{,}2\%$). Đối với mô hình có quy mô nhỏ như \texttt{Llama3-8B}, việc áp dụng MedGraphRAG giúp độ chính xác tăng từ $51{,}1\%$ lên $79{,}9\%$ trên FakeHealth và từ $59{,}8\%$ lên $74{,}2\%$ trên MedQA, tương ứng với mức cải thiện 28,8 và 14,4 điểm phần trăm so với thiết lập không sử dụng RAG.
+
+Khi kết hợp với GPT-4, MedGraphRAG đạt độ chính xác $91{,}3\%$ trên MedQA, vượt qua các mô hình chuyên biệt cho lĩnh vực y tế như Med-PaLM 2 ($86{,}5\%$) và Med-Gemini ($91{,}1\%$). Kết quả này cũng cao hơn 1,1 điểm phần trăm so với Medprompt ($90{,}2\%$), một phương pháp sử dụng GPT-4 không qua tinh chỉnh, kết hợp các câu hỏi tương tự và đáp án tương ứng từ tập huấn luyện làm ví dụ trong prompt (Hình~\ref{fig:medgraphrag_sota}a). Bên cạnh đó, Hình~\ref{fig:medgraphrag_sota}b cho thấy MedGraphRAG đạt độ chính xác cao hơn Medprompt trên cả chín bộ dữ liệu thuộc MultiMedQA, cho thấy khả năng cải thiện hiệu năng trên nhiều tác vụ hỏi đáp y khoa khác nhau. Đáng chú ý, trên PubMedQA, MedGraphRAG sử dụng mô hình nền Llama3-70B đạt độ chính xác $83{,}8\%$, cao hơn 0,5 điểm phần trăm so với cấu hình sử dụng GPT-4 ($83{,}3\%$), mặc dù cả hai đều áp dụng cùng phương pháp truy xuất (Bảng~\ref{tab:medgraphrag_main}).
 
 \begin{table}[!htb]
 	\centering
-	\caption{Độ chính xác (\%) rút gọn từ Bảng 1 của Wu và cộng sự (2025)~\cite{Wu2025} trên hai nhóm tác vụ: kiểm chứng thông tin (FakeHealth, PubHealth) và hỏi đáp y khoa (MedQA, MedMCQA, PubMedQA, MMLU-Clinic).}
+	\caption{So sánh độ chính xác (\%) của các phương pháp truy xuất trên bốn mô hình nền và sáu bộ dữ liệu y sinh (Nguồn: Tổng hợp từ Bảng 1 của Wu và cộng sự, 2025~\cite{Wu2025}).}
 	\label{tab:medgraphrag_main}
 	\small
 	\begin{tabularx}{\textwidth}{l l *{6}{C{1.3cm}}}
 		\toprule
 		\textbf{Mô hình} & \textbf{Phương pháp} & \textbf{Fake Health} & \textbf{Pub Health} & \textbf{Med QA} & \textbf{Med MCQA} & \textbf{Pub MedQA} & \textbf{MMLU Clinic} \\
 		\midrule
+		\multirow{4}{*}{Llama3-8B}
+		& Không RAG & 51,1 & 53,2 & 59,8 & 57,3 & 75,2 & 74,7 \\
+		& RAG chuẩn & 60,5 & 59,6 & 64,3 & 58,2 & 76,0 & 77,8 \\
+		& GraphRAG & 61,7 & 61,0 & 64,8 & 58,7 & 76,6 & 77,4 \\
+		& \textbf{MedGraphRAG} & \textbf{79,9} & \textbf{77,6} & \textbf{74,2} & \textbf{61,6} & \textbf{77,8} & \textbf{89,7} \\
+		\midrule
 		\multirow{4}{*}{Llama3-70B}
 		& Không RAG    & 64,2 & 61,0 & 72,1 & 65,5 & 77,5 & 82,7 \\
 		& RAG chuẩn    & 76,2 & 72,1 & 82,3 & 72,5 & 80,6 & 87,6 \\
 		& GraphRAG     & 77,7 & 74,5 & 84,1 & 73,2 & 81,2 & 88,5 \\
 		& \textbf{MedGraphRAG} & \textbf{81,2} & \textbf{79,2} & \textbf{88,4} & \textbf{79,1} & \textbf{83,8} & \textbf{94,1} \\
+		\midrule
+		\multirow{4}{*}{Gemini-pro}
+		& Không RAG & 60,6 & 63,7 & 59,0 & 54,8 & 69,8 & 76,7 \\
+		& RAG chuẩn & 72,5 & 68,4 & 64,5 & 57,3 & 76,9 & 83,9 \\
+		& GraphRAG & 73,8 & 70,6 & 65,1 & 59,1 & 75,2 & 84,7 \\
+		& \textbf{MedGraphRAG} & \textbf{79,2} & \textbf{76,4} & \textbf{71,8} & \textbf{62,0} & \textbf{76,2} & \textbf{89,3} \\
 		\midrule
 		\multirow{4}{*}{GPT-4}
 		& Không RAG    & 71,4 & 70,9 & 78,2 & 72,6 & 75,3 & 86,2 \\
@@ -128,16 +154,18 @@ Bảng~\ref{tab:medgraphrag_main} tổng hợp kết quả tiêu biểu từ B�
 \begin{figure}[!htb]
 	\centering
 	\includegraphics[width=0.95\linewidth]{figures/fig5_4_sota_comparison.png}
-	\caption{So sánh MedGraphRAG (GPT-4) với các mô hình LLM y khoa hàng đầu (Med-PaLM 2, Med-Gemini, Medprompt) trên MedQA (a) và toàn bộ 9 bộ MultiMedQA (b). (Nguồn: Wu và cộng sự, 2025~\cite{Wu2025}, Hình 6).}
+	\caption{So sánh độ chính xác của MedGraphRAG sử dụng GPT-4 với các phương pháp và mô hình ngôn ngữ lớn khác trên MedQA (a) và chín bộ dữ liệu thuộc MultiMedQA (b) (Nguồn: Wu và cộng sự, 2025~\cite{Wu2025}, Hình 6).}
 	\label{fig:medgraphrag_sota}
 \end{figure}
 \FloatBarrier
 
-Đối với tác vụ sinh câu trả lời dài có trích dẫn, nhóm người đánh giá (gồm 7 bác sĩ lâm sàng và 5 người dùng phổ thông) chấm từng câu trả lời qua một khảo sát 5 mức trên năm tiêu chí (theo mục Hạn chế của bài, mẫu gồm 120 câu MultiMedQA và 50 câu DiverseHealth). Bảng 2 của bài gốc chỉ ghi điểm dạng số từ 71 đến 97 mà không nói rõ cách quy đổi từ thang 5 mức, và chú thích bảng lại ghi ``MedQA and DiverseHealth samples'' trong khi các dòng bảng ghi MultiMedQA; nhóm giữ nguyên các con số như bài gốc. Bảng~\ref{tab:medgraphrag_human} cho thấy MedGraphRAG dẫn đầu ở mọi tiêu chí (riêng mức độ phù hợp trên DiverseHealth đồng hạng với MIRAGE, cùng $97$), đặc biệt ở độ chính xác trích dẫn (CP: $92$), độ phủ trích dẫn (CR: $86$) và tính dễ hiểu (Und.: $95$) trên MultiMedQA.
+Đối với tác vụ sinh câu trả lời dài có trích dẫn, nhóm tác giả tiến hành so sánh MedGraphRAG với ba phương pháp sinh câu trả lời kèm trích dẫn nguồn, bao gồm Inline Search (INLINE), ATTR-FIRST và MIRAGE. Quá trình đánh giá được thực hiện trên 120 câu hỏi thuộc MultiMedQA và 50 câu hỏi thuộc DiverseHealth, với sự tham gia của 7 bác sĩ lâm sàng và 5 người dùng phổ thông. Mỗi câu trả lời được đánh giá theo thang đo 5 mức dựa trên năm tiêu chí gồm mức độ phù hợp (\textit{Pertinence}), tính đúng đắn (\textit{Correctness}), độ chính xác trích dẫn (\textit{Citation Precision}), độ phủ trích dẫn (\textit{Citation Recall}) và tính dễ hiểu (\textit{Understandability}).
+
+Kết quả tại Bảng~\ref{tab:medgraphrag_human} cho thấy MedGraphRAG đạt điểm cao nhất ở cả năm tiêu chí trên hai bộ dữ liệu, trong đó đồng hạng với MIRAGE về mức độ phù hợp trên DiverseHealth (97 điểm). Đặc biệt, trên MultiMedQA, MedGraphRAG đạt 92 điểm về độ chính xác trích dẫn, 86 điểm về độ phủ trích dẫn và 95 điểm về tính dễ hiểu, cao hơn lần lượt 6, 9 và 2 điểm so với phương pháp đối chứng tốt nhất ở từng tiêu chí.
 
 \begin{table}[!htb]
 	\centering
-	\caption{Kết quả đánh giá của con người (giữ nguyên số liệu Bảng 2 của Wu và cộng sự, 2025~\cite{Wu2025}; cao hơn là tốt hơn): Mức độ phù hợp (Pert.), Tính đúng đắn (Cor.), Độ chính xác trích dẫn (CP), Độ phủ trích dẫn (CR) và Độ dễ hiểu (Und.).}
+	\caption{Kết quả đánh giá chất lượng câu trả lời có trích dẫn trên hai bộ dữ liệu MultiMedQA và DiverseHealth (Nguồn: Wu và cộng sự, 2025~\cite{Wu2025}, Bảng 2).}
 	\label{tab:medgraphrag_human}
 	\small
 	\begin{tabular}{l l ccccc}
@@ -146,13 +174,13 @@ Bảng~\ref{tab:medgraphrag_main} tổng hợp kết quả tiêu biểu từ B�
 		\midrule
 		\multirow{4}{*}{MultiMedQA}
 		& INLINE     & 91 & 88 & 80 & 74 & 85 \\
-		& ATTR.FIRST & 93 & 91 & 86 & 77 & 93 \\
+		& ATTR-FIRST & 93 & 91 & 86 & 77 & 93 \\
 		& MIRAGE     & 95 & 90 & 84 & 75 & 91 \\
 		& \textbf{MedGraphRAG} & \textbf{97} & \textbf{94} & \textbf{92} & \textbf{86} & \textbf{95} \\
 		\midrule
 		\multirow{4}{*}{DiverseHealth}
 		& INLINE     & 95 & 84 & 78 & 71 & 81 \\
-		& ATTR.FIRST & 96 & 91 & 81 & 78 & 85 \\
+		& ATTR-FIRST & 96 & 91 & 81 & 78 & 85 \\
 		& MIRAGE     & \textbf{97} & 89 & 83 & 76 & 87 \\
 		& \textbf{MedGraphRAG} & \textbf{97} & \textbf{96} & \textbf{89} & \textbf{84} & \textbf{93} \\
 		\bottomrule
@@ -160,14 +188,16 @@ Bảng~\ref{tab:medgraphrag_main} tổng hợp kết quả tiêu biểu từ B�
 \end{table}
 \FloatBarrier
 
-\subsection{Thực nghiệm khảo sát thành phần (Ablation Study) và độ nhạy siêu tham số}
+\subsection{Đánh giá đóng góp của các thành phần (Ablation Study) và độ nhạy của siêu tham số}
 \label{subsec:medgraphrag_ablation}
 
-Bảng~\ref{tab:medgraphrag_ablation} (rút từ Bảng 3 của bài báo gốc) tách bạch đóng góp của từng thành phần từ nền tảng GraphRAG. Việc thay thế cách dựng đồ thị phẳng bằng \textit{Triple Graph Construction} mang lại bước nhảy lớn nhất (PubMedQA tăng $3{,}9$ điểm phần trăm, từ $77{,}9\%$ lên $81{,}8\%$; MedMCQA tăng $3{,}7$ điểm phần trăm; MedQA tăng $2{,}2$ điểm phần trăm). Bổ sung \textit{U-Retrieval} tiếp tục đẩy PubMedQA lên $83{,}3\%$, MedMCQA lên $81{,}5\%$ và MedQA lên $91{,}3\%$. Một điểm không nhất quán nhỏ trong bài gốc: con số $83{,}3\%$ trên PubMedQA (Bảng 1, Bảng 3 và Hình 6b) khác với $83{,}8\%$ ở dòng ``Ours'' của Bảng 4 (phụ lục), trong khi tám ô còn lại của dòng này trùng khớp với cấu hình GPT-4 ở Bảng 1.
+Để đánh giá mức độ đóng góp của từng thành phần trong MedGraphRAG, nhóm tác giả sử dụng GraphRAG làm mô hình cơ sở và lần lượt bổ sung hai thành phần \textit{Triple Graph Construction} và \textit{U-Retrieval}. Các thực nghiệm được tiến hành trên cùng nguồn dữ liệu RAG nhằm hạn chế ảnh hưởng của sự khác biệt về dữ liệu. Kết quả được trình bày trong Bảng~\ref{tab:medgraphrag_ablation}. Việc thay thế cơ chế xây dựng đồ thị của GraphRAG bằng \textit{Triple Graph Construction} mang lại mức cải thiện lớn nhất trên cả ba bộ dữ liệu. Cụ thể, độ chính xác tăng 2,2 điểm phần trăm trên MedQA, 3,9 điểm phần trăm trên PubMedQA và 3,7 điểm phần trăm trên MedMCQA. Khi tiếp tục tích hợp \textit{U-Retrieval}, độ chính xác tăng thêm lần lượt 0,2; 1,5 và 0,6 điểm phần trăm, đạt $91{,}3\%$ trên MedQA, $83{,}3\%$ trên PubMedQA và $81{,}5\%$ trên MedMCQA.
+
+Từ số liệu trong Bảng~\ref{tab:medgraphrag_ablation}, có thể tính được mức cải thiện sau khi tích hợp \textit{Triple Graph Construction} chiếm từ $72{,}2\%$ đến $91{,}7\%$ tổng mức tăng độ chính xác so với GraphRAG trên ba bộ dữ liệu. Kết quả này cho thấy vai trò quan trọng của cấu trúc đồ thị ba tầng đối với hiệu năng của MedGraphRAG.
 
 \begin{table}[!htb]
 	\centering
-	\caption{Kết quả khảo sát thành phần (Ablation) của MedGraphRAG trên 3 tập Q\&A (Bảng 3, Wu và cộng sự, 2025~\cite{Wu2025}).}
+	\caption{Kết quả đánh giá đóng góp của từng thành phần trong MedGraphRAG trên ba bộ dữ liệu hỏi đáp y khoa (Nguồn: Wu và cộng sự, 2025~\cite{Wu2025}, Bảng 3).}
 	\label{tab:medgraphrag_ablation}
 	\small
 	\begin{tabular}{l ccc}
@@ -182,41 +212,58 @@ Bảng~\ref{tab:medgraphrag_ablation} (rút từ Bảng 3 của bài báo gốc)
 \end{table}
 \FloatBarrier
 
-Bên cạnh đó, Hình~\ref{fig:medgraphrag_repo} (Mục 3.4.2 của bài gốc) cho thấy dữ liệu và phương pháp truy xuất phải đi cùng nhau. Với RAG chuẩn, dữ liệu Med-Paper chỉ cải thiện dưới $2\%$ và Med-Dictionary dưới $1\%$, tích lũy cả ba tầng cũng chỉ tăng ít. GraphRAG có cải thiện khi dùng riêng từng tầng nhưng gần như không tăng thêm khi tích lũy dần dữ liệu. Ngược lại, các tác giả báo cáo MedGraphRAG tăng hơn $6\%$ với Med-Paper và hơn $8\%$ với Med-Dictionary; trên đồ thị đường, độ chính xác PubMedQA của MedGraphRAG đi từ khoảng $77\%$ (chỉ dữ liệu Tầng 1) lên $83{,}3\%$ khi có đủ ba tầng. Hình~\ref{fig:medgraphrag_sensitivity} cho thấy đánh đổi tham số: lấy quá nhiều dữ liệu không tốt hơn. Với 120 thực thể, độ chính xác đạt đỉnh ở 8-hop rồi giảm dần khi tăng số hop (văn bản bài gốc ghi đỉnh ở ``120 thực thể với 4-hop'', không khớp với Hình 4), còn 60 thực thể với 16-hop cho kết quả tốt nhất ($91{,}3\%$). Đi quá sâu lên các tầng tóm tắt cao (quá 4 tầng với GPT-4, quá 5 tầng với Llama3-70B) cũng làm giảm độ chính xác vì tầng cao chứa ít thông tin liên quan, trong khi thời gian phản hồi của GPT-4 tăng lên khoảng $70$ giây ở tầng 4 và trên $80$ giây ở tầng 8--9.
+Để đánh giá ảnh hưởng của từng tầng dữ liệu đến hiệu năng truy xuất, nhóm tác giả tiến hành thực nghiệm trên bộ dữ liệu PubMedQA với mô hình nền GPT-4 theo hai thiết lập: sử dụng riêng từng tầng dữ liệu (biểu đồ cột) và bổ sung lần lượt các tầng dữ liệu (biểu đồ đường), như minh họa trong Hình~\ref{fig:medgraphrag_repo}. Đối với RAG chuẩn và GraphRAG, việc bổ sung các tầng dữ liệu tham chiếu chỉ mang lại mức cải thiện tương đối nhỏ. Khi chuyển từ sử dụng riêng dữ liệu Tầng 1 sang kết hợp đầy đủ ba tầng, độ chính xác của RAG chuẩn tăng từ khoảng $76{,}2\%$ lên $77{,}6\%$, trong khi GraphRAG tăng từ khoảng $76{,}6\%$ lên $77{,}9\%$.
+
+Đối với MedGraphRAG, khi sử dụng riêng từng tầng dữ liệu Med-Report, Med-Paper và Med-Dictionary, độ chính xác lần lượt đạt khoảng $77{,}1\%$, $78{,}6\%$ và $76{,}0\%$. Khi kết hợp dữ liệu Tầng 1 và Tầng 2, độ chính xác tăng lên khoảng $81{,}9\%$ và tiếp tục đạt $83{,}3\%$ khi bổ sung Tầng 3. Kết quả này cho thấy hiệu quả của MedGraphRAG phụ thuộc cả vào nguồn dữ liệu tham chiếu và khả năng khai thác mối liên hệ giữa các tầng tri thức thông qua cấu trúc đồ thị ba tầng.
+
+Để khảo sát độ nhạy của các siêu tham số trong quá trình truy xuất, nhóm tác giả tiến hành thực nghiệm trên bộ dữ liệu MedQA với mô hình nền GPT-4, thay đổi số lượng thực thể được truy xuất $N_u$ và phạm vi lân cận $k_u$ như minh họa trong Hình~\ref{fig:medgraphrag_sensitivity}a. Kết quả cho thấy khi truy xuất 120 thực thể, độ chính xác đạt mức cao nhất khoảng $90{,}8\%$ tại 8-hop và giảm dần khi tiếp tục mở rộng phạm vi lân cận. Trong khi đó, cấu hình truy xuất 60 thực thể với phạm vi 16-hop đạt độ chính xác cao nhất trong các cấu hình được khảo sát, tương ứng $91{,}3\%$. Theo nhóm tác giả, việc truy xuất quá nhiều dữ liệu có thể làm gia tăng nhiễu và ảnh hưởng đến khả năng xử lý ngữ cảnh dài của mô hình ngôn ngữ lớn. Kết quả này cho thấy sự cần thiết của việc cân bằng giữa số lượng thực thể được truy xuất và phạm vi khai thác các quan hệ lân cận trong đồ thị.
+
+Bên cạnh phạm vi truy xuất, nhóm tác giả cũng khảo sát ảnh hưởng của độ sâu tinh chỉnh câu trả lời từ dưới lên (\textit{Bottom-up Response Refinement}) đến độ chính xác và thời gian phản hồi trên bộ dữ liệu MedQA. Thực nghiệm được tiến hành với độ sâu từ 0 đến 9 tầng trên ba mô hình nền GPT-4, Llama3-70B và Gemini-pro, như minh họa trong Hình~\ref{fig:medgraphrag_sensitivity}b. Khi chưa thực hiện bước tinh chỉnh từ dưới lên (độ sâu bằng 0), độ chính xác của GPT-4 và Llama3-70B lần lượt đạt $84{,}2\%$ và $72{,}1\%$. Khi tăng độ sâu lên 4 tầng đối với GPT-4 và 5 tầng đối với Llama3-70B, độ chính xác đạt mức cao nhất tương ứng là $91{,}3\%$ và $88{,}4\%$, cải thiện lần lượt 7,1 và 16,3 điểm phần trăm. Đối với Gemini-pro, độ chính xác đạt mức cao nhất $74{,}2\%$ tại độ sâu 7 tầng.
+
+Tuy nhiên, khi độ sâu vượt quá ngưỡng tối ưu của từng mô hình, độ chính xác có xu hướng giảm trong khi thời gian phản hồi tiếp tục tăng. Chẳng hạn, với GPT-4, thời gian phản hồi tăng từ khoảng 19 giây tại độ sâu 0 tầng lên khoảng 70 giây tại độ sâu 4 tầng và vượt 80 giây tại độ sâu 9 tầng. Theo nhóm tác giả, các tầng tóm tắt cao hơn thường chứa ít thông tin liên quan đến câu hỏi, gây ảnh hưởng đến quá trình tinh chỉnh câu trả lời. Kết quả thực nghiệm cho thấy việc lựa chọn độ sâu phù hợp với từng mô hình nền có vai trò quan trọng trong việc cân bằng giữa độ chính xác và thời gian phản hồi của hệ thống.
 
 \begin{figure}[!htb]
 	\centering
 	\includegraphics[width=0.58\linewidth]{figures/fig5_2_repo_ablation.png}
-	\caption{Tác động của việc bổ sung từng tầng dữ liệu tham chiếu (biểu đồ cột: hiệu năng khi dùng riêng từng tầng dữ liệu; biểu đồ đường: hiệu năng khi tích lũy dần các tầng) trên PubMedQA với GPT-4. (Nguồn: Wu và cộng sự, 2025~\cite{Wu2025}, Hình 3).}
+	\caption{Ảnh hưởng của việc sử dụng riêng lẻ (biểu đồ cột) và kết hợp lần lượt các tầng dữ liệu (biểu đồ đường) đến độ chính xác của các phương pháp truy xuất trên PubMedQA với GPT-4 (Nguồn: Wu và cộng sự, 2025~\cite{Wu2025}, Hình 3).}
 	\label{fig:medgraphrag_repo}
 \end{figure}
 \FloatBarrier
 
 \begin{figure}[!htb]
 	\centering
-	\subfigure[Ảnh hưởng của số thực thể $N_u$ và lân cận $k_u$-hop.]{
+	\subfigure[Ảnh hưởng của số lượng thực thể $N_u$ và phạm vi lân cận $k_u$ đến độ chính xác của GPT-4.]{
 		\includegraphics[width=0.47\linewidth]{figures/fig5_3a_entity_hop.png}
 		\label{fig:medgraphrag_entity_hop}
 	}
 	\hfill
-	\subfigure[Đánh đổi độ sâu U-Retrieval, độ chính xác và thời gian.]{
+	\subfigure[Ảnh hưởng của độ sâu U-Retrieval đến độ chính xác và thời gian phản hồi.]{
 		\includegraphics[width=0.48\linewidth]{figures/fig5_3b_uretrieval_latency.png}
 		\label{fig:medgraphrag_latency}
 	}
-	\caption{Phân tích độ nhạy siêu tham số của U-Retrieval trên MedQA: cấu hình tối ưu đạt tại 60 thực thể / 16-hop và độ sâu mặc định 4 tầng với GPT-4 ($\approx 70$ giây) hoặc 5 tầng với Llama3-70B và Gemini-pro (riêng Gemini-pro đạt đỉnh trên đồ thị ở tầng 7 với $74{,}2\%$). (Nguồn: Wu và cộng sự, 2025~\cite{Wu2025}, Hình 4 và Hình 5).}
+	\caption{Phân tích độ nhạy của các siêu tham số trong cơ chế U-Retrieval trên bộ dữ liệu MedQA (Nguồn: Wu và cộng sự, 2025~\cite{Wu2025}, Hình 4 và Hình 5).}
 	\label{fig:medgraphrag_sensitivity}
 \end{figure}
 \FloatBarrier
 
-\subsection{Minh họa trên ca lâm sàng COPD kèm suy tim}
+\subsection{Minh họa cơ chế suy luận của MedGraphRAG qua ca lâm sàng COPD kèm suy tim}
 \label{subsec:medgraphrag_casestudy}
 
-Để minh họa trực quan cơ chế suy luận trên đồ thị phân tầng, bài báo gốc của Wu và cộng sự đối chiếu GraphRAG và MedGraphRAG trên ca lâm sàng bệnh nhân COPD kèm suy tim (Hình 2 và Hình 16 của bài, Hình~\ref{fig:medgraphrag_casestudy}). Câu hỏi trong bài được đặt rộng hơn: \textit{``Ở bệnh nhân mắc đồng thời bệnh phổi tắc nghẽn mạn tính (COPD) và suy tim, làm thế nào để cải thiện chức năng phổi?''}; điểm khác biệt giữa hai hệ thống nằm đúng ở câu hỏi then chốt về thuốc chẹn beta.
+Để minh họa cơ chế suy luận trên đồ thị tri thức phân tầng, Wu và cộng sự (2025)~\cite{Wu2025} so sánh khả năng truy xuất thông tin và sinh câu trả lời của GraphRAG và MedGraphRAG thông qua một tình huống lâm sàng liên quan đến bệnh nhân mắc đồng thời bệnh phổi tắc nghẽn mạn tính (COPD) và suy tim, như minh họa trong Hình~\ref{fig:medgraphrag_casestudy}.
+
+Câu hỏi đầu vào được đặt ra như sau:
+\begin{quote}
+    \textit{``Ở bệnh nhân mắc đồng thời bệnh phổi tắc nghẽn mạn tính (COPD) và suy tim, làm thế nào để cải thiện chức năng phổi?''}
+\end{quote}
+
+Sự khác biệt giữa hai phương pháp được thể hiện qua khả năng truy xuất các thực thể y khoa, khai thác mối quan hệ giữa chúng và cung cấp bằng chứng cho câu trả lời.
 
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
-	\item \textit{GraphRAG}: Do dữ liệu người dùng và tài liệu tham chiếu nằm lẫn trên cùng một tầng đồ thị nên, với cùng số lân cận gần nhất, kết quả truy xuất bị chi phối bởi các nút chung chung (\texttt{Bronchodilators}, \texttt{Oxygen Therapy}, \texttt{Pulmonary Rehabilitation}, \texttt{Respiratory Strength}). Câu trả lời chỉ khuyến nghị thuốc giãn phế quản, liệu pháp oxy và phục hồi chức năng phổi; theo các tác giả, nó bỏ qua việc một số thuốc giãn phế quản có thể làm nặng thêm triệu chứng suy tim và hoàn toàn không đề cập đến thuốc chẹn beta.
-	\item \textit{MedGraphRAG}: Trên đồ thị trừu tượng hóa (Hình~\ref{fig:casestudy_graph}), thực thể \texttt{Cardioselective Beta-Blockers} được nối với \texttt{Heart Failure} qua cạnh \textit{is reference of}; nó cũng nối với \texttt{beta-1 receptors} qua cạnh \textit{block}, và \texttt{beta-1 receptors} lại nối với \texttt{Non-selective Beta-Blockers} qua cạnh \textit{is reference of}. Phía còn lại, \texttt{Non-selective Beta-Blockers} \textit{block} \texttt{beta-2 receptors}, thụ thể này \textit{inhibit} \texttt{Bronchoconstriction}, và \texttt{Bronchoconstriction} nối tới \texttt{COPD} qua cạnh \textit{improve risk}. Theo Phụ lục B.4 của bài, chính chuỗi liên kết qua Tầng 2 này giúp hệ thống lấy được các thực thể cụ thể (thụ thể $\beta_1$, chẹn beta chọn lọc tim) mà GraphRAG bỏ lỡ. Câu trả lời đề xuất kết hợp thuốc giãn phế quản (``long-acting beta-2 agonists and muscarinic antagonists'') với \textbf{thuốc chẹn beta chọn lọc tim} như \textit{bisoprolol} hoặc \textit{metoprolol}: nhóm thuốc này chủ yếu chẹn thụ thể $\beta_1$ ở tim, nên giảm nguy cơ co thắt phế quản vốn gắn với chẹn beta không chọn lọc. Đầu ra kèm danh mục trích dẫn (Salpeter và cộng sự, 2005; Du và cộng sự, 2016, xem Hình~\ref{fig:casestudy_resp}) và phần giải thích thuật ngữ.
+	\item \textit{GraphRAG}: Do dữ liệu người dùng và tài liệu tham chiếu được tổ chức trên cùng một tầng đồ thị, khi truy xuất cùng số lượng thực thể lân cận gần nhất, GraphRAG chủ yếu thu được các thực thể mang tính tổng quát như thuốc giãn phế quản (\textit{Bronchodilators}), liệu pháp oxy (\textit{Oxygen Therapy}), phục hồi chức năng phổi (\textit{Pulmonary Rehabilitation}) và sức mạnh cơ hô hấp (\textit{Respiratory Strength}). Mặc dù các thực thể chuyên biệt như thụ thể $\beta_1$ và thuốc chẹn beta chọn lọc tim vẫn tồn tại trong đồ thị của GraphRAG, chúng không được truy xuất do chỉ có liên kết gián tiếp với các thực thể ban đầu. Câu trả lời của GraphRAG tập trung vào các biện pháp điều trị COPD thông thường như sử dụng thuốc giãn phế quản, liệu pháp oxy và phục hồi chức năng phổi. Tuy nhiên, theo nhận định của nhóm tác giả, câu trả lời chưa đề cập đến nguy cơ một số thuốc giãn phế quản có thể làm trầm trọng thêm triệu chứng suy tim, đồng thời không đề cập đến vai trò của thuốc chẹn beta.
+	\item \textit{MedGraphRAG}: Trong đồ thị tri thức được minh họa tại Hình~\ref{fig:casestudy_graph}, thực thể thuốc chẹn beta chọn lọc tim (\textit{Cardioselective Beta-Blockers}) ở Tầng 2 được liên kết với thực thể suy tim (\textit{Heart Failure}) ở Tầng 1 thông qua quan hệ \textit{is reference of}. Tại Tầng 2, thực thể này liên kết với thụ thể $\beta_1$ thông qua quan hệ \textit{block}. Tiếp đó, thụ thể $\beta_1$ được liên kết với thực thể thuốc chẹn beta không chọn lọc (\textit{Non-selective Beta-Blockers}) ở Tầng 1 thông qua quan hệ \textit{is reference of}. Theo Phụ lục B.4 của bài báo gốc, chuỗi liên kết thông qua Tầng 2 hỗ trợ quá trình xác lập quan hệ trực tiếp giữa hai thực thể \textit{Non-selective Beta-Blockers} và \textit{Heart Failure} tại Tầng 1, được biểu diễn bằng cạnh \textit{Improve function} trong đồ thị.
+
+	Ở nhánh liên kết còn lại, thực thể thuốc chẹn beta không chọn lọc được nối với thụ thể $\beta_2$ thông qua quan hệ \textit{block}. Thụ thể $\beta_2$ tiếp tục liên kết với thực thể co thắt phế quản (\textit{Bronchoconstriction}) thông qua quan hệ \textit{inhibit}. Cuối cùng, thực thể co thắt phế quản được liên kết với COPD thông qua quan hệ \textit{Improve risk}. Thông qua cơ chế liên kết giữa các tầng tri thức, MedGraphRAG có thể truy xuất các thực thể chuyên biệt như thụ thể $\beta_1$ và thuốc chẹn beta chọn lọc tim mà GraphRAG không truy xuất được trong cùng điều kiện thực nghiệm. Câu trả lời đề xuất kết hợp thuốc giãn phế quản (``long-acting beta-2 agonists and muscarinic antagonists'') với thuốc chẹn beta chọn lọc tim như \textit{bisoprolol} hoặc \textit{metoprolol}: nhóm thuốc này chủ yếu chẹn thụ thể $\beta_1$ ở tim, nên giảm nguy cơ co thắt phế quản vốn gắn với chẹn beta không chọn lọc. Đầu ra kèm danh mục trích dẫn (Salpeter và cộng sự, 2005; Du và cộng sự, 2016, xem Hình~\ref{fig:casestudy_resp}) và phần giải thích thuật ngữ.
 \end{itemize}
 \vspace{0.2cm}
 
@@ -239,7 +286,17 @@ Bên cạnh đó, Hình~\ref{fig:medgraphrag_repo} (Mục 3.4.2 của bài gốc
 \subsection{Hạn chế}
 \label{subsec:medgraphrag_trilemma}
 
-\textbf{Hạn chế:} (1) Chi phí tính toán để xây dựng đồ thị ba tầng ban đầu rất lớn (trích xuất thực thể, tạo mô tả ngữ cảnh và nhúng toàn bộ kho tài liệu); (2) Độ trễ suy luận cao, khoảng $70$ giây mỗi câu (với GPT-4 ở tầng 4), không phù hợp các tình huống cấp cứu cần phản hồi tức thì; (3) Cập nhật tri thức mới vẫn tốn kém: tầng dưới (từ điển) ít thay đổi, tầng trên (báo cáo lâm sàng) cập nhật rẻ hơn, nhưng cơ chế cập nhật cục bộ theo khoảng cách ngữ nghĩa mới chỉ là hướng đề xuất cho tương lai; (4) Đánh giá con người mới dừng ở cỡ mẫu nhỏ (120 câu MultiMedQA và 50 câu DiverseHealth), và nhiều lựa chọn thiết kế (số đoạn văn trong cửa sổ khi phân đoạn, dữ liệu RAG thay thế, prompt dựng đồ thị) được chọn theo kinh nghiệm trên dữ liệu hạn chế.
+Bên cạnh những kết quả đạt được, Wu và cộng sự (2025)~\cite{Wu2025} cũng chỉ ra một số hạn chế của MedGraphRAG như sau:
+
+\begin{enumerate}[label=\arabic*., leftmargin=1.8em, itemsep=0.4em, topsep=0.3em, parsep=0pt]
+    \item \textbf{Chi phí xây dựng đồ thị cao.} Việc xây dựng đồ thị ba tầng ban đầu đòi hỏi nhiều tài nguyên tính toán để trích xuất thực thể, tạo mô tả ngữ cảnh và nhúng toàn bộ kho tài liệu.
+
+    \item \textbf{Độ trễ suy luận cao.} Với GPT-4 ở độ sâu 4 tầng, hệ thống cần khoảng 70 giây để trả lời mỗi câu hỏi. Thời gian xử lý này cao hơn so với việc sử dụng trực tiếp các mô hình ngôn ngữ lớn thông thường.
+
+    \item \textbf{Cập nhật tri thức còn tốn kém.} Tầng từ điển y khoa ít thay đổi, còn tầng báo cáo lâm sàng có chi phí cập nhật thấp hơn. Tuy nhiên, cơ chế cập nhật cục bộ dựa trên khoảng cách ngữ nghĩa mới chỉ là đề xuất cho nghiên cứu tiếp theo.
+
+    \item \textbf{Quy mô đánh giá còn hạn chế.} Nhóm đánh giá chỉ xem xét 120 câu hỏi thuộc MultiMedQA và 50 câu hỏi thuộc DiverseHealth. Ngoài ra, một số yếu tố thiết kế như số lượng đoạn văn được xét đồng thời trong quá trình phân đoạn tài liệu, việc lựa chọn nguồn dữ liệu RAG và thiết kế prompt xây dựng đồ thị vẫn dựa trên kinh nghiệm của nhóm tác giả với lượng dữ liệu hạn chế.
+\end{enumerate}
 
 
 \FloatBarrier
@@ -566,7 +623,7 @@ Các thí nghiệm này đều dùng bản Gemini trên PubMedQA. Kết quả �
 \end{table}
 \FloatBarrier
 
-\subsection{Minh họa trên ca lâm sàng COPD kèm suy tim}
+\subsection{Minh họa cơ chế suy luận của MedGraphRAG qua ca lâm sàng COPD kèm suy tim}
 \label{subsec:pubmedreasoner_casestudy}
 
 Bài báo PubMed Reasoner không thử nghiệm ca bệnh này. Phần dưới đây là \emph{ví dụ do nhóm tự xây dựng} để giải thích cách hoạt động, dùng ca bệnh chung của báo cáo và gộp hai câu hỏi ở Mục~\ref{subsec:medgraphrag_casestudy}: \textit{``Ở bệnh nhân mắc đồng thời COPD và suy tim, có nên dùng thuốc chẹn beta chọn lọc tim không, và làm thế nào để cải thiện chức năng phổi?''}. Nhóm không chạy hệ thống thật, nên các thuật ngữ MeSH và truy vấn chỉ là ví dụ và không có PMID cụ thể.
