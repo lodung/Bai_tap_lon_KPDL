@@ -44,7 +44,7 @@ Bảng~\ref{tab:ch6_matrix} tổng hợp bốn phương pháp theo mười hai t
 		Chi phí và độ trễ & Tốn công gán nhãn và huấn luyện \textit{Scorer}; suy luận một lượt sinh. & Gọi API trích thực thể + một lượt sinh; giảm $53{,}9$--$65{,}1\%$ token. & Dựng đồ thị rất tốn kém; $\approx 70$ giây/câu (GPT-4, 4 tầng). & Không dựng kho; $7{,}61$ lượt gọi LLM và $2{,}49$ lượt tìm PubMed mỗi câu. \\
 		Quyền riêng tư & Chạy hoàn toàn cục bộ với LLaMA2-13B / MedLLaMA-13B. & Bước trích thực thể dùng API GPT-3.5-Turbo; bước sinh dùng được mô hình mở Llama-2-13b (bài chạy trên máy ảo GPU Amazon EC2). & Tầng 1 tách riêng dữ liệu mật; chạy được Llama3-70B, nhưng bản tốt nhất dùng GPT-4. & Bản tốt nhất dùng API đám mây; truy vấn gửi ra PubMed công khai. \\
 		Cập nhật tri thức & Phải thêm mẫu có nhãn, có thể phải huấn luyện lại \textit{Scorer}. & Phụ thuộc chu kỳ cập nhật của SPOKE. & Phải bổ sung và liên kết lại đồ thị. & Tức thời theo PubMed (lọc \texttt{[pdat]}). \\
-		Mức sẵn sàng lâm sàng & Nguyên mẫu nghiên cứu cho xử lý văn bản; chưa có đánh giá của chuyên gia y tế. & Nguyên mẫu mã nguồn mở; chưa có đánh giá của chuyên gia y tế. & Nguyên mẫu; đánh giá người cỡ nhỏ ($7$ bác sĩ, $5$ người dùng); quá chậm cho dùng thời gian thực. & Công cụ hỗ trợ nghiên cứu, tác giả nêu rõ không thay thế chuyên gia; kiểm tra người trên $39$ câu. \\
+		Mức sẵn sàng lâm sàng & Nguyên mẫu nghiên cứu cho xử lý văn bản; chưa có đánh giá của chuyên gia y tế. & Nguyên mẫu mã nguồn mở; chưa có đánh giá của chuyên gia y tế. & Nguyên mẫu nghiên cứu; đánh giá bởi con người ở quy mô nhỏ; độ trễ cao, chưa phù hợp ứng dụng thời gian thực. & Công cụ hỗ trợ nghiên cứu, tác giả nêu rõ không thay thế chuyên gia; kiểm tra người trên $39$ câu. \\
 		Hạn chế chính & Cần dữ liệu nhãn theo tác vụ; ADInt $62{,}22$ thua KNN top-15 ($62{,}63$). & Chỉ xoay quanh thực thể bệnh có trên SPOKE. & Chậm, nặng tài nguyên; đánh giá người chỉ $120 + 50$ câu. & $54{,}1\%$ câu sai do không truy xuất được bài nào vì truy vấn quá hẹp (bản arXiv~\cite{Zhang2026arxiv}); quy trình tuyến tính, không quay lui. \\
 		\bottomrule
 	\end{tabularx}
@@ -85,7 +85,7 @@ Nếu xếp bốn phương pháp theo năm công bố, thứ tự sẽ không ph
 	]
 		\node[evobox, fill=blue!6] (b1) {\textbf{BiomedRAG} (2025)\\[2pt]\textit{Kiểm soát chunk}\\[4pt]RKVM + \textit{Chunk Scorer}, chọn Top-1.\\[3pt]Giảm nhiễu văn bản thô.};
 		\node[evobox, fill=orange!8, right=of b1] (b2) {\textbf{KG-RAG} (2024)\\[2pt]\textit{Kiểm soát cấu trúc}\\[4pt]Đồ thị SPOKE + cắt tỉa theo câu hỏi.\\[3pt]Giảm $>50\%$ token.};
-		\node[evobox, fill=teal!8, right=of b2] (b3) {\textbf{MedGraphRAG} (2025)\\[2pt]\textit{Tự dựng cấu trúc}\\[4pt]Đồ thị 3 tầng + U-Retrieval.\\[3pt]Gộp EHR mật với y văn, có trích dẫn.};
+		\node[evobox, fill=teal!8, right=of b2] (b3) {\textbf{MedGraphRAG} (2025)\\[2pt]\textit{Tự dựng cấu trúc}\\[4pt]Đồ thị 3 tầng + U-Retrieval.\\[3pt]Gộp EHR với y văn, có trích dẫn.};
 		\node[evobox, fill=yellow!12, right=of b3] (b4) {\textbf{PubMed Reasoner} (2026)\\[2pt]\textit{Kiểm soát quy trình}\\[4pt]Tự phê bình MeSH + đọc lô, dừng sớm.\\[3pt]Không kho riêng, cập nhật tức thời.};
 		\draw[evoarr] (b1) -- (b2);
 		\draw[evoarr] (b2) -- (b3);
@@ -152,7 +152,7 @@ Chất lượng lập luận và trích dẫn là thứ quan trọng nhất tron
 \renewcommand{\labelitemi}{$-$}
 \begin{itemize}
 	\item \textbf{PubMed Reasoner} chấm chất lượng giải thích trên bốn trục (\textit{Reasoning Soundness, Evidence Grounding, Clinical Relevance, Trustworthiness}) bằng GPT-4. Bản ACL bổ sung một kiểm tra với người: ba chuyên gia so sánh cặp câu trả lời trên $39$ câu ngẫu nhiên, và mức đồng thuận với LLM giám khảo chỉ ở mức trung bình (Cohen's $\kappa = 0{,}448$); bản arXiv không có kiểm tra này. Như vậy phần lớn kết luận về chất lượng giải thích vẫn dựa vào LLM giám khảo. Ngay cả theo độ đo của chính bài, EGR $82{,}64\%$ (biến thể Gemini) nghĩa là khoảng $17\%$ câu trả lời không có bằng chứng đạt chuẩn.
-	\item \textbf{MedGraphRAG} có 7 bác sĩ và 5 người dùng phổ thông tham gia, nhưng chỉ trên $120$ câu MultiMedQA và $50$ câu DiverseHealth, và không báo cáo độ đồng thuận giữa người chấm (\textit{inter-annotator agreement}).
+	\item \textbf{MedGraphRAG} có 7 bác sĩ và 5 người dùng phổ thông tham gia, nhưng chỉ trên $120$ câu MultiMedQA và $50$ câu DiverseHealth.
 	\item \textbf{BiomedRAG và KG-RAG} không có đánh giá của chuyên gia y tế. Cả bốn bài đều chưa dùng độ đo tự động kiểm tra mức bám sát bằng chứng, chẳng hạn RaTEScore mà He và cộng sự giới thiệu hay Faithfulness theo RAGAS (Mục~\ref{sec:ch3_extended}).
 \end{itemize}
 
@@ -173,7 +173,7 @@ Từ các phân tích trên, nhóm đề xuất chọn phương pháp theo ràng
 		\midrule
 		Trích xuất, phân loại văn bản y tế nội bộ; dữ liệu không được rời bệnh viện; GPU hạn chế. & BiomedRAG & Phải có dữ liệu gán nhãn cho đúng tác vụ. \\
 		Tra cứu nhanh quan hệ bệnh--gene--thuốc; cần ít token. & KG-RAG & Câu hỏi phải nằm trong phạm vi thực thể của SPOKE. \\
-		Hỏi đáp ca bệnh phức tạp trên hồ sơ bệnh án mật, cần trích dẫn và giải thích thuật ngữ. & MedGraphRAG & Chấp nhận độ trễ cao; có hạ tầng dựng và bảo trì đồ thị; dùng mô hình mở để giữ riêng tư. \\
+		Hỏi đáp ca bệnh phức tạp trên hồ sơ bệnh án, cần trích dẫn và giải thích thuật ngữ. & MedGraphRAG & Chấp nhận độ trễ cao; có hạ tầng dựng và bảo trì đồ thị; dùng mô hình mở để giữ riêng tư. \\
 		Tổng hợp y văn mới nhất cho nghiên cứu, không dùng dữ liệu bệnh nhân. & PubMed Reasoner & Cần mô hình nền đủ lớn; kiểm tra lại các câu không có \texttt{PMID}. \\
 		\bottomrule
 	\end{tabularx}

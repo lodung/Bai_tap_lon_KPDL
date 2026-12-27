@@ -33,7 +33,7 @@ b_i\log\hat{b}_i
 
 trong đó $b_i \in \{0,1\}$ cho biết từ thứ $i$ của bộ từ vựng BoW (kích thước $N$) có xuất hiện trong câu trả lời dài, $\hat{b}_i$ là xác suất dự đoán và $\beta$ là trọng số của tác vụ phụ. Ở thiết lập RF, $\beta = 0$ vì câu trả lời dài đã nằm trong đầu vào.
 
-\subsection{Lịch trình tinh chỉnh nhiều giai đoạn}
+\subsection{Quy trình tinh chỉnh nhiều giai đoạn}
 
 Ký hiệu $q$, $c$, $a$, $l$ lần lượt là câu hỏi, ngữ cảnh, câu trả lời dài và nhãn; chỉ số trên $A$, $U$, $L$ chỉ dữ liệu từ PQA-A, PQA-U, PQA-L. Quy trình gồm ba giai đoạn (Hình~\ref{fig:ttn_multiphase}; số trong ngoặc là số phương trình ở bài gốc).
 
@@ -63,7 +63,7 @@ với $\theta_{B2}$ được khởi tạo từ $\theta_{B1}$. Sau đó $\theta_{
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/so_do_biobert.png}
-    \caption{Kiến trúc lịch trình tinh chỉnh BioBERT nhiều giai đoạn trên PubMedQA, gồm nhánh huấn luyện ở thiết lập \textit{reasoning-required} (trái) và nhánh tạo nhãn giả bằng bootstrapping ở thiết lập \textit{reasoning-free} (phải). (Nguồn: Jin và cộng sự, 2019~\cite{Jin2019}, Hình 5).}
+    \caption{Kiến trúc quy trình tinh chỉnh BioBERT nhiều giai đoạn trên PubMedQA, gồm nhánh huấn luyện ở thiết lập \textit{reasoning-required} (trái) và nhánh tạo nhãn giả bằng bootstrapping ở thiết lập \textit{reasoning-free} (phải). (Nguồn: Jin và cộng sự, 2019~\cite{Jin2019}, Hình 5).}
     \label{fig:ttn_multiphase}
 \end{figure}
 
@@ -75,8 +75,6 @@ với $\theta_{B2}$ được khởi tạo từ $\theta_{B1}$. Sau đó $\theta_{
 \textbf{Dữ liệu.} Nhóm dùng PQA-L (1.000 mẫu), PQA-A (211.269 mẫu) và PQA-U (61.249 mẫu) từ kho chính thức. PQA-L và PQA-A được chia bằng script \texttt{split\_dataset.py} của tác giả, nên tập kiểm tra 500 câu và mười fold trùng với bài gốc. Do không có script chia PQA-U, nhóm dùng toàn bộ tập này để gán nhãn giả.
 
 \textbf{Cài đặt.} Nhóm thực hiện thí nghiệm huấn luyện BioBERT trên Google Colab. Đầu A.S. là một lớp tuyến tính dự đoán sự xuất hiện của từng token trong câu trả lời dài; độ dài đầu vào tối đa 512 token, chỉ cắt vế thứ hai để giữ nguyên câu hỏi. Sau mỗi epoch, mô hình được đánh giá trên tập kiểm định của giai đoạn đó và chỉ giữ epoch tốt nhất; tập kiểm tra không tham gia chọn mô hình. Với mỗi fold, $\theta_{B2}$ chỉ được huấn luyện trên 450 mẫu huấn luyện của fold đó, để nhãn của 50 mẫu kiểm định không ảnh hưởng tới nhãn giả.
-
-Notebook hỗ trợ cả năm lịch trình của Bảng~5 bài gốc, nhưng chương này chỉ báo cáo cấu hình Multi-phase có A.S.
 
 \textbf{Các chi tiết bài gốc không công bố.} Bài gốc không nêu nhiều thiết lập cần để chạy lại. Bảng~\ref{tab:ttn-tu-chon} liệt kê lựa chọn của nhóm; đây là nguồn chênh lệch chính khi so với bài gốc.
 
@@ -299,4 +297,4 @@ Từ hai bảng có thể rút ra các nhận xét sau:
 \section{Tiểu kết}
 \label{sec:ttn-tieu-ket}
 
-Nhóm đã dựng lại cấu hình BioBERT Multi-phase có giám sát bổ sung của PubMedQA và thu được 70,82 $\pm$ 1,73\% Accuracy, 57,72 $\pm$ 1,45\% Macro-F1 trên tập kiểm tra, cao hơn con số công bố (68,08\% và 52,72\%). Với RQ2, kết quả cho thấy con số của bài gốc lặp lại được, nhưng mức chênh vài điểm phụ thuộc vào các thiết lập bài báo không công bố, và độ dao động giữa các fold đủ lớn để làm mờ những khác biệt nhỏ giữa các cấu hình. Vì vậy, khi so sánh trên PubMedQA nên báo cáo cả Macro-F1 và độ lệch chuẩn. Phần tái thực nghiệm còn hạn chế: chỉ chạy một cấu hình, một seed, và dùng phiên bản BioBERT khác với bài gốc.
+Nhóm đã dựng lại cấu hình BioBERT Multi-phase có giám sát bổ sung của PubMedQA và thu được 70,82 $\pm$ 1,73\% Accuracy, 57,72 $\pm$ 1,45\% Macro-F1 trên tập kiểm tra, cao hơn con số công bố (68,08\% và 52,72\%). Với RQ2, kết quả cho thấy con số của bài gốc lặp lại được, nhưng mức chênh vài điểm phụ thuộc vào các thiết lập bài báo không công bố, và độ dao động giữa các fold đủ lớn để làm mờ những khác biệt nhỏ giữa các cấu hình. Vì vậy, khi so sánh trên PubMedQA nên có cả Macro-F1 và độ lệch chuẩn. Phần tái thực nghiệm còn hạn chế: chỉ chạy một cấu hình, một seed, và dùng phiên bản BioBERT khác với bài gốc.
